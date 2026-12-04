@@ -621,6 +621,7 @@
   var bookings = [];       // normalized bookings
   var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
   var sessionPin = "";     // PIN kept in memory for this session only (never stored)
+  var diaryPin = "";       // 照護日記專用 PIN 記憶（與其他功能共用的 sessionPin 分開；同樣只存頁面記憶體）
   var statsUnlocked = false; // 店家統計（工時／費用）是否已用 PIN 解鎖；只存頁面記憶體，重新整理即重新上鎖
   var statsAutoPin = "";     // 已自動嘗試過 checkPin 的 sessionPin 值（同一個 PIN 只自動驗證一次）
   var statsUnlockBusy = false; // checkPin 驗證進行中，避免重複送出
@@ -1264,7 +1265,7 @@
       + '<div class="field"><label>用藥</label><textarea class="diary-medicine" rows="2" placeholder="例：晚餐後餵藥 1 顆；無用藥可留空"></textarea></div>'
       + '<div class="field"><label>活動情緒</label><textarea class="diary-mood" rows="2" placeholder="例：跟同伴玩得很開心，精神好"></textarea></div>'
       + '<div class="field"><label>照顧者</label><input type="text" class="diary-caregiver" value="'+esc(cgDefault)+'" placeholder="填寫照顧者姓名" autocomplete="off" /></div>'
-      + '<div class="field"><label>PIN 密碼</label><input type="password" class="diary-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '<div class="field"><label>PIN 密碼</label><input type="password" class="diary-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(diaryPin)+'" /></div>'
       + '</div>'
       + '<div class="diary-actions"><button type="button" class="save-btn diary-save" data-diary-save="'+esc(b.key)+'">儲存照護日記</button></div>'
       + '<p class="save-status diary-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
@@ -1281,9 +1282,9 @@
   function saveDiary(b, formEl, btn){
     function val(sel){ var el = formEl.querySelector(sel); return el ? el.value.trim() : ""; }
     var pin = val(".diary-pin");
-    if (pin) sessionPin = pin;
-    if (!pin && !sessionPin){ setDiaryStatus(formEl, "err", "請輸入 PIN 密碼才能儲存照護日記。"); return; }
-    if (!pin) pin = sessionPin;
+    if (pin) diaryPin = pin;
+    if (!pin && !diaryPin){ setDiaryStatus(formEl, "err", "請輸入 PIN 密碼才能儲存照護日記。"); return; }
+    if (!pin) pin = diaryPin;
     if (!b.bookingId){ setDiaryStatus(formEl, "err", "這筆預約沒有預約編號，無法寫入照護日記。"); return; }
     var food = val(".diary-food");
     var toilet = val(".diary-toilet");
@@ -1316,7 +1317,7 @@
         render();
       } else if (parsed && (parsed.error || parsed.message)){
         var errText = String(parsed.error || parsed.message);
-        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        if (errText.indexOf("PIN") >= 0) diaryPin = "";
         setDiaryStatus(formEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
       } else {
         setDiaryStatus(formEl, "err", "儲存失敗：後端尚未啟用照護日記功能，請稍後再試一次。");
@@ -1544,7 +1545,7 @@
     }
     var diaryPins = document.querySelectorAll(".diary-pin");
     for (var dp=0;dp<diaryPins.length;dp++){
-      diaryPins[dp].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+      diaryPins[dp].addEventListener("input", function(){ diaryPin = this.value.trim(); });
     }
     var delBtns = document.querySelectorAll("[data-del]");
     for (var d1=0;d1<delBtns.length;d1++){
