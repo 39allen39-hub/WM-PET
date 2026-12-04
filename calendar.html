@@ -205,6 +205,7 @@
     padding:9px 12px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;
   }
   .booking-row .pet-name{font-weight:900;font-size:1rem;}
+  .booking-row .pet-no{font-size:.75rem;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);border-radius:999px;padding:2px 9px;white-space:nowrap;}
   .booking-row .when{color:var(--ink-soft);font-size:.86rem;}
   .day-caregiver{
     margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
@@ -460,6 +461,7 @@
       var endRaw = (r.end !== undefined ? r.end : r["結束"]);
       var status = r.status || r["狀態"] || "";
       var caregiver = r.caregiver || r.caregiverName || r.caregiver_name || r["照顧者"] || "";
+      var petNo = r.petNo || r.petNumber || r.pet_no || r["毛孩編號"] || "";
       var bk = branchKeyOf(branchRaw);
       if (!bk || !pet) return;
       if (isExcluded(status)) return;
@@ -471,6 +473,7 @@
         branch: bk, pet: String(pet), service: String(service),
         status: String(status || "待確認"), type: type,
         caregiver: String(caregiver || "").trim(),
+        petNo: String(petNo || "").trim(),
         startInfo: sInfo, endInfo: eInfo
       });
     });
@@ -603,6 +606,11 @@
     el.innerHTML = html;
   }
 
+  // 毛孩編號（後端 getCalendar 依「毛孩」分頁查到的 petNo）；查不到時為空字串，就不顯示任何標籤
+  function petNoHtml(b){
+    return b.petNo ? '<span class="pet-no">編號：'+esc(b.petNo)+'</span>' : "";
+  }
+
   function statusClass(s){
     if (s.indexOf("確認") >= 0 && s.indexOf("待") < 0) return "st-ok";
     if (s.indexOf("待") >= 0) return "st-pending";
@@ -635,6 +643,7 @@
           html += '<div class="group-title"><i class="swatch lodge"></i>住宿（'+lodge.length+' 隻）</div>';
           lodge.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
+                  + petNoHtml(b)
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
@@ -643,6 +652,7 @@
           html += '<div class="group-title"><i class="swatch day"></i>安親（'+day.length+' 隻）</div>';
           day.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
+                  + petNoHtml(b)
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
