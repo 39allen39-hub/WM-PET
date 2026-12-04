@@ -83,14 +83,14 @@
   .status-badge .dot{width:10px;height:10px;border-radius:50%;background:#B9A08D;flex:none;}
   .status-badge.live{color:var(--green-deep);background:var(--green-soft);border-color:transparent;}
   .status-badge.live .dot{background:var(--green);}
-  .status-badge.demo{color:var(--orange-deep);background:var(--orange-soft);border-color:transparent;}
-  .status-badge.demo .dot{background:var(--orange);}
+  .status-badge.error{color:var(--danger);background:var(--orange-soft);border-color:transparent;}
+  .status-badge.error .dot{background:var(--danger);}
 
-  .demo-banner{
+  .error-banner{
     display:none;margin-top:14px;background:var(--orange-soft);color:var(--orange-deep);
-    border-radius:14px;padding:10px 16px;font-size:.92rem;font-weight:700;
+    border-radius:14px;padding:12px 16px;font-size:.95rem;font-weight:700;
   }
-  .demo-banner.show{display:block;}
+  .error-banner.show{display:block;}
 
   /* ---------- month nav ---------- */
   .month-nav{
@@ -197,38 +197,17 @@
   }
   .booking-row .pet-name{font-weight:900;font-size:1rem;}
   .booking-row .when{color:var(--ink-soft);font-size:.86rem;}
-  .booking-row .caregiver{font-size:.86rem;font-weight:700;color:var(--brown);background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap;}
-  .booking-row .caregiver.unassigned{color:var(--ink-soft);font-weight:600;border-style:dashed;}
+  .day-caregiver{
+    margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:7px 12px;
+  }
   .status-pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:auto;}
   .st-pending{background:var(--orange-soft);color:var(--orange-deep);}
   .st-ok{background:var(--green-soft);color:var(--green-deep);}
   .st-other{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
   .empty-note{color:var(--ink-soft);font-size:.9rem;padding:6px 2px;}
 
-  /* ---------- staff notes ---------- */
-  details.staff{
-    margin-top:26px;background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius);box-shadow:var(--shadow);padding:4px 20px 8px;
-  }
-  details.staff summary{
-    cursor:pointer;font-weight:900;font-size:1.05rem;color:var(--brown);
-    padding:14px 0;list-style:none;display:flex;align-items:center;gap:8px;min-height:3rem;
-  }
-  details.staff summary::-webkit-details-marker{display:none;}
-  details.staff summary::after{content:"展開 ▾";margin-left:auto;font-size:.82rem;color:var(--orange-deep);font-weight:700;}
-  details.staff[open ] summary::after{content:"收合 ▴";}
-  details.staff .body{padding-bottom:16px;font-size:.93rem;}
-  details.staff ol{padding-left:1.3em;}
-  details.staff li{margin-bottom:6px;}
-  pre.code{
-    background:#2E2019;color:#F7E7D3;border-radius:12px;padding:14px 16px;
-    overflow-x:auto;font-size:.8rem;line-height:1.6;white-space:pre;
-  }
-  .copy-btn{
-    border:none;background:var(--green);color:#fff;border-radius:999px;
-    padding:8px 18px;font-weight:800;font-size:.9rem;margin:6px 0 10px;
-  }
-  .copy-btn:hover{background:var(--green-deep);}
   footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
 </style>
 </head>
@@ -245,7 +224,7 @@
     <div class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">正在讀取預約資料…</span></div>
   </header>
 
-  <div class="demo-banner" id="demoBanner">目前顯示的是「示範資料」，讓你先看行事曆的呈現效果；接上真實資料的方法在頁面最下方「店家專用說明」。</div>
+  <div class="error-banner" id="errorBanner" role="alert">目前無法載入行事曆，請稍後再試。你可以按上方「重新讀取」，或重新整理頁面再試一次。</div>
 
   <div class="month-nav">
     <button class="nav-btn" id="prevMonth" type="button">‹ 上個月</button>
@@ -267,68 +246,10 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列，每筆都會標示照顧者。已取消、已拒絕或未到的預約不會列入。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。</p>
     <div class="detail-cols" id="detailCols"></div>
   </section>
 
-  <details class="staff">
-    <summary>店家專用說明：讓行事曆讀到真實預約資料</summary>
-    <div class="body">
-      <p>這個行事曆和客人預約頁共用同一個 Apps Script 端點。端點目前只支援「寫入預約」和「用編號＋手機查單」，還沒有「讀整月預約」的功能，所以行事曆會先用示範資料呈現。照下面三步把 <b>getCalendar</b> 函式加進去，行事曆就會自動改讀試算表裡的真實預約：</p>
-      <ol>
-        <li>打開試算表的「擴充功能 → Apps Script」，在 Code.gs 最下面貼上下方的 getCalendar 函式（它照「預約」分頁既有的欄位順序讀取：分店、服務、開始、結束、毛孩、狀態；照顧者則依標題列名稱找「照顧者」欄，不會回傳飼主姓名與手機）。</li>
-        <li>在既有的 <b>doGet</b> 函式最前面（其他判斷之前）加上 action=calendar 的路由那三行，讓網址帶 <b>?action=calendar</b> 時回傳行事曆資料。</li>
-        <li>右上「部署 → 管理部署 → 編輯（鉛筆）→ 版本選『新版本』→ 部署」。一定要用同一個部署更新，/exec 網址才不會變；改完重新整理本頁就會讀到真實資料。</li>
-      </ol>
-      <p><b>照顧者怎麼填：</b>照顧者由店家直接在試算表「預約」分頁的「照顧者」欄填寫（沒有這欄就自己在標題列加一欄「照顧者」），填好後行事曆明細就會顯示該筆的照顧者；更新 getCalendar 後記得用「管理部署 → 新版本」重新部署，頁面才會讀到新欄位。</p>
-      <button class="copy-btn" id="copyCode" type="button">複製 getCalendar 程式碼</button>
-      <pre class="code" id="gsCode">// === 加在 Code.gs 最下面：讀取行事曆資料 ===
-// 「預約」分頁欄位順序（和 doPost 寫入時相同）：
-// 0預約編號 1建立時間 2分店 3服務 4開始 5結束 6入館 7離館
-// 8飼主 9手機 10毛孩 11種類 12品種 13體重自填 14體重量測
-// 15狀態 16原報價 17確認金額 18加購 19備註
-// 照顧者不寫死欄位順序：依標題列名稱找「照顧者」欄，
-// 找不到該欄就回傳空字串（頁面會顯示「未指派」）。
-// 只回傳行事曆需要的欄位，不含飼主與手機等個資。
-function getCalendar() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sh = ss.getSheetByName('預約');
-  const rows = sh.getDataRange().getValues();
-  const header = rows[0] || [];
-  let caregiverIdx = -1;
-  for (let c = 0; c < header.length; c++) {
-    if (String(header[c] || '').trim() === '照顧者') { caregiverIdx = c; break; }
-  }
-  const out = [];
-  for (let i = 1; i < rows.length; i++) {
-    const r = rows[i];
-    if (!r[0]) continue;
-    out.push({
-      bookingId: String(r[0]),
-      branch: String(r[2] || ''),
-      service: String(r[3] || ''),
-      start: r[4],
-      end: r[5],
-      pet: String(r[10] || ''),
-      status: String(r[15] || ''),
-      caregiver: caregiverIdx >= 0 ? String(r[caregiverIdx] || '') : ''
-    });
-  }
-  return out;
-}
-
-// === 加在既有 doGet 函式的最前面（其他判斷之前）===
-function doGet(e) {
-  if (e && e.parameter && e.parameter.action === 'calendar') {
-    return ContentService
-      .createTextOutput(JSON.stringify({ ok: true, bookings: getCalendar() }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
-  // …以下保留你原本 doGet 的查單程式，不要刪掉…
-}</pre>
-      <p>小提醒：狀態欄只要是「已取消／取消／已拒絕／拒絕／未到」就不會出現在行事曆上；其餘狀態（待確認、已確認等）都會顯示，並在明細裡標示狀態。</p>
-    </div>
-  </details>
 
   <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
 </div>
@@ -347,7 +268,7 @@ function doGet(e) {
   var viewYear = today.getFullYear(), viewMonth = today.getMonth();
   var selectedKey = dateKey(today);
   var bookings = [];       // normalized bookings
-  var isDemo = false;
+  var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
 
   /* ---------- date helpers ---------- */
   function pad(n){ return (n<10?"0":"")+n; }
@@ -433,33 +354,25 @@ function doGet(e) {
     return list;
   }
 
-  /* ---------- demo data ---------- */
-  function demoBookings(){
-    function D(offset, hour){ var d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+offset); return { date:d, time: hour||"", raw: dateKey(d) }; }
-    function mk(branch, pet, service, type, sOff, eOff, sTime, eTime, status, caregiver){
-      return { branch:branch, pet:pet, service:service, type:type, status:status,
-               caregiver: caregiver || "",
-               startInfo:D(sOff, sTime), endInfo:D(eOff, eTime) };
-    }
-    return [
-      mk("xindian","豆豆","住宿","lodge",-2, 1,"10:00","","已確認","小安"),
-      mk("xindian","奶茶","住宿","lodge", 0, 3,"11:00","","已確認","小安"),
-      mk("xindian","阿金","住宿","lodge", 1, 4,"09:30","","待確認",""),
-      mk("xindian","球球","住宿","lodge", 5, 7,"10:00","","已確認","阿哲"),
-      mk("xindian","Lucky","安親 8 小時","day", 0, 0,"09:00","17:00","已確認","小安"),
-      mk("xindian","麻糬","安親 4 小時","day", 0, 0,"13:00","17:00","已確認","阿哲"),
-      mk("xindian","黑糖","安親 4 小時","day", 0, 0,"10:00","14:00","待確認",""),
-      mk("xindian","布丁","安親 8 小時","day", 2, 2,"09:00","17:00","已確認","小安"),
-      mk("xindian","冬粉","安親 4 小時","day",-1,-1,"13:00","17:00","已確認","阿哲"),
-      mk("yonghe","可可","住宿","lodge",-1, 2,"10:30","","已確認","小羽"),
-      mk("yonghe","雪球","住宿","lodge", 0, 5,"11:00","","已確認","小羽"),
-      mk("yonghe","皮皮","住宿","lodge", 3, 6,"10:00","","待確認","阿哲"),
-      mk("yonghe","Momo","安親 8 小時","day", 0, 0,"09:00","17:00","已確認","小羽"),
-      mk("yonghe","茶茶","安親 4 小時","day", 0, 0,"14:00","18:00","已確認","小羽"),
-      mk("yonghe","oreo","安親 4 小時","day", 1, 1,"10:00","14:00","已確認",""),
-      mk("yonghe","花花","安親 8 小時","day",-3,-3,"09:00","17:00","已確認","阿哲"),
-      mk("yonghe","饅頭","住宿","lodge", 8,11,"10:00","","已確認","小羽")
-    ];
+  // 照顧者排班：對「日期＋分店」，不對單隻寵物。
+  // 端點回傳 roster: [{ date:'yyyy-MM-dd', branch:'新店店'|'永和店', caregiver:'名字' }]
+  function normalizeRoster(raw){
+    var map = { xindian:{}, yonghe:{} };
+    if (!raw || !Array.isArray(raw.roster)) return map;
+    raw.roster.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var bk = branchKeyOf(r.branch || r["分店"] || "");
+      var name = String(r.caregiver || r["照顧者"] || "").trim();
+      var dInfo = parseDateVal(r.date !== undefined ? r.date : r["日期"]);
+      if (!bk || !name || !dInfo) return;
+      var k = dateKey(dInfo.date);
+      if (!map[bk][k]) map[bk][k] = [];
+      if (map[bk][k].indexOf(name) < 0) map[bk][k].push(name);
+    });
+    return map;
+  }
+  function rosterNames(branchKey, k){
+    return (roster[branchKey] && roster[branchKey][k]) || [];
   }
 
   /* ---------- day index ---------- */
@@ -552,16 +465,12 @@ function doGet(e) {
         });
         if (list.length > 3) html += '<span class="more-line">+'+(list.length-3)+' 隻，點開看全部</span>';
         html += '</span>';
-        // 當天該館照顧者彙總：去重後一行顯示，沒有資料就不顯示
-        var cgSeen = {}, cgNames = [];
-        list.forEach(function(b){
-          var n = String(b.caregiver || "").trim();
-          if (n && !cgSeen[n]){ cgSeen[n] = 1; cgNames.push(n); }
-        });
-        if (cgNames.length){
-          var cgText = "照顧者：" + cgNames.join("、");
-          html += '<span class="caregiver-line" title="'+esc(cgText)+'">'+esc(cgText)+'</span>';
-        }
+      }
+      // 照顧者排班（日期＋分店）：有排班就顯示，就算那天沒有預約也一樣；沒排班就不顯示
+      var cgNames = rosterNames(branch.key, k);
+      if (cgNames.length){
+        var cgText = "照顧者：" + cgNames.join("、");
+        html += '<span class="caregiver-line" title="'+esc(cgText)+'">'+esc(cgText)+'</span>';
       }
       html += '</button>';
     }
@@ -575,10 +484,10 @@ function doGet(e) {
     return "st-other";
   }
 
-  function caregiverHtml(b){
-    var name = String(b.caregiver || "").trim();
-    if (name) return '<span class="caregiver">照顧者：'+esc(name)+'</span>';
-    return '<span class="caregiver unassigned">照顧者：未指派</span>';
+  function dayCaregiverHtml(branchKey){
+    var names = rosterNames(branchKey, selectedKey);
+    if (!names.length) return "";
+    return '<p class="day-caregiver">本日照顧者：'+esc(names.join("、"))+'</p>';
   }
 
   function renderDetail(idx){
@@ -592,7 +501,8 @@ function doGet(e) {
       var lodge = list.filter(function(b){ return b.type==="lodge"; });
       var day = list.filter(function(b){ return b.type==="day"; });
       html += '<div class="detail-branch"><h4><span class="branch-tag '+branch.tagClass+'">分店</span>'+esc(branch.name)
-            + '<span class="n">共 '+list.length+' 隻</span></h4>';
+            + '<span class="n">共 '+list.length+' 隻</span></h4>'
+            + dayCaregiverHtml(branch.key);
       if (!list.length){
         html += '<p class="empty-note">這天沒有預約。</p>';
       } else {
@@ -601,7 +511,6 @@ function doGet(e) {
           lodge.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
-                  + caregiverHtml(b)
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
         }
@@ -610,7 +519,6 @@ function doGet(e) {
           day.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
-                  + caregiverHtml(b)
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
         }
@@ -646,7 +554,7 @@ function doGet(e) {
     var badge = document.getElementById("statusBadge");
     badge.className = "status-badge" + (mode ? " "+mode : "");
     document.getElementById("statusText").textContent = text;
-    document.getElementById("demoBanner").className = "demo-banner" + (mode==="demo" ? " show" : "");
+    document.getElementById("errorBanner").className = "error-banner" + (mode==="error" ? " show" : "");
   }
 
   /* ---------- load ---------- */
@@ -654,7 +562,7 @@ function doGet(e) {
     setStatus("", "正在讀取預約資料…");
     var done = false;
     var timer = setTimeout(function(){
-      if (!done){ done = true; useDemo("讀取逾時"); }
+      if (!done){ done = true; showError(); }
     }, 9000);
     var url = ENDPOINT + (ENDPOINT.indexOf("?")>=0 ? "&" : "?") + "action=calendar";
     fetch(url, { method:"GET" })
@@ -668,22 +576,24 @@ function doGet(e) {
         var structured = parsed && (Array.isArray(parsed) || Array.isArray(parsed.bookings) || Array.isArray(parsed.data) || Array.isArray(parsed.rows));
         if (structured){
           // endpoint responded with structured data -> real mode (even if 0 bookings)
-          bookings = list; isDemo = false;
+          bookings = list;
+          roster = normalizeRoster(parsed);
           setStatus("live", "已連線：顯示試算表真實預約");
           render();
         } else {
-          useDemo("端點尚未支援行事曆");
+          showError();
         }
       })
       .catch(function(){
         if (done) return;
         done = true; clearTimeout(timer);
-        useDemo("連線失敗");
+        showError();
       });
   }
-  function useDemo(reason){
-    bookings = demoBookings(); isDemo = true;
-    setStatus("demo", "示範資料（"+reason+"）");
+  function showError(){
+    bookings = [];
+    roster = {};
+    setStatus("error", "目前無法載入行事曆，請稍後再試");
     render();
   }
 
@@ -699,21 +609,6 @@ function doGet(e) {
   });
   document.getElementById("reloadBtn").addEventListener("click", loadData);
 
-  document.getElementById("copyCode").addEventListener("click", function(){
-    var code = document.getElementById("gsCode").textContent;
-    var btn = this;
-    function ok(){ btn.textContent = "已複製 ✓"; setTimeout(function(){ btn.textContent = "複製 getCalendar 程式碼"; }, 2000); }
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(code).then(ok, function(){ fallback(); });
-    } else { fallback(); }
-    function fallback(){
-      var ta = document.createElement("textarea");
-      ta.value = code; ta.style.position = "fixed"; ta.style.opacity = "0";
-      document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); ok(); } catch(e){ btn.textContent = "複製失敗，請手動選取程式碼"; }
-      document.body.removeChild(ta);
-    }
-  });
 
   render();
   loadData();
