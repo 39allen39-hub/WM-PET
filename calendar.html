@@ -265,6 +265,24 @@
   .be-actions{margin-top:10px;}
   .booking-editor .save-status{margin-top:10px;}
 
+  /* ---------- care diary (per booking) ---------- */
+  .diary-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .diary-btn:hover{border-color:var(--green);color:var(--green-deep);}
+  .diary-form{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .diary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.diary-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.diary-grid{grid-template-columns:1fr;}}
+  .field textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;line-height:1.5;resize:vertical;
+  }
+  .field textarea:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .diary-actions{margin-top:10px;}
+  .diary-form .save-status{margin-top:10px;}
+
   /* ---------- check-in / check-out (per booking) ---------- */
   .ci-btn{
     border:1px solid var(--green);background:var(--green-soft);color:var(--green-deep);
@@ -463,7 +481,7 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。各館明細最上方「本日照顧者」旁的「編輯」會把該筆排班帶入排班設定表單供修改；「刪除」會在二次確認並驗證 PIN 後，刪除該日該分店的整筆排班。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。點每筆預約的「寫照護日記」，可填寫吃飯、如廁、散步、用藥與活動情緒（至少填一項），照顧者會預填當日該分店的排班照顧者、可修改，輸入 PIN 後儲存就會寫入試算表的「照護日記」分頁，客人用預約編號加手機查單時就能看到這篇日記。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。各館明細最上方「本日照顧者」旁的「編輯」會把該筆排班帶入排班設定表單供修改；「刪除」會在二次確認並驗證 PIN 後，刪除該日該分店的整筆排班。</p>
     <div class="detail-cols" id="detailCols"></div>
 
     <div class="roster-editor" id="rosterEditor">
@@ -619,6 +637,8 @@
   var delBusy = {};        // booking key -> true while a delete POST is in flight
   var expandedEdit = {};   // booking key -> true when its 編輯預約 form is open
   var editMsg = {};        // booking key -> {mode, text} last edit-save result
+  var expandedDiary = {};  // booking key -> true when its 寫照護日記 form is open
+  var diaryMsg = {};       // booking key -> {mode, text} last diary-save result
   var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
   var rosterDelConfirm = {};   // branchKey -> true while the roster delete confirmation is shown
   var rosterDelPinPrompt = {}; // branchKey -> true while waiting for a PIN entry before deleting the roster entry
@@ -987,6 +1007,7 @@
     bookingByKey[b.key] = b;
     var open = !!expandedTimes[b.key];
     var editOpen = !!expandedEdit[b.key];
+    var diaryOpen = !!expandedDiary[b.key];
     return '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
       + petNoHtml(b)
       + '<span class="when">'+esc(fmtRange(b))+'</span>'
@@ -995,9 +1016,11 @@
       + checkInOutHtml(b)
       + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'">實際時間</button>'
       + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'">編輯預約</button>'
+      + '<button type="button" class="diary-btn" data-diary-toggle="'+esc(b.key)+'" aria-expanded="'+(diaryOpen?"true":"false")+'">寫照護日記</button>'
       + deleteHtml(b)
       + (open ? timesEditorHtml(b) : "")
       + (editOpen ? editFormHtml(b) : "")
+      + (diaryOpen ? diaryFormHtml(b) : "")
       + deleteConfirmHtml(b)
       + '</div>';
   }
@@ -1227,6 +1250,83 @@
       setBeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
     });
   }
+  /* ---------- care diary ---------- */
+  // 照護日記表單：欄位照試算表「照護日記」分頁設計——吃飯、如廁、散步、用藥、活動情緒
+  // （皆為文字欄，至少填一項才能送出）與照顧者（預填當日該分店排班的照顧者，可修改）。
+  function diaryFormHtml(b){
+    var msg = diaryMsg[b.key];
+    var cgDefault = rosterNames(b.branch, selectedKey).join("、");
+    return '<div class="diary-form" data-diary="'+esc(b.key)+'">'
+      + '<div class="diary-grid">'
+      + '<div class="field"><label>吃飯</label><textarea class="diary-food" rows="2" placeholder="例：晚餐吃完，有喝水"></textarea></div>'
+      + '<div class="field"><label>如廁</label><textarea class="diary-toilet" rows="2" placeholder="例：尿尿 2 次、便便正常"></textarea></div>'
+      + '<div class="field"><label>散步</label><textarea class="diary-walk" rows="2" placeholder="例：下午散步 20 分鐘"></textarea></div>'
+      + '<div class="field"><label>用藥</label><textarea class="diary-medicine" rows="2" placeholder="例：晚餐後餵藥 1 顆；無用藥可留空"></textarea></div>'
+      + '<div class="field"><label>活動情緒</label><textarea class="diary-mood" rows="2" placeholder="例：跟同伴玩得很開心，精神好"></textarea></div>'
+      + '<div class="field"><label>照顧者</label><input type="text" class="diary-caregiver" value="'+esc(cgDefault)+'" placeholder="填寫照顧者姓名" autocomplete="off" /></div>'
+      + '<div class="field"><label>PIN 密碼</label><input type="password" class="diary-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '</div>'
+      + '<div class="diary-actions"><button type="button" class="save-btn diary-save" data-diary-save="'+esc(b.key)+'">儲存照護日記</button></div>'
+      + '<p class="save-status diary-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
+      + '</div>';
+  }
+  function setDiaryStatus(formEl, mode, text){
+    var el = formEl.querySelector(".diary-status");
+    if (!el) return;
+    el.className = "save-status diary-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // POST {action:'addDiary'} so the backend appends a row to the 「照護日記」Sheet
+  // （日期時間由後端自動帶現在時間）。
+  function saveDiary(b, formEl, btn){
+    function val(sel){ var el = formEl.querySelector(sel); return el ? el.value.trim() : ""; }
+    var pin = val(".diary-pin");
+    if (pin) sessionPin = pin;
+    if (!pin && !sessionPin){ setDiaryStatus(formEl, "err", "請輸入 PIN 密碼才能儲存照護日記。"); return; }
+    if (!pin) pin = sessionPin;
+    if (!b.bookingId){ setDiaryStatus(formEl, "err", "這筆預約沒有預約編號，無法寫入照護日記。"); return; }
+    var food = val(".diary-food");
+    var toilet = val(".diary-toilet");
+    var walk = val(".diary-walk");
+    var medicine = val(".diary-medicine");
+    var mood = val(".diary-mood");
+    var caregiver = val(".diary-caregiver");
+    if (!food && !toilet && !walk && !medicine && !mood){
+      setDiaryStatus(formEl, "err", "請至少填寫一項：吃飯、如廁、散步、用藥、活動情緒，填好再儲存。");
+      return;
+    }
+    btn.disabled = true;
+    setDiaryStatus(formEl, "", "正在儲存到試算表…");
+    var payload = { action:"addDiary", pin:pin, bookingId:b.bookingId, petName:b.pet,
+      branch:branchNameOf(b.branch), food:food, toilet:toilet, walk:walk,
+      medicine:medicine, mood:mood, caregiver:caregiver };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        // 成功後清空表單（重新渲染時表單回到空白，照顧者與 PIN 會自動預填），方便接著寫下一篇
+        diaryMsg[b.key] = { mode:"ok", text:"已儲存：照護日記已寫入試算表。客人用預約編號＋手機號碼查單時，就能看到這篇日記。可以接著寫下一篇。" };
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        setDiaryStatus(formEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setDiaryStatus(formEl, "err", "儲存失敗：後端尚未啟用照護日記功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setDiaryStatus(formEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
+  }
   /* ---------- delete booking ---------- */
   function deleteHtml(b){
     return '<button type="button" class="del-btn" data-del="'+esc(b.key)+'">刪除預約</button>';
@@ -1268,6 +1368,7 @@
         delete delConfirm[b.key]; delete delPinPrompt[b.key]; delete delMsg[b.key];
         delete expandedTimes[b.key]; delete timesMsg[b.key];
         delete checkMsg[b.key]; delete pinPrompt[b.key]; delete ciBusy[b.key];
+        delete expandedDiary[b.key]; delete diaryMsg[b.key];
         render();
       } else if (parsed && (parsed.error || parsed.message)){
         var errText = String(parsed.error || parsed.message);
@@ -1423,6 +1524,27 @@
     var bePins = document.querySelectorAll(".be-pin");
     for (var bp=0;bp<bePins.length;bp++){
       bePins[bp].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var diaryToggles = document.querySelectorAll("[data-diary-toggle]");
+    for (var dt=0;dt<diaryToggles.length;dt++){
+      diaryToggles[dt].addEventListener("click", function(){
+        var k = this.getAttribute("data-diary-toggle");
+        if (expandedDiary[k]) delete expandedDiary[k];
+        else expandedDiary[k] = 1;
+        render();
+      });
+    }
+    var diarySaves = document.querySelectorAll(".diary-save[data-diary-save]");
+    for (var ds=0;ds<diarySaves.length;ds++){
+      diarySaves[ds].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-diary-save")];
+        var formEl = this.closest ? this.closest(".diary-form") : null;
+        if (b && formEl) saveDiary(b, formEl, this);
+      });
+    }
+    var diaryPins = document.querySelectorAll(".diary-pin");
+    for (var dp=0;dp<diaryPins.length;dp++){
+      diaryPins[dp].addEventListener("input", function(){ sessionPin = this.value.trim(); });
     }
     var delBtns = document.querySelectorAll("[data-del]");
     for (var d1=0;d1<delBtns.length;d1++){
