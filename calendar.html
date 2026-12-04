@@ -237,6 +237,30 @@
   @media (max-width:480px){.te-grid{grid-template-columns:1fr;}}
   .times-editor .save-status{margin-top:10px;}
 
+  /* ---------- check-in / check-out (per booking) ---------- */
+  .ci-btn{
+    border:1px solid var(--green);background:var(--green-soft);color:var(--green-deep);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .ci-btn:hover{background:var(--green);color:#fff;}
+  .ci-btn.go{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .ci-btn.go:hover{background:var(--orange-deep);}
+  .ci-tag{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--green-soft);color:var(--green-deep);
+  }
+  .ci-tag.done{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
+  .ci-pin{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .ci-pin input{
+    border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);
+    color:var(--ink);padding:4px 12px;font-size:.85rem;font-family:inherit;width:9.5em;min-height:2rem;
+  }
+  .ci-pin input:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .ci-msg{flex-basis:100%;font-size:.85rem;font-weight:700;}
+  .ci-msg.ok{color:var(--green-deep);}
+  .ci-msg.err{color:var(--danger);}
+  .ci-msg.info{color:var(--ink-soft);}
+
   /* ---------- roster editor ---------- */
   .roster-editor{
     margin-top:20px;border:1px solid var(--line);border-radius:14px;
@@ -348,7 +372,7 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。</p>
     <div class="detail-cols" id="detailCols"></div>
 
     <div class="roster-editor" id="rosterEditor">
@@ -414,6 +438,9 @@
   var multiDates = {};     // set of dateKeys picked in multi-select mode
   var expandedTimes = {};  // booking key -> true when its 實際時間 editor is open
   var timesMsg = {};       // booking key -> {mode, text} last save result for the 實際時間 editor
+  var checkMsg = {};       // booking key -> {mode, text} last check-in/out result
+  var pinPrompt = {};      // booking key -> 'checkIn' | 'checkOut' while waiting for a PIN entry
+  var ciBusy = {};         // booking key -> true while a check-in/out POST is in flight
   var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
 
   /* ---------- date helpers ---------- */
@@ -669,6 +696,7 @@
   }
 
   function statusClass(s){
+    if (s.indexOf("已入住") >= 0 || s.indexOf("已退住") >= 0) return "st-ok";
     if (s.indexOf("確認") >= 0 && s.indexOf("待") < 0) return "st-ok";
     if (s.indexOf("待") >= 0) return "st-pending";
     return "st-other";
@@ -718,6 +746,7 @@
       + '<span class="when">'+esc(fmtRange(b))+'</span>'
       + actualTagsHtml(b)
       + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span>'
+      + checkInOutHtml(b)
       + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'">實際時間</button>'
       + (open ? timesEditorHtml(b) : "")
       + '</div>';
@@ -776,6 +805,66 @@
       setTeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
     });
   }
+  /* ---------- check-in / check-out ---------- */
+  function isCheckedIn(b){ return b.status.indexOf("已入住") >= 0; }
+  function isCheckedOut(b){ return b.status.indexOf("已退住") >= 0; }
+  function checkInOutHtml(b){
+    var h = "";
+    if (isCheckedOut(b)){
+      h += '<span class="ci-tag done">✓ 已退住</span>';
+    } else if (isCheckedIn(b)){
+      h += '<span class="ci-tag">✓ 已入住</span>'
+         + '<button type="button" class="ci-btn" data-checkout="'+esc(b.key)+'">確認退住</button>';
+    } else {
+      h += '<button type="button" class="ci-btn" data-checkin="'+esc(b.key)+'">確認入住</button>';
+    }
+    if (pinPrompt[b.key]){
+      h += '<span class="ci-pin"><input type="password" class="ci-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+         + '<button type="button" class="ci-btn go" data-ci-go="'+esc(b.key)+'">送出</button></span>';
+    }
+    var msg = checkMsg[b.key];
+    if (msg) h += '<span class="ci-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+  // POST {action:'checkIn'|'checkOut'} so the backend flips the booking status in the Sheet.
+  function postCheckInOut(b, action, pin){
+    ciBusy[b.key] = 1;
+    checkMsg[b.key] = { mode:"info", text: action === "checkIn" ? "正在確認入住…" : "正在確認退住…" };
+    render();
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:action, pin:pin, bookingId:b.bookingId })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      delete ciBusy[b.key];
+      if (parsed && parsed.ok){
+        b.status = action === "checkIn" ? "已入住" : "已退住";
+        checkMsg[b.key] = { mode:"ok", text: action === "checkIn" ? "已確認入住，狀態已寫回試算表。" : "已確認退住，狀態已寫回試算表。" };
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        checkMsg[b.key] = { mode:"err", text:"操作失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "") };
+      } else {
+        checkMsg[b.key] = { mode:"err", text:"操作失敗：後端尚未啟用此功能，請稍後再試一次。" };
+      }
+      render();
+    })
+    .catch(function(){
+      delete ciBusy[b.key];
+      checkMsg[b.key] = { mode:"err", text:"操作失敗：連不上後端，請稍後再試。" };
+      render();
+    });
+  }
+  function startCheckInOut(b, action){
+    if (ciBusy[b.key]) return;
+    if (!b.bookingId){ checkMsg[b.key] = { mode:"err", text:"這筆預約沒有預約編號，無法回寫到試算表。" }; render(); return; }
+    if (!sessionPin){ pinPrompt[b.key] = action; checkMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出。" }; render(); return; }
+    postCheckInOut(b, action, sessionPin);
+  }
   function bindDetailEvents(){
     var toggles = document.querySelectorAll(".edit-times-btn[data-toggle]");
     for (var i=0;i<toggles.length;i++){
@@ -797,6 +886,50 @@
     var pins = document.querySelectorAll(".te-pin");
     for (var p=0;p<pins.length;p++){
       pins[p].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var ciIns = document.querySelectorAll("[data-checkin]");
+    for (var c=0;c<ciIns.length;c++){
+      ciIns[c].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-checkin")];
+        if (b) startCheckInOut(b, "checkIn");
+      });
+    }
+    var ciOuts = document.querySelectorAll("[data-checkout]");
+    for (var o=0;o<ciOuts.length;o++){
+      ciOuts[o].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-checkout")];
+        if (b) startCheckInOut(b, "checkOut");
+      });
+    }
+    var ciGos = document.querySelectorAll("[data-ci-go]");
+    for (var g=0;g<ciGos.length;g++){
+      ciGos[g].addEventListener("click", function(){
+        var k = this.getAttribute("data-ci-go");
+        var b = bookingByKey[k];
+        var row = this.closest ? this.closest(".booking-row") : null;
+        var input = row ? row.querySelector(".ci-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!b) return;
+        if (!pin){ checkMsg[k] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        sessionPin = pin;
+        var action = pinPrompt[k] || "checkIn";
+        delete pinPrompt[k];
+        postCheckInOut(b, action, pin);
+      });
+    }
+    var ciPins = document.querySelectorAll(".ci-pin-input");
+    for (var q=0;q<ciPins.length;q++){
+      ciPins[q].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var row = this.closest ? this.closest(".booking-row") : null;
+          var go = row ? row.querySelector("[data-ci-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(pinPrompt).length){
+      var focusPin = document.querySelector(".ci-pin-input");
+      if (focusPin) focusPin.focus();
     }
   }
 
