@@ -67,6 +67,14 @@
   header.top img.logo{width:74px;height:60px;object-fit:contain;border-radius:12px;background:#fff;}
   .title-block h1{margin:0;font-size:1.55rem;font-weight:900;letter-spacing:.02em;color:var(--brown);}
   .title-block p{margin:2px 0 0;color:var(--ink-soft);font-size:.92rem;}
+  .home-link{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    min-height:2.5rem;padding:8px 18px;border-radius:999px;
+    background:var(--orange);color:#fff;text-decoration:none;
+    font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .home-link:hover{background:var(--orange-deep);color:#fff;}
   .status-badge{
     margin-left:auto;display:inline-flex;align-items:center;gap:8px;
     font-size:.88rem;font-weight:700;padding:8px 14px;border-radius:999px;
@@ -156,10 +164,17 @@
   .pet-chip.lodge{background:var(--orange-soft);color:var(--orange-deep);}
   .pet-chip.day{background:var(--green-soft);color:var(--green-deep);}
   .more-line{font-size:.75rem;color:var(--ink-soft);font-weight:700;padding-left:2px;}
+  .caregiver-line{
+    display:block;max-width:100%;
+    font-size:.68rem;font-weight:700;color:var(--brown);line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:1px 2px 0;
+  }
   @media (max-width:560px){
     .day-cell{min-height:82px;padding:5px 5px;}
     .pet-chip{font-size:.7rem;padding:0 4px;}
     .count-badge{font-size:.66rem;padding:1px 6px;}
+    .caregiver-line{font-size:.62rem;}
   }
 
   /* ---------- detail ---------- */
@@ -182,6 +197,8 @@
   }
   .booking-row .pet-name{font-weight:900;font-size:1rem;}
   .booking-row .when{color:var(--ink-soft);font-size:.86rem;}
+  .booking-row .caregiver{font-size:.86rem;font-weight:700;color:var(--brown);background:var(--surface-soft);border:1px solid var(--line);border-radius:999px;padding:1px 9px;white-space:nowrap;}
+  .booking-row .caregiver.unassigned{color:var(--ink-soft);font-weight:600;border-style:dashed;}
   .status-pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:auto;}
   .st-pending{background:var(--orange-soft);color:var(--orange-deep);}
   .st-ok{background:var(--green-soft);color:var(--green-deep);}
@@ -224,6 +241,7 @@
       <h1>汪喵寵物旅館 ・ 雙館行事曆</h1>
       <p>新店店與永和店同一頁查看，一眼看清哪天有哪些毛孩。</p>
     </div>
+    <a class="home-link" href="index.html">← 回首頁</a>
     <div class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">正在讀取預約資料…</span></div>
   </header>
 
@@ -249,7 +267,7 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列。已取消、已拒絕或未到的預約不會列入。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列，每筆都會標示照顧者。已取消、已拒絕或未到的預約不會列入。</p>
     <div class="detail-cols" id="detailCols"></div>
   </section>
 
@@ -258,21 +276,29 @@
     <div class="body">
       <p>這個行事曆和客人預約頁共用同一個 Apps Script 端點。端點目前只支援「寫入預約」和「用編號＋手機查單」，還沒有「讀整月預約」的功能，所以行事曆會先用示範資料呈現。照下面三步把 <b>getCalendar</b> 函式加進去，行事曆就會自動改讀試算表裡的真實預約：</p>
       <ol>
-        <li>打開試算表的「擴充功能 → Apps Script」，在 Code.gs 最下面貼上下方的 getCalendar 函式（它照「預約」分頁既有的欄位順序讀取：分店、服務、開始、結束、毛孩、狀態，不會回傳飼主姓名與手機）。</li>
+        <li>打開試算表的「擴充功能 → Apps Script」，在 Code.gs 最下面貼上下方的 getCalendar 函式（它照「預約」分頁既有的欄位順序讀取：分店、服務、開始、結束、毛孩、狀態；照顧者則依標題列名稱找「照顧者」欄，不會回傳飼主姓名與手機）。</li>
         <li>在既有的 <b>doGet</b> 函式最前面（其他判斷之前）加上 action=calendar 的路由那三行，讓網址帶 <b>?action=calendar</b> 時回傳行事曆資料。</li>
         <li>右上「部署 → 管理部署 → 編輯（鉛筆）→ 版本選『新版本』→ 部署」。一定要用同一個部署更新，/exec 網址才不會變；改完重新整理本頁就會讀到真實資料。</li>
       </ol>
+      <p><b>照顧者怎麼填：</b>照顧者由店家直接在試算表「預約」分頁的「照顧者」欄填寫（沒有這欄就自己在標題列加一欄「照顧者」），填好後行事曆明細就會顯示該筆的照顧者；更新 getCalendar 後記得用「管理部署 → 新版本」重新部署，頁面才會讀到新欄位。</p>
       <button class="copy-btn" id="copyCode" type="button">複製 getCalendar 程式碼</button>
       <pre class="code" id="gsCode">// === 加在 Code.gs 最下面：讀取行事曆資料 ===
 // 「預約」分頁欄位順序（和 doPost 寫入時相同）：
 // 0預約編號 1建立時間 2分店 3服務 4開始 5結束 6入館 7離館
 // 8飼主 9手機 10毛孩 11種類 12品種 13體重自填 14體重量測
 // 15狀態 16原報價 17確認金額 18加購 19備註
+// 照顧者不寫死欄位順序：依標題列名稱找「照顧者」欄，
+// 找不到該欄就回傳空字串（頁面會顯示「未指派」）。
 // 只回傳行事曆需要的欄位，不含飼主與手機等個資。
 function getCalendar() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sh = ss.getSheetByName('預約');
   const rows = sh.getDataRange().getValues();
+  const header = rows[0] || [];
+  let caregiverIdx = -1;
+  for (let c = 0; c < header.length; c++) {
+    if (String(header[c] || '').trim() === '照顧者') { caregiverIdx = c; break; }
+  }
   const out = [];
   for (let i = 1; i < rows.length; i++) {
     const r = rows[i];
@@ -284,7 +310,8 @@ function getCalendar() {
       start: r[4],
       end: r[5],
       pet: String(r[10] || ''),
-      status: String(r[15] || '')
+      status: String(r[15] || ''),
+      caregiver: caregiverIdx >= 0 ? String(r[caregiverIdx] || '') : ''
     });
   }
   return out;
@@ -388,6 +415,7 @@ function doGet(e) {
       var startRaw = (r.start !== undefined ? r.start : r["開始"]);
       var endRaw = (r.end !== undefined ? r.end : r["結束"]);
       var status = r.status || r["狀態"] || "";
+      var caregiver = r.caregiver || r.caregiverName || r.caregiver_name || r["照顧者"] || "";
       var bk = branchKeyOf(branchRaw);
       if (!bk || !pet) return;
       if (isExcluded(status)) return;
@@ -398,6 +426,7 @@ function doGet(e) {
       list.push({
         branch: bk, pet: String(pet), service: String(service),
         status: String(status || "待確認"), type: type,
+        caregiver: String(caregiver || "").trim(),
         startInfo: sInfo, endInfo: eInfo
       });
     });
@@ -407,28 +436,29 @@ function doGet(e) {
   /* ---------- demo data ---------- */
   function demoBookings(){
     function D(offset, hour){ var d = new Date(today.getFullYear(), today.getMonth(), today.getDate()+offset); return { date:d, time: hour||"", raw: dateKey(d) }; }
-    function mk(branch, pet, service, type, sOff, eOff, sTime, eTime, status){
+    function mk(branch, pet, service, type, sOff, eOff, sTime, eTime, status, caregiver){
       return { branch:branch, pet:pet, service:service, type:type, status:status,
+               caregiver: caregiver || "",
                startInfo:D(sOff, sTime), endInfo:D(eOff, eTime) };
     }
     return [
-      mk("xindian","豆豆","住宿","lodge",-2, 1,"10:00","","已確認"),
-      mk("xindian","奶茶","住宿","lodge", 0, 3,"11:00","","已確認"),
-      mk("xindian","阿金","住宿","lodge", 1, 4,"09:30","","待確認"),
-      mk("xindian","球球","住宿","lodge", 5, 7,"10:00","","已確認"),
-      mk("xindian","Lucky","安親 8 小時","day", 0, 0,"09:00","17:00","已確認"),
-      mk("xindian","麻糬","安親 4 小時","day", 0, 0,"13:00","17:00","已確認"),
-      mk("xindian","黑糖","安親 4 小時","day", 0, 0,"10:00","14:00","待確認"),
-      mk("xindian","布丁","安親 8 小時","day", 2, 2,"09:00","17:00","已確認"),
-      mk("xindian","冬粉","安親 4 小時","day",-1,-1,"13:00","17:00","已確認"),
-      mk("yonghe","可可","住宿","lodge",-1, 2,"10:30","","已確認"),
-      mk("yonghe","雪球","住宿","lodge", 0, 5,"11:00","","已確認"),
-      mk("yonghe","皮皮","住宿","lodge", 3, 6,"10:00","","待確認"),
-      mk("yonghe","Momo","安親 8 小時","day", 0, 0,"09:00","17:00","已確認"),
-      mk("yonghe","茶茶","安親 4 小時","day", 0, 0,"14:00","18:00","已確認"),
-      mk("yonghe","oreo","安親 4 小時","day", 1, 1,"10:00","14:00","已確認"),
-      mk("yonghe","花花","安親 8 小時","day",-3,-3,"09:00","17:00","已確認"),
-      mk("yonghe","饅頭","住宿","lodge", 8,11,"10:00","","已確認")
+      mk("xindian","豆豆","住宿","lodge",-2, 1,"10:00","","已確認","小安"),
+      mk("xindian","奶茶","住宿","lodge", 0, 3,"11:00","","已確認","小安"),
+      mk("xindian","阿金","住宿","lodge", 1, 4,"09:30","","待確認",""),
+      mk("xindian","球球","住宿","lodge", 5, 7,"10:00","","已確認","阿哲"),
+      mk("xindian","Lucky","安親 8 小時","day", 0, 0,"09:00","17:00","已確認","小安"),
+      mk("xindian","麻糬","安親 4 小時","day", 0, 0,"13:00","17:00","已確認","阿哲"),
+      mk("xindian","黑糖","安親 4 小時","day", 0, 0,"10:00","14:00","待確認",""),
+      mk("xindian","布丁","安親 8 小時","day", 2, 2,"09:00","17:00","已確認","小安"),
+      mk("xindian","冬粉","安親 4 小時","day",-1,-1,"13:00","17:00","已確認","阿哲"),
+      mk("yonghe","可可","住宿","lodge",-1, 2,"10:30","","已確認","小羽"),
+      mk("yonghe","雪球","住宿","lodge", 0, 5,"11:00","","已確認","小羽"),
+      mk("yonghe","皮皮","住宿","lodge", 3, 6,"10:00","","待確認","阿哲"),
+      mk("yonghe","Momo","安親 8 小時","day", 0, 0,"09:00","17:00","已確認","小羽"),
+      mk("yonghe","茶茶","安親 4 小時","day", 0, 0,"14:00","18:00","已確認","小羽"),
+      mk("yonghe","oreo","安親 4 小時","day", 1, 1,"10:00","14:00","已確認",""),
+      mk("yonghe","花花","安親 8 小時","day",-3,-3,"09:00","17:00","已確認","阿哲"),
+      mk("yonghe","饅頭","住宿","lodge", 8,11,"10:00","","已確認","小羽")
     ];
   }
 
@@ -522,6 +552,16 @@ function doGet(e) {
         });
         if (list.length > 3) html += '<span class="more-line">+'+(list.length-3)+' 隻，點開看全部</span>';
         html += '</span>';
+        // 當天該館照顧者彙總：去重後一行顯示，沒有資料就不顯示
+        var cgSeen = {}, cgNames = [];
+        list.forEach(function(b){
+          var n = String(b.caregiver || "").trim();
+          if (n && !cgSeen[n]){ cgSeen[n] = 1; cgNames.push(n); }
+        });
+        if (cgNames.length){
+          var cgText = "照顧者：" + cgNames.join("、");
+          html += '<span class="caregiver-line" title="'+esc(cgText)+'">'+esc(cgText)+'</span>';
+        }
       }
       html += '</button>';
     }
@@ -533,6 +573,12 @@ function doGet(e) {
     if (s.indexOf("確認") >= 0 && s.indexOf("待") < 0) return "st-ok";
     if (s.indexOf("待") >= 0) return "st-pending";
     return "st-other";
+  }
+
+  function caregiverHtml(b){
+    var name = String(b.caregiver || "").trim();
+    if (name) return '<span class="caregiver">照顧者：'+esc(name)+'</span>';
+    return '<span class="caregiver unassigned">照顧者：未指派</span>';
   }
 
   function renderDetail(idx){
@@ -555,6 +601,7 @@ function doGet(e) {
           lodge.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
+                  + caregiverHtml(b)
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
         }
@@ -563,6 +610,7 @@ function doGet(e) {
           day.forEach(function(b){
             html += '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
                   + '<span class="when">'+esc(fmtRange(b))+'</span>'
+                  + caregiverHtml(b)
                   + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span></div>';
           });
         }
