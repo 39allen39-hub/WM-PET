@@ -416,6 +416,14 @@
   @media (max-width:480px){.fee-grid{grid-template-columns:1fr;}}
   .fee-note{margin:14px 0 0;font-size:.8rem;color:var(--ink-soft);line-height:1.6;}
 
+  /* ---------- stats unlock bar ---------- */
+  .unlock-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;}
+  .unlock-row .field{flex:1 1 220px;}
+  .unlock-msg{margin:10px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .unlock-msg.show{display:block;}
+  .unlock-msg.err{color:var(--danger);}
+  .unlock-msg.info{color:var(--ink-soft);}
+
   footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
 </style>
 </head>
@@ -506,9 +514,22 @@
 
 
 
-  <section class="stats-panel" id="statsPanel">
+  <section class="stats-panel" id="statsUnlockBar">
+    <h3>🔒 店家統計</h3>
+    <p class="hint">工時統計與費用統計為店家專用，輸入店家 PIN 驗證後才會顯示；重新整理頁面後需要重新輸入。</p>
+    <div class="unlock-row">
+      <div class="field">
+        <label for="statsPin">PIN 密碼</label>
+        <input type="password" id="statsPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
+      </div>
+      <button type="button" class="save-btn" id="statsUnlockBtn">解鎖</button>
+    </div>
+    <p class="unlock-msg" id="statsUnlockMsg" role="status"></p>
+  </section>
+
+  <section class="stats-panel" id="statsPanel" style="display:none">
     <h3>工時統計</h3>
-    <p class="hint">選一段日期區間（開始與結束日期都算在內），可再依照顧者與分店篩選，按「計算」就會用目前已載入的排班資料算出總時數與每位照顧者的明細；不需要 PIN，也不會寫入試算表。</p>
+    <p class="hint">選一段日期區間（開始與結束日期都算在內），可再依照顧者與分店篩選，按「計算」就會用目前已載入的排班資料算出總時數與每位照顧者的明細；不會寫入試算表。</p>
     <div class="stats-grid">
       <div class="field">
         <label for="whStart">開始日期</label>
@@ -537,9 +558,9 @@
     <div class="stats-result" id="whResult" aria-live="polite"></div>
   </section>
 
-  <section class="stats-panel" id="feePanel">
+  <section class="stats-panel" id="feePanel" style="display:none">
     <h3>費用統計</h3>
-    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不需要 PIN，也不會寫入試算表。</p>
+    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不會寫入試算表。</p>
     <div class="fee-grid">
       <div class="field">
         <label for="feeStart">開始日期</label>
@@ -582,6 +603,9 @@
   var bookings = [];       // normalized bookings
   var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
   var sessionPin = "";     // PIN kept in memory for this session only (never stored)
+  var statsUnlocked = false; // 店家統計（工時／費用）是否已用 PIN 解鎖；只存頁面記憶體，重新整理即重新上鎖
+  var statsAutoPin = "";     // 已自動嘗試過 checkPin 的 sessionPin 值（同一個 PIN 只自動驗證一次）
+  var statsUnlockBusy = false; // checkPin 驗證進行中，避免重複送出
   var multiMode = false;   // multi-select mode: clicking cells toggles dates instead of opening detail
   var multiDates = {};     // set of dateKeys picked in multi-select mode
   var expandedTimes = {};  // booking key -> true when its 實際時間 editor is open
@@ -1915,6 +1939,63 @@
     out.innerHTML = html;
   }
 
+  /* ---------- stats PIN gate（工時／費用統計需 PIN 解鎖） ---------- */
+  // PIN 不寫死在頁面：輸入後以 POST {action:'checkPin', pin} 向後端驗證，
+  // 後端回 {ok:true} 才顯示兩個統計區塊並隱藏解鎖列；失敗或連不上就維持隱藏並顯示錯誤。
+  function setUnlockMsg(mode, text){
+    var el = document.getElementById("statsUnlockMsg");
+    if (!el) return;
+    el.className = "unlock-msg" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function showStatsPanels(){
+    statsUnlocked = true;
+    var bar = document.getElementById("statsUnlockBar");
+    if (bar) bar.style.display = "none";
+    var wh = document.getElementById("statsPanel");
+    if (wh) wh.style.display = "";
+    var fee = document.getElementById("feePanel");
+    if (fee) fee.style.display = "";
+    refreshStatsCaregivers();
+  }
+  function tryUnlockStats(pin, isAuto){
+    if (statsUnlocked || statsUnlockBusy || !pin) return;
+    statsUnlockBusy = true;
+    var btn = document.getElementById("statsUnlockBtn");
+    if (btn && !isAuto) btn.disabled = true;
+    if (!isAuto) setUnlockMsg("info", "正在驗證 PIN…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"checkPin", pin:pin })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      statsUnlockBusy = false;
+      if (btn) btn.disabled = false;
+      if (parsed && parsed.ok){
+        sessionPin = pin; // 與其他 PIN 功能共用本次瀏覽的 PIN
+        showStatsPanels();
+      } else if (!isAuto){
+        var errText = (parsed && (parsed.error || parsed.message)) ? String(parsed.error || parsed.message) : "";
+        setUnlockMsg("err", errText ? ("解鎖失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "")) : "PIN 不正確，請再試一次。");
+      }
+    })
+    .catch(function(){
+      statsUnlockBusy = false;
+      if (btn) btn.disabled = false;
+      if (!isAuto) setUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
+    });
+  }
+  function unlockStats(){
+    var input = document.getElementById("statsPin");
+    var pin = input ? input.value.trim() : "";
+    if (!pin){ setUnlockMsg("err", "請先輸入店家 PIN。"); return; }
+    tryUnlockStats(pin, false);
+  }
+
   function render(){
     document.getElementById("monthTitle").textContent = viewYear+" 年 "+monthNames[viewMonth];
     var idx = buildIndex();
@@ -1923,6 +2004,11 @@
     syncEditor();
     renderMultiPanel();
     refreshStatsCaregivers();
+    // 店家統計自動解鎖：本次瀏覽已在其他功能輸入過 PIN 時，用該 PIN 自動驗證一次，成功就直接解鎖
+    if (!statsUnlocked && sessionPin && statsAutoPin !== sessionPin){
+      statsAutoPin = sessionPin;
+      tryUnlockStats(sessionPin, true);
+    }
     // bind day clicks
     var cells = document.querySelectorAll(".day-cell");
     for (var i=0;i<cells.length;i++){
@@ -2042,6 +2128,11 @@
   document.getElementById("feeStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
   document.getElementById("feeEnd").value = dateKey(today);
   document.getElementById("feeCalcBtn").addEventListener("click", calcFees);
+  // 店家統計解鎖：按「解鎖」或在 PIN 欄按 Enter 送出驗證。
+  document.getElementById("statsUnlockBtn").addEventListener("click", unlockStats);
+  document.getElementById("statsPin").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") unlockStats();
+  });
   render();
   loadData();
 })();
