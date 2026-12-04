@@ -208,6 +208,69 @@
   .st-other{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
   .empty-note{color:var(--ink-soft);font-size:.9rem;padding:6px 2px;}
 
+  /* ---------- roster editor ---------- */
+  .roster-editor{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:16px 18px;
+  }
+  .roster-editor h4{margin:0 0 4px;font-size:1.1rem;font-weight:900;color:var(--brown);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .roster-editor .lock-tag{
+    font-size:.75rem;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);
+    border-radius:999px;padding:2px 10px;
+  }
+  .roster-editor p.desc{margin:0 0 12px;color:var(--ink-soft);font-size:.88rem;}
+  .editor-grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;
+  }
+  @media (max-width:900px){.editor-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.editor-grid{grid-template-columns:1fr;}}
+  .field label{display:block;font-size:.82rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;}
+  .field input,.field select{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .save-btn{
+    background:var(--orange);color:#fff;border:none;border-radius:999px;
+    padding:10px 22px;font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .save-btn:hover{background:var(--orange-deep);}
+  .save-btn:disabled{opacity:.55;cursor:wait;}
+  .quick-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  .quick-names .qn-label{font-size:.82rem;color:var(--ink-soft);font-weight:700;}
+  .qn-chip{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;min-height:2rem;
+  }
+  .qn-chip:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .qn-chip.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .save-status{margin:12px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .save-status.show{display:block;}
+  .save-status.ok{color:var(--green-deep);}
+  .save-status.err{color:var(--danger);}
+
+  /* ---------- backend setup ---------- */
+  .setup-box{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:6px 20px 16px;
+  }
+  .setup-box summary{cursor:pointer;font-weight:900;color:var(--brown);padding:12px 0 4px;font-size:1.02rem;}
+  .setup-box p,.setup-box li{font-size:.9rem;color:var(--ink-soft);}
+  .setup-box ol{margin:8px 0;padding-left:22px;}
+  .setup-box code.inline{background:var(--surface-soft);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:.85em;color:var(--orange-deep);}
+  .code-wrap{position:relative;margin-top:10px;}
+  .code-wrap pre{
+    background:#2E211A;color:#F5E9DC;border-radius:12px;padding:16px;
+    overflow-x:auto;font-size:.8rem;line-height:1.6;margin:0;white-space:pre;
+  }
+  .copy-btn{
+    position:absolute;top:10px;right:10px;border:1px solid rgba(255,255,255,.35);
+    background:rgba(255,255,255,.12);color:#fff;border-radius:999px;
+    padding:5px 14px;font-size:.82rem;font-weight:700;min-height:2rem;
+  }
+  .copy-btn:hover{background:rgba(255,255,255,.25);}
+
   footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
 </style>
 </head>
@@ -246,9 +309,103 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可。</p>
     <div class="detail-cols" id="detailCols"></div>
+
+    <div class="roster-editor" id="rosterEditor">
+      <h4>排班設定 <span class="lock-tag">需 PIN 密碼</span></h4>
+      <p class="desc">選好日期、分店與照顧者，輸入店家 PIN 後按儲存，就會寫回試算表的「排班」分頁，行事曆也會馬上同步。同日同館已有排班會直接更新；照顧者留空白再儲存，可清除那天的排班。</p>
+      <div class="editor-grid">
+        <div class="field">
+          <label for="editDate">日期</label>
+          <input type="date" id="editDate" />
+        </div>
+        <div class="field">
+          <label for="editBranch">分店</label>
+          <select id="editBranch">
+            <option value="xindian">新店店</option>
+            <option value="yonghe">永和店</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="editCaregiver">照顧者（可選名單或直接輸入新名字）</label>
+          <input type="text" id="editCaregiver" list="caregiverOptions" placeholder="點選或輸入名字，留空＝清除" autocomplete="off" />
+          <datalist id="caregiverOptions"></datalist>
+        </div>
+        <div class="field">
+          <label for="editPin">PIN 密碼</label>
+          <input type="password" id="editPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
+        </div>
+        <button class="save-btn" id="saveRosterBtn" type="button">儲存排班</button>
+      </div>
+      <div class="quick-names" id="quickNames"></div>
+      <p class="save-status" id="saveStatus" role="status"></p>
+    </div>
   </section>
+
+  <details class="setup-box" id="setupBox">
+    <summary>後端設定：讓「儲存排班」能寫回試算表（只需做一次）</summary>
+    <p>行事曆讀取排班已經通了；要讓這一頁能<strong>反向寫入</strong>，要在你現有的 Code.gs 裡把排班功能「合併」進去，並設定一組 PIN。你的 Code.gs <strong>已經有一個</strong> <code class="inline">doPost</code> 在負責客人預約寫入試算表，所以這次不是再加一個 doPost，而是分兩小步併進去：</p>
+    <p style="background:var(--orange-soft);border-radius:10px;padding:10px 14px;color:var(--orange-deep);font-weight:700;">⚠ 重要警告：千萬不要貼上或新增第二個 <code class="inline">function doPost</code>。Apps Script 裡同名函式以最後一個為準，多一個 doPost 會把原本負責客人預約的那個蓋掉，首頁的預約送出會直接失效。請照下面兩步「合併」，不要整段新增 doPost。</p>
+    <ol>
+      <li><strong>第一步（插入一小段判斷）：</strong>打開 Code.gs，找到現有的 <code class="inline">function doPost(e) {</code>，把下方「第一段」貼在它的<strong>第一行之後</strong>（大括號的下一行）。這段會先把進來的內容解析成 JSON：如果 <code class="inline">action === 'setRoster'</code> 就交給 setRoster 處理並回傳；解析失敗或不是排班請求就不處理，直接繼續你原本的預約流程，原本的程式一行都不用改。</li>
+      <li><strong>第二步（貼到檔案最尾端）：</strong>把下方「第二段」——<code class="inline">ROSTER_PIN</code> 常數加上 <code class="inline">setRoster(body)</code> 函式——貼在 Code.gs <strong>檔案最尾端</strong>即可。</li>
+      <li>把 <code class="inline">ROSTER_PIN</code> 的 <code class="inline">'1234'</code> 改成你想用的 PIN（建議 4–6 位數字），這組 PIN 就是在上方「排班設定」要輸入的密碼，只有知道的人能改排班。</li>
+      <li>存檔（Ctrl+S）→「部署 → 管理部署 → 編輯 → 版本選<strong>新版本</strong> → 部署」。<strong>網址不用換</strong>，這一頁會自動用同一個 /exec 網址。</li>
+      <li>回到這一頁，在「排班設定」選一天做測試：儲存成功後，去試算表「排班」分頁確認多了一列（或該列被更新），行事曆格子也會立刻顯示。</li>
+    </ol>
+    <p>安全說明：PIN 檢查是在 Apps Script 後端做的，密碼不對就寫不進去；PIN 本身不會出現在這一頁的程式碼裡。如果儲存時出現「PIN 不正確」，先確認 Code.gs 裡的 PIN 與輸入的一致，並確認已用新版本重新部署。</p>
+    <p style="color:var(--ink);font-weight:800;">第一段：插入現有 doPost 的第一行之後（不要新增第二個 doPost）</p>
+    <div class="code-wrap">
+      <button class="copy-btn" id="copyCodeBtn" type="button">複製第一段</button>
+      <pre id="backendCode">  // ===== 排班回寫判斷：貼在現有 doPost 的第一行之後 =====
+  try {
+    const _rosterBody = JSON.parse((e.postData &amp;&amp; e.postData.contents) || '{}');
+    if (_rosterBody.action === 'setRoster') return setRoster(_rosterBody);
+  } catch (err) { /* 解析失敗就忽略，繼續原本的預約流程 */ }
+  // ===== 排班判斷結束，以下是你原本的預約程式，不用動 =====</pre>
+    </div>
+    <p style="color:var(--ink);font-weight:800;margin-top:18px;">第二段：貼在 Code.gs 檔案最尾端</p>
+    <div class="code-wrap">
+      <button class="copy-btn" id="copyRosterBtn" type="button">複製第二段</button>
+      <pre id="rosterCode">// ===== 排班回寫（貼在 Code.gs 檔案最尾端）=====
+const ROSTER_PIN = '1234'; // ← 改成你想用的 PIN（4–6 位數字）
+
+function setRoster(body) {
+  function out(obj) {
+    return ContentService.createTextOutput(JSON.stringify(obj)).setMimeType(ContentService.MimeType.JSON);
+  }
+  try {
+    if (String(body.pin || '') !== String(ROSTER_PIN)) return out({ ok: false, error: 'PIN 不正確' });
+    const date = String(body.date || '').slice(0, 10);
+    const branch = String(body.branch || '').trim();
+    const caregiver = String(body.caregiver || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || !branch) return out({ ok: false, error: '日期或分店缺失' });
+    const ss = SpreadsheetApp.getActiveSpreadsheet();
+    let sheet = ss.getSheetByName('排班');
+    if (!sheet) { sheet = ss.insertSheet('排班'); sheet.appendRow(['日期', '分店', '照顧者']); }
+    const tz = Session.getScriptTimeZone() || 'Asia/Taipei';
+    const values = sheet.getDataRange().getValues();
+    let foundRow = -1;
+    for (let i = 1; i &lt; values.length; i++) {
+      const d = values[i][0];
+      const ds = (Object.prototype.toString.call(d) === '[object Date]')
+        ? Utilities.formatDate(d, tz, 'yyyy-MM-dd') : String(d).trim().slice(0, 10);
+      if (ds === date &amp;&amp; String(values[i][1]).trim() === branch) { foundRow = i + 1; break; }
+    }
+    if (!caregiver) {
+      if (foundRow &gt; 0) sheet.deleteRow(foundRow);
+      return out({ ok: true, cleared: true });
+    }
+    if (foundRow &gt; 0) sheet.getRange(foundRow, 3).setValue(caregiver);
+    else sheet.appendRow([date, branch, caregiver]);
+    return out({ ok: true });
+  } catch (err) {
+    return out({ ok: false, error: String(err) });
+  }
+}</pre>
+    </div>
+  </details>
 
 
   <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
@@ -269,6 +426,7 @@
   var selectedKey = dateKey(today);
   var bookings = [];       // normalized bookings
   var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
+  var sessionPin = "";     // PIN kept in memory for this session only (never stored)
 
   /* ---------- date helpers ---------- */
   function pad(n){ return (n<10?"0":"")+n; }
@@ -528,11 +686,111 @@
     cols.innerHTML = html;
   }
 
+  /* ---------- roster editor ---------- */
+  function branchNameOf(key){
+    for (var i=0;i<BRANCHES.length;i++){ if (BRANCHES[i].key === key) return BRANCHES[i].name; }
+    return "";
+  }
+  function allCaregiverNames(){
+    var seen = {}, names = [];
+    Object.keys(roster).forEach(function(bk){
+      Object.keys(roster[bk]).forEach(function(k){
+        roster[bk][k].forEach(function(n){ if (n && !seen[n]){ seen[n]=1; names.push(n); } });
+      });
+    });
+    bookings.forEach(function(b){ if (b.caregiver && !seen[b.caregiver]){ seen[b.caregiver]=1; names.push(b.caregiver); } });
+    names.sort();
+    return names;
+  }
+  function refreshCaregiverOptions(){
+    var names = allCaregiverNames();
+    var dl = document.getElementById("caregiverOptions");
+    dl.innerHTML = names.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("");
+    var qn = document.getElementById("quickNames");
+    var cur = document.getElementById("editCaregiver").value.trim();
+    var html = '<span class="qn-label">快速選：</span>';
+    names.forEach(function(n){
+      html += '<button type="button" class="qn-chip'+(n===cur?" active":"")+'" data-name="'+esc(n)+'">'+esc(n)+'</button>';
+    });
+    html += '<button type="button" class="qn-chip" data-name="">清除排班</button>';
+    qn.innerHTML = html;
+    var chips = qn.querySelectorAll(".qn-chip");
+    for (var i=0;i<chips.length;i++){
+      chips[i].addEventListener("click", function(){
+        document.getElementById("editCaregiver").value = this.getAttribute("data-name") || "";
+        refreshCaregiverOptions();
+      });
+    }
+  }
+  // Bring the editor fields in line with the currently selected day.
+  function syncEditor(){
+    var dateEl = document.getElementById("editDate");
+    if (document.activeElement !== dateEl) dateEl.value = selectedKey;
+    var bk = document.getElementById("editBranch").value;
+    var cgEl = document.getElementById("editCaregiver");
+    if (document.activeElement !== cgEl){
+      var names = rosterNames(bk, dateEl.value || selectedKey);
+      cgEl.value = names.length ? names.join("、") : "";
+    }
+    refreshCaregiverOptions();
+  }
+  function setSaveStatus(mode, text){
+    var el = document.getElementById("saveStatus");
+    el.className = "save-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function saveRoster(){
+    var date = document.getElementById("editDate").value;
+    var bk = document.getElementById("editBranch").value;
+    var caregiver = document.getElementById("editCaregiver").value.trim();
+    var pin = document.getElementById("editPin").value.trim();
+    if (pin) sessionPin = pin;
+    if (!date){ setSaveStatus("err", "請先選日期。"); return; }
+    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN 密碼才能儲存排班。"); return; }
+    if (!pin) pin = sessionPin;
+    var btn = document.getElementById("saveRosterBtn");
+    btn.disabled = true;
+    setSaveStatus("", "正在儲存到試算表…");
+    var payload = { action:"setRoster", pin:pin, date:date, branch:branchNameOf(bk), caregiver:caregiver };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      btn.disabled = false;
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        if (!roster[bk]) roster[bk] = {};
+        if (caregiver) roster[bk][date] = [caregiver];
+        else delete roster[bk][date];
+        selectedKey = date;
+        var d = new Date(date+"T00:00:00");
+        viewYear = d.getFullYear(); viewMonth = d.getMonth();
+        render();
+        setSaveStatus("ok", caregiver
+          ? "已儲存：" + date + " " + branchNameOf(bk) + " 照顧者「" + caregiver + "」，試算表與行事曆已同步。"
+          : "已清除：" + date + " " + branchNameOf(bk) + " 的排班，試算表與行事曆已同步。");
+      } else if (parsed && parsed.error){
+        setSaveStatus("err", "儲存失敗：" + parsed.error + (String(parsed.error).indexOf("PIN") >= 0 ? "（請確認 PIN 與 Code.gs 裡設定的一致）" : ""));
+      } else {
+        setSaveStatus("err", "儲存失敗：後端還沒有回寫功能。請展開下方「後端設定」，把程式碼貼到 Code.gs 並用新版本重新部署後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setSaveStatus("err", "儲存失敗：連不上後端。請檢查網路，或展開下方「後端設定」確認已重新部署新版本。");
+    });
+  }
+
   function render(){
     document.getElementById("monthTitle").textContent = viewYear+" 年 "+monthNames[viewMonth];
     var idx = buildIndex();
     BRANCHES.forEach(function(b){ renderCalendar(b, idx); });
     renderDetail(idx);
+    syncEditor();
     // bind day clicks
     var cells = document.querySelectorAll(".day-cell");
     for (var i=0;i<cells.length;i++){
@@ -608,6 +866,45 @@
     viewYear = today.getFullYear(); viewMonth = today.getMonth(); selectedKey = dateKey(today); render();
   });
   document.getElementById("reloadBtn").addEventListener("click", loadData);
+  document.getElementById("saveRosterBtn").addEventListener("click", saveRoster);
+  document.getElementById("editPin").addEventListener("input", function(){ sessionPin = this.value.trim(); });
+  document.getElementById("editCaregiver").addEventListener("input", refreshCaregiverOptions);
+  document.getElementById("editBranch").addEventListener("change", function(){
+    var date = document.getElementById("editDate").value || selectedKey;
+    var names = rosterNames(this.value, date);
+    document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+    refreshCaregiverOptions();
+  });
+  document.getElementById("editDate").addEventListener("change", function(){
+    if (!this.value) return;
+    var bk = document.getElementById("editBranch").value;
+    var names = rosterNames(bk, this.value);
+    document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+    refreshCaregiverOptions();
+  });
+  document.getElementById("copyCodeBtn").addEventListener("click", function(){
+    var code = document.getElementById("backendCode").textContent;
+    var btn = this;
+    function done(){ btn.textContent = "已複製 ✓"; setTimeout(function(){ btn.textContent = "複製第一段"; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); });
+    } else { fallbackCopy(code); done(); }
+  });
+  document.getElementById("copyRosterBtn").addEventListener("click", function(){
+    var code = document.getElementById("rosterCode").textContent;
+    var btn = this;
+    function done(){ btn.textContent = "已複製 ✓"; setTimeout(function(){ btn.textContent = "複製第二段"; }, 2000); }
+    if (navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(code).then(done).catch(function(){ fallbackCopy(code); done(); });
+    } else { fallbackCopy(code); done(); }
+  });
+  function fallbackCopy(text){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); } catch(e){}
+    document.body.removeChild(ta);
+  }
 
 
   render();
