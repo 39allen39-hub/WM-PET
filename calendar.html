@@ -581,7 +581,7 @@
       <button type="button" class="save-btn" id="feeCalcBtn">計算</button>
     </div>
     <div class="stats-result" id="feeResult" aria-live="polite"></div>
-    <p class="fee-note">計算方式：以預約的開始日期（入住日）落在區間內認定，整筆金額計入一次；金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
+    <p class="fee-note">計算方式：住宿照晚數比例即時計入——住宿期間有幾晚落在區間內，就計入幾晚的金額（總金額 × 區間內晚數 ÷ 總晚數，四捨五入），不需等退住；安親以當日整筆計入。金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
   </section>
 
   <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
@@ -1865,7 +1865,11 @@
   }
 
   /* ---------- fee stats (front-end only, from the loaded bookings) ---------- */
-  // 計算規則：以預約開始日期（入住日）落在區間內認定，整筆金額計入一次；
+  // 計算規則：住宿類預約把總金額依晚數比例分攤——總晚數 N＝結束日期減開始日期的天數
+  // （小於 1 以 1 計），落在區間內的晚數＝開始日到結束日前一天（start ≤ 晚日期 < end）
+  // 且同時落在所選區間（含頭尾）內的日期數，計入金額＝總金額 × 區間內晚數 ÷ N
+  // （四捨五入到整數元）；區間內晚數大於 0 才計入筆數（算 1 筆），不需等退住即可即時計算。
+  // 安親與其他服務維持原本規則：開始日期落在區間內才整筆計入。
   // 金額優先用 finalTotal（確認金額／實際結算），沒有才用 total（原報價）；
   // 狀態含「取消」「拒絕」「未到」不計入（normalize 已先排除，這裡再保險檢查一次）；
   // 服務文字含「住宿」歸住宿、含「安親」歸安親，其餘歸「其他」（有金額時才顯示）。
@@ -1896,22 +1900,52 @@
     var totalCount = 0, totalAmount = 0;
     bookings.forEach(function(b){
       if (branchFilter && b.branch !== branchFilter) return;
-      var sk = dateKey(b.startInfo.date);
-      if (sk < start || sk > end) return; // 以開始日期（入住日）認定，區間含頭尾
       var st = String(b.status || "");
       if (st.indexOf("取消") >= 0 || st.indexOf("拒絕") >= 0 || st.indexOf("未到") >= 0) return;
       var amt = feeAmount(b);
-      var cat = cats[feeCategory(b.service)];
+      var catKey = feeCategory(b.service);
+      var counted = false, addAmt = null; // addAmt: 本筆計入的金額（住宿為按晚數比例分攤後的金額）
+      if (catKey === "lodge"){
+        // 住宿：照晚數比例分攤，即時計算，不需等退住
+        var sDay = new Date(b.startInfo.date.getFullYear(), b.startInfo.date.getMonth(), b.startInfo.date.getDate());
+        var eDay = new Date(b.endInfo.date.getFullYear(), b.endInfo.date.getMonth(), b.endInfo.date.getDate());
+        var totalNights = Math.round((eDay.getTime() - sDay.getTime()) / 86400000);
+        if (totalNights < 1) totalNights = 1;
+        // 晚的日期範圍：start ≤ 晚日期 < end；結束日不晚於開始日時，以開始日當作唯一一晚
+        var nightEnd = eDay > sDay ? eDay
+          : new Date(sDay.getFullYear(), sDay.getMonth(), sDay.getDate()+1);
+        var inRange = 0, guard = 0;
+        var cur = new Date(sDay);
+        while (cur < nightEnd && guard < 370){
+          var kk = dateKey(cur);
+          if (kk >= start && kk <= end) inRange++;
+          cur.setDate(cur.getDate()+1);
+          guard++;
+        }
+        if (inRange > 0){
+          counted = true;
+          if (amt !== null) addAmt = Math.round(amt * inRange / totalNights);
+        }
+      } else {
+        // 安親與其他：開始日期落在區間內才整筆計入
+        var sk = dateKey(b.startInfo.date);
+        if (sk >= start && sk <= end){
+          counted = true;
+          addAmt = amt;
+        }
+      }
+      if (!counted) return;
+      var cat = cats[catKey];
       cat.count++;
-      if (amt !== null){
-        cat.amount += amt;
-        if (feeCategory(b.service) === "other") cat.hasAmount = true;
-        totalAmount += amt;
+      if (addAmt !== null){
+        cat.amount += addAmt;
+        if (catKey === "other") cat.hasAmount = true;
+        totalAmount += addAmt;
       }
       totalCount++;
       if (!perBranch[b.branch]) perBranch[b.branch] = { count:0, amount:0 };
       perBranch[b.branch].count++;
-      if (amt !== null) perBranch[b.branch].amount += amt;
+      if (addAmt !== null) perBranch[b.branch].amount += addAmt;
     });
     if (!totalCount){
       out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的預約。</p>';
