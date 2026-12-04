@@ -237,6 +237,19 @@
   @media (max-width:480px){.te-grid{grid-template-columns:1fr;}}
   .times-editor .save-status{margin-top:10px;}
 
+  /* ---------- edit booking form (per booking) ---------- */
+  .edit-booking-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .edit-booking-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .booking-editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .be-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.be-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.be-grid{grid-template-columns:1fr;}}
+  .be-actions{margin-top:10px;}
+  .booking-editor .save-status{margin-top:10px;}
+
   /* ---------- check-in / check-out (per booking) ---------- */
   .ci-btn{
     border:1px solid var(--green);background:var(--green-soft);color:var(--green-deep);
@@ -260,6 +273,27 @@
   .ci-msg.ok{color:var(--green-deep);}
   .ci-msg.err{color:var(--danger);}
   .ci-msg.info{color:var(--ink-soft);}
+
+  /* ---------- delete booking (per booking) ---------- */
+  .del-btn{
+    border:1px solid var(--line);background:transparent;color:var(--danger);
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;min-height:2rem;
+  }
+  .del-btn:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .del-confirm{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .del-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .del-do{
+    border:1px solid var(--danger);background:var(--danger);color:#fff;
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-do:hover{background:#A5382E;}
+  .del-do:disabled{opacity:.55;cursor:wait;}
+  .del-cancel{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-cancel:hover{border-color:var(--orange);color:var(--orange-deep);}
 
   /* ---------- roster editor ---------- */
   .roster-editor{
@@ -372,7 +406,7 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。</p>
     <div class="detail-cols" id="detailCols"></div>
 
     <div class="roster-editor" id="rosterEditor">
@@ -441,6 +475,12 @@
   var checkMsg = {};       // booking key -> {mode, text} last check-in/out result
   var pinPrompt = {};      // booking key -> 'checkIn' | 'checkOut' while waiting for a PIN entry
   var ciBusy = {};         // booking key -> true while a check-in/out POST is in flight
+  var delConfirm = {};     // booking key -> true while the delete second-confirmation is shown
+  var delPinPrompt = {};   // booking key -> true while waiting for a PIN entry before deleting
+  var delMsg = {};         // booking key -> {mode, text} last delete result
+  var delBusy = {};        // booking key -> true while a delete POST is in flight
+  var expandedEdit = {};   // booking key -> true when its 編輯預約 form is open
+  var editMsg = {};        // booking key -> {mode, text} last edit-save result
   var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
 
   /* ---------- date helpers ---------- */
@@ -539,6 +579,10 @@
       var bookingId = pickVal(r, ["bookingId","booking_id","id","預約編號"]);
       var actualIn = pickVal(r, ["actualIn","actualCheckIn","actualInTime","actual_in","實際到館時間","實際到館"]);
       var actualOut = pickVal(r, ["actualOut","actualCheckOut","actualOutTime","actual_out","實際離館時間","實際離館"]);
+      var timeIn = pickVal(r, ["timeIn","inTime","bookedIn","預定入館時間","入館時間"]);
+      var timeOut = pickVal(r, ["timeOut","outTime","bookedOut","預定離館時間","離館時間"]);
+      var weight = toNum(pickVal(r, ["weight","petWeight","體重"]));
+      var notes = pickVal(r, ["notes","note","備註"]);
       var total = toNum(pickVal(r, ["total","quotedTotal","quoteTotal","quote","originalTotal","原報價","報價","金額"]));
       var finalTotal = toNum(pickVal(r, ["finalTotal","settledTotal","actualTotal","final_total","實際結算","實際結算金額","結算金額"]));
       var bk = branchKeyOf(branchRaw);
@@ -557,6 +601,8 @@
         bookingId: bid,
         key: bid ? "id:"+bid : "k:"+bk+"|"+String(pet)+"|"+dateKey(sInfo.date),
         actualIn: actualIn, actualOut: actualOut,
+        timeIn: timeIn, timeOut: timeOut,
+        weight: weight, notes: String(notes || ""),
         total: total, finalTotal: finalTotal,
         startInfo: sInfo, endInfo: eInfo
       });
@@ -741,6 +787,7 @@
   function bookingRowHtml(b){
     bookingByKey[b.key] = b;
     var open = !!expandedTimes[b.key];
+    var editOpen = !!expandedEdit[b.key];
     return '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
       + petNoHtml(b)
       + '<span class="when">'+esc(fmtRange(b))+'</span>'
@@ -748,7 +795,11 @@
       + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span>'
       + checkInOutHtml(b)
       + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'">實際時間</button>'
+      + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'">編輯預約</button>'
+      + deleteHtml(b)
       + (open ? timesEditorHtml(b) : "")
+      + (editOpen ? editFormHtml(b) : "")
+      + deleteConfirmHtml(b)
       + '</div>';
   }
   function setTeStatus(editorEl, mode, text){
@@ -865,6 +916,187 @@
     if (!sessionPin){ pinPrompt[b.key] = action; checkMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出。" }; render(); return; }
     postCheckInOut(b, action, sessionPin);
   }
+  /* ---------- edit booking ---------- */
+  var EDIT_STATUSES = ["待管理者確認","確認","已入住","已退住","取消"];
+  function editFormHtml(b){
+    var msg = editMsg[b.key];
+    var branchOpts = BRANCHES.map(function(br){
+      return '<option value="'+esc(br.name)+'"'+(br.key===b.branch ? " selected" : "")+'>'+esc(br.name)+'</option>';
+    }).join("");
+    var svcOpts = ['<option value="住宿"'+(b.type==="lodge" ? " selected" : "")+'>住宿</option>',
+                   '<option value="安親"'+(b.type==="day" ? " selected" : "")+'>安親</option>'].join("");
+    var statusList = EDIT_STATUSES.slice();
+    if (statusList.indexOf(b.status) < 0) statusList.unshift(b.status);
+    var statusOpts = statusList.map(function(s){
+      return '<option value="'+esc(s)+'"'+(s===b.status ? " selected" : "")+'>'+esc(s)+'</option>';
+    }).join("");
+    var inVal = timeHM(b.timeIn) || (b.startInfo && b.startInfo.time) || "";
+    var outVal = timeHM(b.timeOut) || (b.endInfo && b.endInfo.time) || "";
+    return '<div class="booking-editor" data-bed="'+esc(b.key)+'">'
+      + '<div class="be-grid">'
+      + '<div class="field"><label>分店</label><select class="be-branch">'+branchOpts+'</select></div>'
+      + '<div class="field"><label>服務</label><select class="be-service">'+svcOpts+'</select></div>'
+      + '<div class="field"><label>狗狗名字</label><input type="text" class="be-pet" value="'+esc(b.pet)+'" /></div>'
+      + '<div class="field"><label>開始日期</label><input type="date" class="be-start" value="'+esc(dateKey(b.startInfo.date))+'" /></div>'
+      + '<div class="field"><label>結束日期</label><input type="date" class="be-end" value="'+esc(dateKey(b.endInfo.date))+'" /></div>'
+      + '<div class="field"><label>預定入館時間</label><input type="time" class="be-timein" value="'+esc(inVal)+'" /></div>'
+      + '<div class="field"><label>預定離館時間</label><input type="time" class="be-timeout" value="'+esc(outVal)+'" /></div>'
+      + '<div class="field"><label>體重（kg）</label><input type="number" class="be-weight" step="0.1" min="0" value="'+(b.weight===null||b.weight===undefined ? "" : esc(String(b.weight)))+'" /></div>'
+      + '<div class="field"><label>狀態</label><select class="be-status">'+statusOpts+'</select></div>'
+      + '<div class="field"><label>備註</label><input type="text" class="be-notes" value="'+esc(b.notes || "")+'" /></div>'
+      + '<div class="field"><label>PIN 密碼</label><input type="password" class="be-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '</div>'
+      + '<div class="be-actions"><button type="button" class="save-btn be-save" data-be-save="'+esc(b.key)+'">儲存修改</button></div>'
+      + '<p class="save-status be-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
+      + '</div>';
+  }
+  function setBeStatus(editorEl, mode, text){
+    var el = editorEl.querySelector(".be-status");
+    if (!el) return;
+    el.className = "save-status be-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // POST {action:'updateBooking'} so the backend writes the edited fields back to the Sheet.
+  function saveBookingEdit(b, editorEl, btn){
+    function val(sel){ var el = editorEl.querySelector(sel); return el ? el.value : ""; }
+    var pin = val(".be-pin").trim();
+    if (pin) sessionPin = pin;
+    if (!pin && !sessionPin){ setBeStatus(editorEl, "err", "請輸入 PIN 密碼才能儲存修改。"); return; }
+    if (!pin) pin = sessionPin;
+    if (!b.bookingId){ setBeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
+    var branchName = val(".be-branch");
+    var service = val(".be-service");
+    var start = val(".be-start");
+    var end = val(".be-end") || start;
+    var timeIn = val(".be-timein");
+    var timeOut = val(".be-timeout");
+    var petName = val(".be-pet").trim();
+    var weightRaw = val(".be-weight");
+    var weight = weightRaw === "" ? "" : Number(weightRaw);
+    var status = val(".be-status");
+    var notes = val(".be-notes");
+    if (!petName){ setBeStatus(editorEl, "err", "請填寫狗狗名字。"); return; }
+    if (!start){ setBeStatus(editorEl, "err", "請選開始日期。"); return; }
+    btn.disabled = true;
+    setBeStatus(editorEl, "", "正在儲存到試算表…");
+    var payload = { action:"updateBooking", pin:pin, bookingId:b.bookingId,
+      branch:branchName, service:service, start:start, end:end,
+      timeIn:timeIn, timeOut:timeOut, petName:petName, weight:weight,
+      status:status, notes:notes };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        var nbk = branchKeyOf(branchName);
+        if (nbk) b.branch = nbk;
+        b.service = service;
+        b.type = isLodging(service) ? "lodge" : "day";
+        b.pet = petName;
+        var ns = parseDateVal(start); if (ns){ ns.time = timeIn; b.startInfo = ns; }
+        var ne = parseDateVal(end); if (ne){ ne.time = timeOut; b.endInfo = ne; } else if (ns){ b.endInfo = b.startInfo; }
+        b.timeIn = timeIn; b.timeOut = timeOut;
+        b.weight = (weight === "" ? null : weight);
+        b.status = status;
+        b.notes = notes;
+        var okText = "已儲存：修改已寫回試算表。";
+        var nt = toNum(parsed.newTotal);
+        if (nt !== null) okText = "已儲存：修改已寫回試算表，新報價：" + fmtMoney(nt) + " 元。";
+        if (isExcluded(status)){
+          bookings = bookings.filter(function(x){ return x.key !== b.key; });
+          delete expandedEdit[b.key]; delete editMsg[b.key];
+        } else {
+          editMsg[b.key] = { mode:"ok", text: okText };
+        }
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        setBeStatus(editorEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setBeStatus(editorEl, "err", "儲存失敗：後端尚未啟用編輯功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setBeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
+  }
+  /* ---------- delete booking ---------- */
+  function deleteHtml(b){
+    return '<button type="button" class="del-btn" data-del="'+esc(b.key)+'">刪除預約</button>';
+  }
+  function deleteConfirmHtml(b){
+    var h = "";
+    if (delConfirm[b.key]){
+      h += '<div class="del-confirm"><p>確定要刪除這筆預約嗎？刪除後會從試算表整列移除，無法復原。</p>'
+         + '<div class="del-btns">';
+      if (delPinPrompt[b.key]){
+        h += '<span class="ci-pin"><input type="password" class="del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+           + '<button type="button" class="del-do" data-del-go="'+esc(b.key)+'">送出刪除</button></span>';
+      } else {
+        h += '<button type="button" class="del-do" data-del-do="'+esc(b.key)+'"'+(delBusy[b.key] ? " disabled" : "")+'>確認刪除</button>';
+      }
+      h += '<button type="button" class="del-cancel" data-del-cancel="'+esc(b.key)+'">取消</button></div></div>';
+    }
+    var msg = delMsg[b.key];
+    if (msg) h += '<span class="ci-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+  // POST {action:'deleteBooking'} so the backend removes the booking's whole row from the Sheet.
+  function postDeleteBooking(b, pin){
+    delBusy[b.key] = 1;
+    delMsg[b.key] = { mode:"info", text:"正在刪除…" };
+    render();
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"deleteBooking", pin:pin, bookingId:b.bookingId })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      delete delBusy[b.key];
+      if (parsed && parsed.ok){
+        bookings = bookings.filter(function(x){ return x.key !== b.key; });
+        delete delConfirm[b.key]; delete delPinPrompt[b.key]; delete delMsg[b.key];
+        delete expandedTimes[b.key]; delete timesMsg[b.key];
+        delete checkMsg[b.key]; delete pinPrompt[b.key]; delete ciBusy[b.key];
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0){
+          sessionPin = "";
+          delPinPrompt[b.key] = 1;
+          delMsg[b.key] = { mode:"err", text:"刪除失敗：" + errText + "（請確認輸入的 PIN 是否正確）" };
+        } else {
+          delMsg[b.key] = { mode:"err", text:"刪除失敗：" + errText };
+        }
+        render();
+      } else {
+        delMsg[b.key] = { mode:"err", text:"刪除失敗：後端尚未啟用刪除功能，請稍後再試一次。" };
+        render();
+      }
+    })
+    .catch(function(){
+      delete delBusy[b.key];
+      delMsg[b.key] = { mode:"err", text:"刪除失敗：連不上後端，請稍後再試。" };
+      render();
+    });
+  }
+  function startDelete(b){
+    if (delBusy[b.key]) return;
+    if (!b.bookingId){ delMsg[b.key] = { mode:"err", text:"這筆預約沒有預約編號，無法從試算表刪除。" }; render(); return; }
+    if (!sessionPin){ delPinPrompt[b.key] = 1; delMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出刪除。" }; render(); return; }
+    postDeleteBooking(b, sessionPin);
+  }
   function bindDetailEvents(){
     var toggles = document.querySelectorAll(".edit-times-btn[data-toggle]");
     for (var i=0;i<toggles.length;i++){
@@ -930,6 +1162,80 @@
     if (Object.keys(pinPrompt).length){
       var focusPin = document.querySelector(".ci-pin-input");
       if (focusPin) focusPin.focus();
+    }
+    var editToggles = document.querySelectorAll("[data-edit-toggle]");
+    for (var t=0;t<editToggles.length;t++){
+      editToggles[t].addEventListener("click", function(){
+        var k = this.getAttribute("data-edit-toggle");
+        if (expandedEdit[k]) delete expandedEdit[k];
+        else expandedEdit[k] = 1;
+        render();
+      });
+    }
+    var beSaves = document.querySelectorAll(".be-save[data-be-save]");
+    for (var s=0;s<beSaves.length;s++){
+      beSaves[s].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-be-save")];
+        var editorEl = this.closest ? this.closest(".booking-editor") : null;
+        if (b && editorEl) saveBookingEdit(b, editorEl, this);
+      });
+    }
+    var bePins = document.querySelectorAll(".be-pin");
+    for (var bp=0;bp<bePins.length;bp++){
+      bePins[bp].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var delBtns = document.querySelectorAll("[data-del]");
+    for (var d1=0;d1<delBtns.length;d1++){
+      delBtns[d1].addEventListener("click", function(){
+        var k = this.getAttribute("data-del");
+        delConfirm[k] = 1;
+        delete delMsg[k];
+        render();
+      });
+    }
+    var delCancels = document.querySelectorAll("[data-del-cancel]");
+    for (var d2=0;d2<delCancels.length;d2++){
+      delCancels[d2].addEventListener("click", function(){
+        var k = this.getAttribute("data-del-cancel");
+        delete delConfirm[k]; delete delPinPrompt[k];
+        render();
+      });
+    }
+    var delDos = document.querySelectorAll("[data-del-do]");
+    for (var d3=0;d3<delDos.length;d3++){
+      delDos[d3].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-del-do")];
+        if (b) startDelete(b);
+      });
+    }
+    var delGos = document.querySelectorAll("[data-del-go]");
+    for (var d4=0;d4<delGos.length;d4++){
+      delGos[d4].addEventListener("click", function(){
+        var k = this.getAttribute("data-del-go");
+        var b = bookingByKey[k];
+        var row = this.closest ? this.closest(".booking-row") : null;
+        var input = row ? row.querySelector(".del-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!b) return;
+        if (!pin){ delMsg[k] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        sessionPin = pin;
+        delete delPinPrompt[k];
+        postDeleteBooking(b, pin);
+      });
+    }
+    var delPins = document.querySelectorAll(".del-pin-input");
+    for (var d5=0;d5<delPins.length;d5++){
+      delPins[d5].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var row = this.closest ? this.closest(".booking-row") : null;
+          var go = row ? row.querySelector("[data-del-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(delPinPrompt).length){
+      var focusDelPin = document.querySelector(".del-pin-input");
+      if (focusDelPin) focusDelPin.focus();
     }
   }
 
