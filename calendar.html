@@ -211,7 +211,22 @@
     margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
     background:var(--surface);border:1px solid var(--line);border-radius:10px;
     padding:7px 12px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
   }
+  .cg-actions{margin-left:auto;display:inline-flex;gap:6px;flex:none;}
+  .cg-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:800;min-height:1.9rem;
+  }
+  .cg-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .cg-btn.danger{background:transparent;color:var(--danger);}
+  .cg-btn.danger:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .roster-del-confirm{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;margin:0 0 10px;
+  }
+  .roster-del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .roster-del-msg{display:block;margin:0 0 10px;flex-basis:auto;}
   .status-pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:auto;}
   .st-pending{background:var(--orange-soft);color:var(--orange-deep);}
   .st-ok{background:var(--green-soft);color:var(--green-deep);}
@@ -307,7 +322,7 @@
   }
   .roster-editor p.desc{margin:0 0 12px;color:var(--ink-soft);font-size:.88rem;}
   .editor-grid{
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:end;
   }
   @media (max-width:900px){.editor-grid{grid-template-columns:1fr 1fr;}}
   @media (max-width:480px){.editor-grid{grid-template-columns:1fr;}}
@@ -363,9 +378,43 @@
   .date-chip button:hover{background:rgba(255,255,255,.45);}
   .multi-empty{color:var(--ink-soft);font-size:.88rem;}
   .roster-editor.multi-on #dateField{display:none;}
-  .roster-editor.multi-on .editor-grid{grid-template-columns:repeat(3,minmax(0,1fr)) auto;}
+  .roster-editor.multi-on .editor-grid{grid-template-columns:repeat(5,minmax(0,1fr)) auto;}
   @media (max-width:900px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr 1fr;}}
   @media (max-width:480px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr;}}
+
+  /* ---------- work-hours stats ---------- */
+  .stats-panel{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .stats-panel h3{margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--brown);}
+  .stats-panel .hint{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.stats-grid{grid-template-columns:1fr;}}
+  .stats-result{margin-top:16px;}
+  .stats-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .stats-total .big{font-size:2.2rem;font-weight:900;color:var(--orange-deep);line-height:1.1;}
+  .stats-total .unit{font-size:1rem;font-weight:800;color:var(--ink-soft);}
+  .stats-total .meta{font-size:.9rem;color:var(--ink-soft);font-weight:700;}
+  .stats-row{
+    display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    padding:9px 12px;margin-bottom:6px;
+  }
+  .stats-row .cg-name{font-weight:900;font-size:1rem;}
+  .stats-row .cg-branch{font-size:.82rem;font-weight:700;color:var(--ink-soft);}
+  .stats-row .cg-figures{margin-left:auto;font-weight:800;white-space:nowrap;}
+  .stats-row .cg-figures b{color:var(--orange-deep);font-size:1.05rem;}
+  .stats-note{margin:10px 0 0;font-size:.9rem;font-weight:700;color:var(--orange-deep);}
+  .stats-err{margin:0;font-size:.92rem;font-weight:700;color:var(--danger);}
+  .stats-empty{margin:0;color:var(--ink-soft);font-size:.92rem;}
+
+  /* ---------- fee stats ---------- */
+  .fee-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.fee-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.fee-grid{grid-template-columns:1fr;}}
+  .fee-note{margin:14px 0 0;font-size:.8rem;color:var(--ink-soft);line-height:1.6;}
 
   footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
 </style>
@@ -406,12 +455,12 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。</p>
+    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。各館明細最上方「本日照顧者」旁的「編輯」會把該筆排班帶入排班設定表單供修改；「刪除」會在二次確認並驗證 PIN 後，刪除該日該分店的整筆排班。</p>
     <div class="detail-cols" id="detailCols"></div>
 
     <div class="roster-editor" id="rosterEditor">
       <h4>排班設定 <span class="lock-tag">需 PIN 密碼</span></h4>
-      <p class="desc">選好日期、分店與照顧者，輸入店家 PIN 後按儲存，就會寫回試算表的「排班」分頁，行事曆也會馬上同步。同日同館已有排班會直接更新；照顧者留空白再儲存，可清除那天的排班。開啟上方「多選模式」後，直接在行事曆點選多天（可跨月、可不連續），這裡會列出已選日期，按一次儲存就逐日套用同一位照顧者。</p>
+      <p class="desc">選好日期、分店與照顧者，輸入店家 PIN 後按儲存，就會寫回試算表的「排班」分頁，行事曆也會馬上同步。同日同館已有排班會直接更新；照顧者留空白再儲存，可清除那天的排班。也可以一併登記上班的開始與結束時間，當日明細會顯示班別時間並自動計算時數（結束時間早於開始時間會以跨夜計算）；不登記時間就只顯示照顧者姓名。開啟上方「多選模式」後，直接在行事曆點選多天（可跨月、可不連續），這裡會列出已選日期，按一次儲存就逐日套用同一位照顧者與同一段班別時間。</p>
       <div class="multi-panel" id="multiPanel">
         <div class="multi-panel-head">
           <span class="mp-title" id="multiCount">已選 0 天</span>
@@ -437,6 +486,14 @@
           <datalist id="caregiverOptions"></datalist>
         </div>
         <div class="field">
+          <label for="editStartTime">開始時間</label>
+          <input type="time" id="editStartTime" />
+        </div>
+        <div class="field">
+          <label for="editEndTime">結束時間</label>
+          <input type="time" id="editEndTime" />
+        </div>
+        <div class="field">
           <label for="editPin">PIN 密碼</label>
           <input type="password" id="editPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
         </div>
@@ -448,6 +505,63 @@
   </section>
 
 
+
+  <section class="stats-panel" id="statsPanel">
+    <h3>工時統計</h3>
+    <p class="hint">選一段日期區間（開始與結束日期都算在內），可再依照顧者與分店篩選，按「計算」就會用目前已載入的排班資料算出總時數與每位照顧者的明細；不需要 PIN，也不會寫入試算表。</p>
+    <div class="stats-grid">
+      <div class="field">
+        <label for="whStart">開始日期</label>
+        <input type="date" id="whStart" />
+      </div>
+      <div class="field">
+        <label for="whEnd">結束日期</label>
+        <input type="date" id="whEnd" />
+      </div>
+      <div class="field">
+        <label for="whCaregiver">照顧者</label>
+        <select id="whCaregiver">
+          <option value="">全部照顧者</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="whBranch">分店</label>
+        <select id="whBranch">
+          <option value="">全部分店</option>
+          <option value="xindian">新店店</option>
+          <option value="yonghe">永和店</option>
+        </select>
+      </div>
+      <button type="button" class="save-btn" id="whCalcBtn">計算</button>
+    </div>
+    <div class="stats-result" id="whResult" aria-live="polite"></div>
+  </section>
+
+  <section class="stats-panel" id="feePanel">
+    <h3>費用統計</h3>
+    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不需要 PIN，也不會寫入試算表。</p>
+    <div class="fee-grid">
+      <div class="field">
+        <label for="feeStart">開始日期</label>
+        <input type="date" id="feeStart" />
+      </div>
+      <div class="field">
+        <label for="feeEnd">結束日期</label>
+        <input type="date" id="feeEnd" />
+      </div>
+      <div class="field">
+        <label for="feeBranch">分店</label>
+        <select id="feeBranch">
+          <option value="">全部分店</option>
+          <option value="xindian">新店店</option>
+          <option value="yonghe">永和店</option>
+        </select>
+      </div>
+      <button type="button" class="save-btn" id="feeCalcBtn">計算</button>
+    </div>
+    <div class="stats-result" id="feeResult" aria-live="polite"></div>
+    <p class="fee-note">計算方式：以預約的開始日期（入住日）落在區間內認定，整筆金額計入一次；金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
+  </section>
 
   <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
 </div>
@@ -482,6 +596,10 @@
   var expandedEdit = {};   // booking key -> true when its 編輯預約 form is open
   var editMsg = {};        // booking key -> {mode, text} last edit-save result
   var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
+  var rosterDelConfirm = {};   // branchKey -> true while the roster delete confirmation is shown
+  var rosterDelPinPrompt = {}; // branchKey -> true while waiting for a PIN entry before deleting the roster entry
+  var rosterDelMsg = {};       // branchKey -> {mode, text} last roster delete result
+  var rosterDelBusy = {};      // branchKey -> true while a roster delete POST is in flight
 
   /* ---------- date helpers ---------- */
   function pad(n){ return (n<10?"0":"")+n; }
@@ -611,7 +729,9 @@
   }
 
   // 照顧者排班：對「日期＋分店」，不對單隻寵物。
-  // 端點回傳 roster: [{ date:'yyyy-MM-dd', branch:'新店店'|'永和店', caregiver:'名字' }]
+  // 端點回傳 roster: [{ date:'yyyy-MM-dd', branch:'新店店'|'永和店', caregiver:'名字',
+  //   startTime:'HH:MM', endTime:'HH:MM', hours:數字 }]（時間欄位可有可無，別名相容）
+  // 本頁內部存成 roster[branchKey][dateKey] = [{ name, start:'HH:MM', end:'HH:MM' }]
   function normalizeRoster(raw){
     var map = { xindian:{}, yonghe:{} };
     if (!raw || !Array.isArray(raw.roster)) return map;
@@ -622,13 +742,40 @@
       var dInfo = parseDateVal(r.date !== undefined ? r.date : r["日期"]);
       if (!bk || !name || !dInfo) return;
       var k = dateKey(dInfo.date);
+      var start = timeHM(pickVal(r, ["startTime","start_time","shiftStart","開始時間","上班時間"]));
+      var end = timeHM(pickVal(r, ["endTime","end_time","shiftEnd","結束時間","下班時間"]));
+      var hrs = toNum(pickVal(r, ["hours","hour","工時","時數"]));
       if (!map[bk][k]) map[bk][k] = [];
-      if (map[bk][k].indexOf(name) < 0) map[bk][k].push(name);
+      var dup = false;
+      map[bk][k].forEach(function(e){ if (e.name === name) dup = true; });
+      if (!dup) map[bk][k].push({ name:name, start:start, end:end, hours:hrs });
     });
     return map;
   }
-  function rosterNames(branchKey, k){
+  function rosterEntries(branchKey, k){
     return (roster[branchKey] && roster[branchKey][k]) || [];
+  }
+  function rosterNames(branchKey, k){
+    return rosterEntries(branchKey, k).map(function(e){ return e.name; });
+  }
+  // 班別時數：由起訖時間計算；結束早於開始視為跨夜（加 24 小時）。缺任一時間回傳 null。
+  function shiftHours(start, end){
+    if (!start || !end) return null;
+    var sp = String(start).split(":"), ep = String(end).split(":");
+    var s = (+sp[0])*60 + (+sp[1] || 0);
+    var e = (+ep[0])*60 + (+ep[1] || 0);
+    var diff = e - s;
+    if (diff < 0) diff += 24*60;
+    return diff/60;
+  }
+  function fmtHours(h){
+    var r = Math.round(h*10)/10;
+    return (r % 1 === 0) ? String(r) : r.toFixed(1);
+  }
+  // 單筆排班的時數：後端有給 hours 就優先用，否則由起訖時間計算（跨夜自動 +24）。
+  function entryHours(e){
+    if (e.hours !== null && e.hours !== undefined && !isNaN(e.hours)) return e.hours;
+    return shiftHours(e.start, e.end);
   }
 
   /* ---------- day index ---------- */
@@ -749,9 +896,37 @@
   }
 
   function dayCaregiverHtml(branchKey){
-    var names = rosterNames(branchKey, selectedKey);
-    if (!names.length) return "";
-    return '<p class="day-caregiver">本日照顧者：'+esc(names.join("、"))+'</p>';
+    var entries = rosterEntries(branchKey, selectedKey);
+    if (!entries.length) return "";
+    var parts = entries.map(function(e){
+      var t = esc(e.name);
+      if (e.start && e.end){
+        t += " " + esc(e.start) + "–" + esc(e.end);
+        var h = shiftHours(e.start, e.end);
+        if (h !== null) t += "（" + fmtHours(h) + " 小時）";
+      }
+      return t;
+    });
+    var h = '<p class="day-caregiver"><span>本日照顧者：'+parts.join("、")+'</span>'
+      + '<span class="cg-actions">'
+      + '<button type="button" class="cg-btn" data-roster-edit="'+branchKey+'">編輯</button>'
+      + '<button type="button" class="cg-btn danger" data-roster-del="'+branchKey+'">刪除</button>'
+      + '</span></p>';
+    if (rosterDelConfirm[branchKey]){
+      var d = new Date(selectedKey+"T00:00:00");
+      h += '<div class="roster-del-confirm"><p>確定要刪除 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+esc(branchNameOf(branchKey))+' 的整筆排班嗎？刪除後會從試算表的「排班」分頁移除，無法復原。</p>'
+        + '<div class="del-btns">';
+      if (rosterDelPinPrompt[branchKey]){
+        h += '<span class="ci-pin"><input type="password" class="roster-del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+           + '<button type="button" class="del-do" data-roster-del-go="'+branchKey+'">送出刪除</button></span>';
+      } else {
+        h += '<button type="button" class="del-do" data-roster-del-do="'+branchKey+'"'+(rosterDelBusy[branchKey] ? " disabled" : "")+'>確認刪除</button>';
+      }
+      h += '<button type="button" class="del-cancel" data-roster-del-cancel="'+branchKey+'">取消</button></div></div>';
+    }
+    var msg = rosterDelMsg[branchKey];
+    if (msg) h += '<span class="ci-msg roster-del-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
   }
 
   /* ---------- actual in/out times per booking ---------- */
@@ -1097,6 +1272,47 @@
     if (!sessionPin){ delPinPrompt[b.key] = 1; delMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出刪除。" }; render(); return; }
     postDeleteBooking(b, sessionPin);
   }
+  /* ---------- roster entry edit / delete (from the day detail) ---------- */
+  // 編輯：把該日該分店的排班帶入下方排班設定表單（關閉多選模式，確保儲存走單日覆寫流程）。
+  function editRosterEntry(bk){
+    multiMode = false;
+    setSaveStatus("", "");
+    document.getElementById("editBranch").value = bk;
+    render(); // syncEditor 會依 selectedKey＋分店預填日期、照顧者與起訖時間
+    var editor = document.getElementById("rosterEditor");
+    editor.scrollIntoView({ behavior:"smooth", block:"center" });
+    var cg = document.getElementById("editCaregiver");
+    if (cg){ cg.focus(); cg.select(); }
+  }
+  // 刪除：以 setRoster 送 caregiver:''（後端既有行為：照顧者留空即刪除該日該分店的整列）。
+  function postDeleteRoster(bk, pin){
+    var date = selectedKey;
+    rosterDelBusy[bk] = 1;
+    rosterDelMsg[bk] = { mode:"info", text:"正在刪除排班…" };
+    render();
+    postRoster(date, bk, "", pin, "", "").then(function(res){
+      delete rosterDelBusy[bk];
+      if (res && res.ok){
+        applyRosterLocal(bk, date, "");
+        delete rosterDelConfirm[bk]; delete rosterDelPinPrompt[bk]; delete rosterDelMsg[bk];
+        render();
+        setSaveStatus("ok", "已刪除：" + date + " " + branchNameOf(bk) + " 的排班，試算表與行事曆已同步。");
+      } else {
+        var errText = (res && res.error) ? String(res.error) : "後端沒有回應（可能尚未部署排班回寫功能）";
+        if (errText.indexOf("PIN") >= 0){
+          sessionPin = "";
+          rosterDelPinPrompt[bk] = 1;
+        }
+        rosterDelMsg[bk] = { mode:"err", text:"刪除失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "") };
+        render();
+      }
+    });
+  }
+  function startDeleteRoster(bk){
+    if (rosterDelBusy[bk]) return;
+    if (!sessionPin){ rosterDelPinPrompt[bk] = 1; rosterDelMsg[bk] = { mode:"info", text:"請輸入店家 PIN 後按送出刪除。" }; render(); return; }
+    postDeleteRoster(bk, sessionPin);
+  }
   function bindDetailEvents(){
     var toggles = document.querySelectorAll(".edit-times-btn[data-toggle]");
     for (var i=0;i<toggles.length;i++){
@@ -1237,6 +1453,62 @@
       var focusDelPin = document.querySelector(".del-pin-input");
       if (focusDelPin) focusDelPin.focus();
     }
+    var rEdits = document.querySelectorAll("[data-roster-edit]");
+    for (var re1=0;re1<rEdits.length;re1++){
+      rEdits[re1].addEventListener("click", function(){
+        editRosterEntry(this.getAttribute("data-roster-edit"));
+      });
+    }
+    var rDels = document.querySelectorAll("[data-roster-del]");
+    for (var rd1=0;rd1<rDels.length;rd1++){
+      rDels[rd1].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del");
+        rosterDelConfirm[bk] = 1;
+        delete rosterDelMsg[bk];
+        render();
+      });
+    }
+    var rDelCancels = document.querySelectorAll("[data-roster-del-cancel]");
+    for (var rd2=0;rd2<rDelCancels.length;rd2++){
+      rDelCancels[rd2].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del-cancel");
+        delete rosterDelConfirm[bk]; delete rosterDelPinPrompt[bk];
+        render();
+      });
+    }
+    var rDelDos = document.querySelectorAll("[data-roster-del-do]");
+    for (var rd3=0;rd3<rDelDos.length;rd3++){
+      rDelDos[rd3].addEventListener("click", function(){
+        startDeleteRoster(this.getAttribute("data-roster-del-do"));
+      });
+    }
+    var rDelGos = document.querySelectorAll("[data-roster-del-go]");
+    for (var rd4=0;rd4<rDelGos.length;rd4++){
+      rDelGos[rd4].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del-go");
+        var box = this.closest ? this.closest(".detail-branch") : null;
+        var input = box ? box.querySelector(".roster-del-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!pin){ rosterDelMsg[bk] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        sessionPin = pin;
+        delete rosterDelPinPrompt[bk];
+        postDeleteRoster(bk, pin);
+      });
+    }
+    var rDelPins = document.querySelectorAll(".roster-del-pin-input");
+    for (var rd5=0;rd5<rDelPins.length;rd5++){
+      rDelPins[rd5].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var box = this.closest ? this.closest(".detail-branch") : null;
+          var go = box ? box.querySelector("[data-roster-del-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(rosterDelPinPrompt).length){
+      var focusRosterPin = document.querySelector(".roster-del-pin-input");
+      if (focusRosterPin) focusRosterPin.focus();
+    }
   }
 
   function renderDetail(idx){
@@ -1280,7 +1552,7 @@
     var seen = {}, names = [];
     Object.keys(roster).forEach(function(bk){
       Object.keys(roster[bk]).forEach(function(k){
-        roster[bk][k].forEach(function(n){ if (n && !seen[n]){ seen[n]=1; names.push(n); } });
+        roster[bk][k].forEach(function(e){ var n = e && e.name; if (n && !seen[n]){ seen[n]=1; names.push(n); } });
       });
     });
     bookings.forEach(function(b){ if (b.caregiver && !seen[b.caregiver]){ seen[b.caregiver]=1; names.push(b.caregiver); } });
@@ -1307,16 +1579,27 @@
       });
     }
   }
+  // Prefill the shift start/end inputs from an existing roster entry (if any).
+  function prefillShiftTimes(bk, key){
+    var entries = rosterEntries(bk, key);
+    var first = entries.length ? entries[0] : null;
+    var sEl = document.getElementById("editStartTime");
+    var eEl = document.getElementById("editEndTime");
+    if (document.activeElement !== sEl) sEl.value = first ? (first.start || "") : "";
+    if (document.activeElement !== eEl) eEl.value = first ? (first.end || "") : "";
+  }
   // Bring the editor fields in line with the currently selected day.
   function syncEditor(){
     var dateEl = document.getElementById("editDate");
     if (document.activeElement !== dateEl) dateEl.value = selectedKey;
     var bk = document.getElementById("editBranch").value;
+    var key = dateEl.value || selectedKey;
     var cgEl = document.getElementById("editCaregiver");
     if (document.activeElement !== cgEl){
-      var names = rosterNames(bk, dateEl.value || selectedKey);
+      var names = rosterNames(bk, key);
       cgEl.value = names.length ? names.join("、") : "";
     }
+    prefillShiftTimes(bk, key);
     refreshCaregiverOptions();
   }
   function setSaveStatus(mode, text){
@@ -1325,8 +1608,8 @@
     el.textContent = text || "";
   }
   // One setRoster call for one date; resolves to the parsed JSON (or an {ok:false} object).
-  function postRoster(date, bk, caregiver, pin){
-    var payload = { action:"setRoster", pin:pin, date:date, branch:branchNameOf(bk), caregiver:caregiver };
+  function postRoster(date, bk, caregiver, pin, startTime, endTime){
+    var payload = { action:"setRoster", pin:pin, date:date, branch:branchNameOf(bk), caregiver:caregiver, startTime:startTime || "", endTime:endTime || "" };
     return fetch(ENDPOINT, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -1338,9 +1621,9 @@
     })
     .catch(function(){ return { ok:false, error:"連不上後端" }; });
   }
-  function applyRosterLocal(bk, date, caregiver){
+  function applyRosterLocal(bk, date, caregiver, startTime, endTime){
     if (!roster[bk]) roster[bk] = {};
-    if (caregiver) roster[bk][date] = [caregiver];
+    if (caregiver) roster[bk][date] = [{ name:caregiver, start:startTime || "", end:endTime || "" }];
     else delete roster[bk][date];
   }
   function saveRoster(){
@@ -1348,6 +1631,8 @@
     var date = document.getElementById("editDate").value;
     var bk = document.getElementById("editBranch").value;
     var caregiver = document.getElementById("editCaregiver").value.trim();
+    var startTime = document.getElementById("editStartTime").value || "";
+    var endTime = document.getElementById("editEndTime").value || "";
     var pin = document.getElementById("editPin").value.trim();
     if (pin) sessionPin = pin;
     if (!date){ setSaveStatus("err", "請先選日期。"); return; }
@@ -1356,16 +1641,23 @@
     var btn = document.getElementById("saveRosterBtn");
     btn.disabled = true;
     setSaveStatus("", "正在儲存到試算表…");
-    postRoster(date, bk, caregiver, pin).then(function(parsed){
+    postRoster(date, bk, caregiver, pin, startTime, endTime).then(function(parsed){
       btn.disabled = false;
       if (parsed && parsed.ok){
-        applyRosterLocal(bk, date, caregiver);
+        var rs = timeHM(pickVal(parsed, ["startTime","start_time","開始時間"])) || startTime;
+        var re = timeHM(pickVal(parsed, ["endTime","end_time","結束時間"])) || endTime;
+        applyRosterLocal(bk, date, caregiver, rs, re);
         selectedKey = date;
         var d = new Date(date+"T00:00:00");
         viewYear = d.getFullYear(); viewMonth = d.getMonth();
         render();
+        var shiftNote = "";
+        if (caregiver && rs && re){
+          var sh = shiftHours(rs, re);
+          shiftNote = "，班別時間 " + rs + "–" + re + (sh !== null ? "（" + fmtHours(sh) + " 小時）" : "");
+        }
         setSaveStatus("ok", caregiver
-          ? "已儲存：" + date + " " + branchNameOf(bk) + " 照顧者「" + caregiver + "」，試算表與行事曆已同步。"
+          ? "已儲存：" + date + " " + branchNameOf(bk) + " 照顧者「" + caregiver + "」" + shiftNote + "，試算表與行事曆已同步。"
           : "已清除：" + date + " " + branchNameOf(bk) + " 的排班，試算表與行事曆已同步。");
       } else if (parsed && parsed.error){
         setSaveStatus("err", "儲存失敗：" + parsed.error + (String(parsed.error).indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
@@ -1413,6 +1705,8 @@
   function saveRosterMulti(){
     var bk = document.getElementById("editBranch").value;
     var caregiver = document.getElementById("editCaregiver").value.trim();
+    var startTime = document.getElementById("editStartTime").value || "";
+    var endTime = document.getElementById("editEndTime").value || "";
     var pin = document.getElementById("editPin").value.trim();
     if (pin) sessionPin = pin;
     var dates = multiList();
@@ -1429,8 +1723,13 @@
       render();
       var okCount = total - failures.length;
       if (!failures.length){
+        var shiftNote = "";
+        if (caregiver && startTime && endTime){
+          var sh = shiftHours(startTime, endTime);
+          shiftNote = "，班別時間 " + startTime + "–" + endTime + (sh !== null ? "（" + fmtHours(sh) + " 小時）" : "");
+        }
         setSaveStatus("ok", caregiver
-          ? "已完成：照顧者「" + caregiver + "」已套用到 " + total + " 天（" + branchNameOf(bk) + "），試算表與行事曆已同步。"
+          ? "已完成：照顧者「" + caregiver + "」" + shiftNote + "已套用到 " + total + " 天（" + branchNameOf(bk) + "），試算表與行事曆已同步。"
           : "已完成：已清除 " + total + " 天（" + branchNameOf(bk) + "）的排班，試算表與行事曆已同步。");
       } else {
         var list = failures.map(function(f){ return fmtShortDate(f.date); }).join("、");
@@ -1444,9 +1743,11 @@
       if (i >= dates.length){ finish(); return; }
       var date = dates[i];
       setSaveStatus("", "正在儲存 " + (i+1) + "/" + total + "：" + date + " " + branchNameOf(bk) + "…");
-      postRoster(date, bk, caregiver, pin).then(function(res){
+      postRoster(date, bk, caregiver, pin, startTime, endTime).then(function(res){
         if (res && res.ok){
-          applyRosterLocal(bk, date, caregiver);
+          var rs = timeHM(pickVal(res, ["startTime","start_time","開始時間"])) || startTime;
+          var re = timeHM(pickVal(res, ["endTime","end_time","結束時間"])) || endTime;
+          applyRosterLocal(bk, date, caregiver, rs, re);
           delete multiDates[date];
           render();
           step(i+1);
@@ -1466,6 +1767,154 @@
     step(0);
   }
 
+  /* ---------- work-hours stats (front-end only, from the loaded roster) ---------- */
+  var statsCgCache = "";
+  // 照顧者下拉選項來自已載入的排班名單；名單沒變就不重建，避免蓋掉使用者已選的值。
+  function refreshStatsCaregivers(){
+    var sel = document.getElementById("whCaregiver");
+    if (!sel) return;
+    var names = allCaregiverNames();
+    var sig = names.join("\n");
+    if (sig === statsCgCache) return;
+    statsCgCache = sig;
+    var cur = sel.value;
+    var html = '<option value="">全部照顧者</option>';
+    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+    sel.innerHTML = html;
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = "";
+  }
+  function fmtDateFull(k){
+    var d = new Date(k+"T00:00:00");
+    return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+  }
+  function calcWorkHours(){
+    var start = document.getElementById("whStart").value;
+    var end = document.getElementById("whEnd").value;
+    var cgFilter = document.getElementById("whCaregiver").value;
+    var branchFilter = document.getElementById("whBranch").value;
+    var out = document.getElementById("whResult");
+    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
+    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
+    var branchKeys = branchFilter ? [branchFilter] : BRANCHES.map(function(b){ return b.key; });
+    var perCg = {}; // name -> { shifts, hours, byBranch: { bk: { shifts, hours } } }
+    var totalHours = 0, totalShifts = 0, untimed = 0;
+    branchKeys.forEach(function(bk){
+      var days = roster[bk] || {};
+      Object.keys(days).forEach(function(k){
+        if (k < start || k > end) return; // 區間含頭尾
+        days[k].forEach(function(e){
+          if (cgFilter && e.name !== cgFilter) return;
+          var h = entryHours(e);
+          if (h === null){ untimed++; return; } // 有排班但沒登記時間，不計入時數
+          if (!perCg[e.name]) perCg[e.name] = { shifts:0, hours:0, byBranch:{} };
+          var rec = perCg[e.name];
+          rec.shifts++; rec.hours += h;
+          if (!rec.byBranch[bk]) rec.byBranch[bk] = { shifts:0, hours:0 };
+          rec.byBranch[bk].shifts++; rec.byBranch[bk].hours += h;
+          totalShifts++; totalHours += h;
+        });
+      });
+    });
+    var names = Object.keys(perCg).sort(function(a,b){ return perCg[b].hours - perCg[a].hours; });
+    if (!names.length && !untimed){
+      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的排班紀錄。</p>';
+      return;
+    }
+    var html = '<div class="stats-total"><span class="big">'+fmtHours(totalHours)+'</span><span class="unit">小時總計</span>'
+      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalShifts+' 班</span></div>';
+    names.forEach(function(n){
+      var rec = perCg[n];
+      html += '<div class="stats-row"><span class="cg-name">'+esc(n)+'</span>';
+      if (!branchFilter){
+        var parts = [];
+        BRANCHES.forEach(function(br){
+          var bb = rec.byBranch[br.key];
+          if (bb) parts.push(br.name+" "+bb.shifts+" 班・"+fmtHours(bb.hours)+" 小時");
+        });
+        if (parts.length) html += '<span class="cg-branch">'+esc(parts.join("　｜　"))+'</span>';
+      }
+      html += '<span class="cg-figures">'+rec.shifts+' 班　共 <b>'+fmtHours(rec.hours)+'</b> 小時</span></div>';
+    });
+    if (untimed) html += '<p class="stats-note">另有 '+untimed+' 筆排班未登記時間，未計入時數。</p>';
+    out.innerHTML = html;
+  }
+
+  /* ---------- fee stats (front-end only, from the loaded bookings) ---------- */
+  // 計算規則：以預約開始日期（入住日）落在區間內認定，整筆金額計入一次；
+  // 金額優先用 finalTotal（確認金額／實際結算），沒有才用 total（原報價）；
+  // 狀態含「取消」「拒絕」「未到」不計入（normalize 已先排除，這裡再保險檢查一次）；
+  // 服務文字含「住宿」歸住宿、含「安親」歸安親，其餘歸「其他」（有金額時才顯示）。
+  function feeCategory(service){
+    var s = String(service || "");
+    if (s.indexOf("住宿") >= 0) return "lodge";
+    if (s.indexOf("安親") >= 0) return "day";
+    return "other";
+  }
+  function feeAmount(b){
+    if (b.finalTotal !== null && b.finalTotal !== undefined) return b.finalTotal;
+    if (b.total !== null && b.total !== undefined) return b.total;
+    return null;
+  }
+  function calcFees(){
+    var start = document.getElementById("feeStart").value;
+    var end = document.getElementById("feeEnd").value;
+    var branchFilter = document.getElementById("feeBranch").value;
+    var out = document.getElementById("feeResult");
+    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
+    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
+    var cats = {
+      lodge:{ label:"住宿", count:0, amount:0 },
+      day:{ label:"安親", count:0, amount:0 },
+      other:{ label:"其他", count:0, amount:0, hasAmount:false }
+    };
+    var perBranch = {}; // bk -> { count, amount }
+    var totalCount = 0, totalAmount = 0;
+    bookings.forEach(function(b){
+      if (branchFilter && b.branch !== branchFilter) return;
+      var sk = dateKey(b.startInfo.date);
+      if (sk < start || sk > end) return; // 以開始日期（入住日）認定，區間含頭尾
+      var st = String(b.status || "");
+      if (st.indexOf("取消") >= 0 || st.indexOf("拒絕") >= 0 || st.indexOf("未到") >= 0) return;
+      var amt = feeAmount(b);
+      var cat = cats[feeCategory(b.service)];
+      cat.count++;
+      if (amt !== null){
+        cat.amount += amt;
+        if (feeCategory(b.service) === "other") cat.hasAmount = true;
+        totalAmount += amt;
+      }
+      totalCount++;
+      if (!perBranch[b.branch]) perBranch[b.branch] = { count:0, amount:0 };
+      perBranch[b.branch].count++;
+      if (amt !== null) perBranch[b.branch].amount += amt;
+    });
+    if (!totalCount){
+      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的預約。</p>';
+      return;
+    }
+    var html = '<div class="stats-total"><span class="big">'+fmtMoney(totalAmount)+'</span><span class="unit">元總計</span>'
+      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalCount+' 筆</span></div>';
+    ["lodge","day"].forEach(function(key){
+      var c = cats[key];
+      html += '<div class="stats-row"><span class="cg-name">'+c.label+'</span>'
+        + '<span class="cg-figures">'+c.count+' 筆　共 <b>'+fmtMoney(c.amount)+'</b> 元</span></div>';
+    });
+    if (cats.other.hasAmount){
+      html += '<div class="stats-row"><span class="cg-name">其他</span>'
+        + '<span class="cg-figures">'+cats.other.count+' 筆　共 <b>'+fmtMoney(cats.other.amount)+'</b> 元</span></div>';
+    }
+    if (!branchFilter){
+      BRANCHES.forEach(function(br){
+        var pb = perBranch[br.key];
+        if (!pb) return;
+        html += '<div class="stats-row"><span class="cg-name">'+esc(br.name)+'小計</span>'
+          + '<span class="cg-figures">'+pb.count+' 筆　共 <b>'+fmtMoney(pb.amount)+'</b> 元</span></div>';
+      });
+    }
+    out.innerHTML = html;
+  }
+
   function render(){
     document.getElementById("monthTitle").textContent = viewYear+" 年 "+monthNames[viewMonth];
     var idx = buildIndex();
@@ -1473,6 +1922,7 @@
     renderDetail(idx);
     syncEditor();
     renderMultiPanel();
+    refreshStatsCaregivers();
     // bind day clicks
     var cells = document.querySelectorAll(".day-cell");
     for (var i=0;i<cells.length;i++){
@@ -1486,6 +1936,7 @@
           return;
         }
         selectedKey = k;
+        rosterDelConfirm = {}; rosterDelPinPrompt = {}; rosterDelMsg = {};
         var d = new Date(selectedKey+"T00:00:00");
         // if clicked an other-month day, follow it to that month
         if (d.getFullYear()!==viewYear || d.getMonth()!==viewMonth){
@@ -1572,6 +2023,7 @@
     var date = document.getElementById("editDate").value || selectedKey;
     var names = rosterNames(this.value, date);
     document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+    prefillShiftTimes(this.value, date);
     refreshCaregiverOptions();
   });
   document.getElementById("editDate").addEventListener("change", function(){
@@ -1579,8 +2031,17 @@
     var bk = document.getElementById("editBranch").value;
     var names = rosterNames(bk, this.value);
     document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+    prefillShiftTimes(bk, this.value);
     refreshCaregiverOptions();
   });
+  // 工時統計：預設區間為本月 1 日到今天，按「計算」才依目前篩選重算。
+  document.getElementById("whStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  document.getElementById("whEnd").value = dateKey(today);
+  document.getElementById("whCalcBtn").addEventListener("click", calcWorkHours);
+  // 費用統計：預設區間同工時統計（本月 1 日到今天），按「計算」才依目前篩選計算。
+  document.getElementById("feeStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  document.getElementById("feeEnd").value = dateKey(today);
+  document.getElementById("feeCalcBtn").addEventListener("click", calcFees);
   render();
   loadData();
 })();
