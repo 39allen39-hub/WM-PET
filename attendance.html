@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>出勤打卡系統</title>
+    <style>
+      :root {
+        --bg: #f2f5f7;
+        --card: #ffffff;
+        --ink: #1b2836;
+        --ink-soft: #43536a;
+        --muted: #71808f;
+        --line: #d9e1e8;
+        --green: #178a52;
+        --green-dark: #0f6f3f;
+        --green-soft: #e3f4ea;
+        --orange: #d96f16;
+        --orange-dark: #b85a0d;
+        --orange-soft: #fdf0e1;
+        --red: #c0392b;
+        --red-soft: #fbeae7;
+        --amber: #9a6a00;
+        --amber-soft: #fdf3d7;
+        --field: #ffffff;
+        --radius: 14px;
+        color-scheme: light dark;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #10161d;
+          --card: #1a232e;
+          --ink: #e9eff5;
+          --ink-soft: #b9c6d2;
+          --muted: #8b9bab;
+          --line: #2d3a47;
+          --green: #2bb673;
+          --green-dark: #35c37f;
+          --green-soft: #143527;
+          --orange: #e8862e;
+          --orange-dark: #f0953f;
+          --orange-soft: #3a2a14;
+          --red: #e5735f;
+          --red-soft: #3d211c;
+          --amber: #e0aa3e;
+          --amber-soft: #38300f;
+          --field: #141d27;
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "PingFang TC", "PingFang SC", "Microsoft JhengHei", "Noto Sans TC", "Heiti TC", sans-serif;
+        line-height: 1.55;
+      }
+      main {
+        max-width: 880px;
+        margin: 0 auto;
+        padding: 16px 14px 48px;
+      }
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      h1 { font-size: 1.45rem; margin: 6px 2px 2px; letter-spacing: .02em; }
+      .sub { color: var(--muted); font-size: .92rem; margin: 0 2px 14px; }
+      section.card, details.card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 18px 16px;
+        margin-bottom: 16px;
+      }
+      h2 { font-size: 1.12rem; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .card-desc { color: var(--ink-soft); font-size: .9rem; margin: 0 0 14px; }
+      label.field-label { display: block; font-weight: 600; font-size: .95rem; margin: 14px 0 6px; }
+      label.field-label:first-of-type { margin-top: 0; }
+      select, input[type="password"], input[type="text"], input[type="month"], input[type="url"] {
+        width: 100%;
+        font-size: 1.05rem;
+        padding: 10px 12px;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--field);
+        color: var(--ink);
+        font-family: inherit;
+      }
+      select:focus, input:focus { outline: 2px solid var(--green); outline-offset: 1px; border-color: var(--green); }
+      .badge {
+        display: inline-block;
+        font-size: .78rem;
+        font-weight: 700;
+        padding: 2px 9px;
+        border-radius: 999px;
+        vertical-align: middle;
+      }
+      .badge-demo { background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber); }
+      .badge-live { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green); }
+      .badge-type { background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line); font-weight: 600; }
+
+      /* 示範模式橫幅 */
+      #demoBanner {
+        background: var(--amber-soft);
+        border: 1.5px dashed var(--amber);
+        border-radius: var(--radius);
+        padding: 12px 16px;
+        margin-bottom: 16px;
+        font-size: .95rem;
+      }
+      #demoBanner strong { color: var(--amber); }
+      #demoBanner button {
+        margin-top: 8px;
+        background: transparent;
+        border: 1.5px solid var(--amber);
+        color: var(--amber);
+        font-weight: 700;
+        border-radius: 9px;
+        padding: 6px 14px;
+        font-size: .92rem;
+        cursor: pointer;
+        min-height: 2.25rem;
+      }
+
+      /* 現在時間 */
+      .now-clock {
+        text-align: center;
+        padding: 10px 0 2px;
+      }
+      .now-clock .time {
+        font-size: 2.6rem;
+        font-weight: 800;
+        letter-spacing: .04em;
+        font-variant-numeric: tabular-nums;
+        line-height: 1.15;
+      }
+      .now-clock .date { color: var(--muted); font-size: .95rem; font-variant-numeric: tabular-nums; }
+
+      /* 打卡大按鈕 */
+      .clock-btns { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+      .clock-btn {
+        border: none;
+        border-radius: 14px;
+        padding: 20px 8px 16px;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: #fff;
+        cursor: pointer;
+        font-family: inherit;
+        letter-spacing: .12em;
+        min-height: 5.25rem;
+      }
+      .clock-btn small { display: block; font-size: .8rem; font-weight: 600; letter-spacing: .02em; opacity: .92; margin-top: 3px; }
+      .btn-in { background: var(--green); }
+      .btn-in:active { background: var(--green-dark); }
+      .btn-out { background: var(--orange); }
+      .btn-out:active { background: var(--orange-dark); }
+      .clock-btn:disabled { opacity: .55; cursor: wait; }
+      @media (max-width: 380px) {
+        .clock-btns { grid-template-columns: 1fr; }
+      }
+
+      .msg {
+        margin-top: 14px;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 1rem;
+        display: none;
+      }
+      .msg.show { display: block; }
+      .msg.ok { background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green); font-weight: 700; }
+      .msg.err { background: var(--red-soft); color: var(--red); border: 1px solid var(--red); font-weight: 600; }
+      .msg.info { background: var(--bg); color: var(--ink-soft); border: 1px solid var(--line); }
+
+      /* 月結算查詢列 */
+      .query-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
+      .query-row .qlabel { font-weight: 600; font-size: .92rem; display: block; margin-bottom: 5px; }
+      .btn-primary {
+        background: var(--ink);
+        color: var(--bg);
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        padding: 10px 22px;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .btn-primary:disabled { opacity: .55; cursor: wait; }
+      @media (max-width: 560px) {
+        .query-row { grid-template-columns: 1fr 1fr; }
+        .query-row .btn-primary { grid-column: 1 / -1; width: 100%; }
+      }
+      .footnote { color: var(--muted); font-size: .85rem; margin-top: 12px; }
+      .footnote li { margin-bottom: 2px; }
+
+      /* 結算表 */
+      .sum-wrap { margin-top: 16px; }
+      table.sum { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+      table.sum th, table.sum td { padding: 8px 9px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; }
+      table.sum th { color: var(--ink-soft); font-size: .82rem; border-bottom: 2px solid var(--line); }
+      table.sum th:first-child, table.sum td:first-child { text-align: left; }
+      table.sum td.num { text-align: right; }
+      table.sum tr.total td { font-weight: 800; border-top: 2px solid var(--ink-soft); border-bottom: none; background: var(--bg); }
+      .row-note { display: block; font-size: .8rem; color: var(--red); font-weight: 700; margin-top: 2px; white-space: normal; }
+      .sum-scroll { overflow-x: auto; }
+      @media (max-width: 700px) {
+        .sum-scroll { overflow-x: visible; }
+        table.sum, table.sum tbody, table.sum tr, table.sum td { display: block; width: 100%; }
+        table.sum thead { display: none; }
+        table.sum tr { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin-bottom: 12px; }
+        table.sum td { border: none; padding: 3px 0; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; white-space: normal; }
+        table.sum td::before { content: attr(data-label); color: var(--muted); font-size: .85rem; text-align: left; }
+        table.sum td:first-child { font-size: 1.05rem; font-weight: 800; display: block; }
+        table.sum td:first-child::before { content: none; }
+        table.sum tr.total { background: var(--bg); }
+        table.sum tr.total td { font-weight: 700; }
+      }
+
+      /* 建置設定 */
+      details.card > summary {
+        cursor: pointer;
+        font-size: 1.02rem;
+        font-weight: 700;
+        list-style: none;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 2px 0;
+      }
+      details.card > summary::-webkit-details-marker { display: none; }
+      details.card > summary::after { content: "▾"; margin-left: auto; color: var(--muted); transition: transform .15s; }
+      details.card[open ] > summary::after { transform: rotate(180deg); }
+      details.card .details-body { margin-top: 14px; }
+      h3 { font-size: 1rem; margin: 22px 0 8px; }
+      h3:first-child { margin-top: 0; }
+      ol.steps { padding-left: 1.4em; margin: 8px 0; }
+      ol.steps li { margin-bottom: 10px; }
+      ol.steps strong { display: block; }
+      .inline-code {
+        font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+        background: var(--bg);
+        border: 1px solid var(--line);
+        border-radius: 6px;
+        padding: 1px 6px;
+        font-size: .88em;
+        word-break: break-all;
+      }
+      table.spec { width: 100%; border-collapse: collapse; font-size: .9rem; margin: 8px 0 4px; }
+      table.spec th, table.spec td { border: 1px solid var(--line); padding: 7px 10px; text-align: left; vertical-align: top; }
+      table.spec th { background: var(--bg); width: 7.5em; white-space: nowrap; }
+      .conn-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .conn-row input { flex: 1 1 260px; }
+      .btn-test {
+        background: var(--green);
+        color: #fff;
+        border: none;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: 700;
+        padding: 10px 18px;
+        cursor: pointer;
+        font-family: inherit;
+        white-space: nowrap;
+      }
+      .btn-test:disabled { opacity: .55; cursor: wait; }
+      .warn-box {
+        background: var(--red-soft);
+        border: 1px solid var(--red);
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: .92rem;
+      }
+      .warn-box ul { margin: 6px 0 0; padding-left: 1.3em; }
+      .warn-box li { margin-bottom: 4px; }
+      .small { font-size: .88rem; color: var(--ink-soft); }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>出勤打卡</h1>
+      <p class="sub">選名字、輸入個人 PIN，按出勤或退勤即可。打卡時間由後端伺服器記錄。</p>
+
+      <div id="demoBanner">
+        <strong>目前是示範模式</strong> — 尚未連上後端，打卡和結算都只是畫面示範，不會寫入任何資料。
+        <br />
+        <button type="button" id="gotoSetup">前往建置設定連線 →</button>
+      </div>
+
+      <!-- ============ 打卡區 ============ -->
+      <section class="card" aria-labelledby="clockTitle">
+        <h2 id="clockTitle">打卡 <span class="badge badge-demo" id="clockModeBadge">示範模式</span></h2>
+
+        <div class="now-clock" aria-hidden="true">
+          <div class="time" id="nowTime">--:--:--</div>
+          <div class="date" id="nowDate"></div>
+        </div>
+
+        <label class="field-label" for="staffSelect">人員</label>
+        <select id="staffSelect"></select>
+        <p class="small" id="staffHint" style="margin:6px 0 0;"></p>
+
+        <label class="field-label" for="pinInput">個人 PIN</label>
+        <input type="password" id="pinInput" inputmode="numeric" autocomplete="off" placeholder="輸入你的個人 PIN" />
+
+        <div class="clock-btns">
+          <button type="button" class="clock-btn btn-in" id="btnIn">出勤<small>上班到場時按</small></button>
+          <button type="button" class="clock-btn btn-out" id="btnOut">退勤<small>下班離開時按</small></button>
+        </div>
+
+        <div class="msg" id="clockMsg" role="status"></div>
+      </section>
+
+      <!-- ============ 月結算區 ============ -->
+      <section class="card" aria-labelledby="sumTitle">
+        <h2 id="sumTitle">月結算 <span class="badge badge-demo" id="sumModeBadge">示範模式</span></h2>
+        <p class="card-desc">管理者查詢單月全員薪資與雇主成本。查詢結果會同步寫入試算表的「月結算」分頁。</p>
+
+        <div class="query-row">
+          <div>
+            <label class="qlabel" for="monthInput">月份</label>
+            <input type="month" id="monthInput" />
+          </div>
+          <div>
+            <label class="qlabel" for="adminPin">管理者 PIN</label>
+            <input type="password" id="adminPin" inputmode="numeric" autocomplete="off" placeholder="管理者 PIN" />
+          </div>
+          <button type="button" class="btn-primary" id="btnSummary">查詢</button>
+        </div>
+
+        <div class="msg" id="sumMsg" role="status"></div>
+        <div class="sum-wrap" id="sumWrap"></div>
+
+        <ul class="footnote">
+          <li>計算基準（2026 年）：勞保費率 12.5%，負擔比雇主 70%／勞工 20%；健保費率 5.17%，勞工自付 30%、雇主 60% 並乘 1.56 平均眷屬；勞退雇主提繳 6%；職災由雇主全額負擔，費率依行業別在後端設定。</li>
+          <li>計時人員應發 ＝ 總時數 × 時薪；全職人員應發 ＝ 月薪。實發 ＝ 應發 − 勞保自付 − 健保自付。</li>
+        </ul>
+      </section>
+
+      <!-- ============ 建置設定區 ============ -->
+      <details class="card" id="setupDetails">
+        <summary>建置設定（第一次使用先看這裡）</summary>
+        <div class="details-body">
+
+          <h3>連線設定</h3>
+          <p class="small" style="margin-top:0;">本頁已內建正式的 Apps Script Web App 網址（結尾是 <span class="inline-code">/exec</span>），欄位已預填，打開就會自動連線載入人員名單。日後換帳號或重新部署時，把新網址貼在這裡儲存即可；把欄位清空儲存則會切回示範模式。在這台裝置改過的網址只存在這台裝置的瀏覽器裡。</p>
+          <div class="conn-row">
+            <input type="url" id="endpointInput" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off" />
+            <button type="button" class="btn-test" id="btnConnect">儲存並測試連線</button>
+          </div>
+          <div class="msg" id="connMsg" role="status"></div>
+
+          <h3>建置步驟</h3>
+          <ol class="steps">
+            <li>
+              <strong>步驟 1：建立 Google 試算表</strong>
+              新建一份試算表，手動建立「人員主檔」和「出勤紀錄」兩張分頁，欄位照下方規格表填第一列標題。「月結算」分頁不用建，程式會自動建立。
+            </li>
+            <li>
+              <strong>步驟 2：貼上後端程式</strong>
+              在試算表開「擴充功能 → Apps Script」，把 Muse 提供的 Code.gs 完整檔案內容整份貼上、存檔。（程式碼在隨附的 Code.gs 檔案裡，本頁不內嵌全文。）
+            </li>
+            <li>
+              <strong>步驟 3：部署為網頁應用程式</strong>
+              在 Apps Script 點「部署 → 新增部署」，類型選「網頁應用程式」，執行身分選「我」、存取權選「所有人」，部署後取得結尾是 <span class="inline-code">/exec</span> 的網址。
+            </li>
+            <li>
+              <strong>步驟 4：貼回網址並測試</strong>
+              把 <span class="inline-code">/exec</span> 網址貼回上方連線設定，按「儲存並測試連線」，名單載入成功後，先用真人測試打卡一次，再去試算表「出勤紀錄」確認有寫入。
+            </li>
+          </ol>
+
+          <h3>分頁欄位規格</h3>
+          <p class="small" style="margin:4px 0 0;">「人員主檔」欄位由左到右如下：</p>
+          <table class="spec">
+            <tr><th>姓名</th><td>人員姓名，打卡選單顯示這個名字。</td></tr>
+            <tr><th>類型</th><td>填「計時」或「全職」，兩種算法不同。</td></tr>
+            <tr><th>時薪</th><td>計時人員填；全職人員可留空。</td></tr>
+            <tr><th>月薪</th><td>全職人員填；計時人員可留空。</td></tr>
+            <tr><th>投保級距</th><td>照勞保局級距表填該員的投保薪資。計時人員月薪資未達基本工資時，照「部分工時」級距填。</td></tr>
+            <tr><th>勞退級距</th><td>可留空，留空時用投保級距計算勞退。</td></tr>
+            <tr><th>PIN</th><td>個人打卡密碼，打卡時要輸入這一欄的值。</td></tr>
+            <tr><th>在職</th><td>填「是」或「否」；填否或已離職的人，不會出現在打卡名單。</td></tr>
+          </table>
+          <table class="spec">
+            <tr><th>出勤紀錄</th><td>5 欄：日期、姓名、出勤時間、退勤時間、時數。<strong>由程式自動建立與填寫，不用手動建。</strong></td></tr>
+            <tr><th>月結算</th><td><strong>由程式自動建立，不用手動建。</strong>管理者在上方查詢月結算時，結果會同步寫入這張分頁。</td></tr>
+          </table>
+
+          <h3>安全提醒</h3>
+          <div class="warn-box">
+            <strong>使用前請先了解：</strong>
+            <ul>
+              <li>個人 PIN 只是防止同事代打卡，不是強密碼，請勿用銀行或信箱的密碼當 PIN。</li>
+              <li>試算表<strong>不要</strong>開公開共用；薪資和級距都在裡面，只分享給需要的人。</li>
+              <li>管理者 PIN 在 Code.gs <strong>第一行</strong>可以修改，部署前記得改成你自己的。</li>
+              <li>職災保險費率在 Code.gs <strong>第二行</strong>設定，依你們的行業別填入正確費率。</li>
+            </ul>
+          </div>
+
+        </div>
+      </details>
+    </main>
+
+    <script>
+      (function () {
+        'use strict';
+
+        /* ---------- 常數與示範資料 ---------- */
+        var LS_KEY = 'chuqin_endpoint';
+        var DEFAULT_ENDPOINT = 'https://script.google.com/macros/s/AKfycbzQtGOoFjdROdfPfntd8GlFXbaM8_3um_drNmfTrjtrN3t3kOfTohCmoYFd1Xr2Ifx2/exec';
+        var DEMO_OCC_RATE = 0.0021; // 示範模式職災費率 0.21%，正式費率在 Code.gs 第二行設定
+
+        var DEMO_STAFF = [
+          { name: '王小明', type: '計時' },
+          { name: '李小華', type: '全職' }
+        ];
+        // 示範結算用的假資料（時數、薪資、級距皆為示範數字）
+        var DEMO_SUMMARY_INPUT = [
+          { name: '王小明', type: '計時', hours: 88, hourly: 200, salary: 0, tier: 17200, retireTier: 0 },
+          { name: '李小華', type: '全職', hours: 176, hourly: 0, salary: 36000, tier: 36300, retireTier: 0 }
+        ];
+
+        /* ---------- 狀態 ---------- */
+        var endpoint = DEFAULT_ENDPOINT;
+        try {
+          var storedEndpoint = localStorage.getItem(LS_KEY);
+          // 有存過（含被清空的空字串）就尊重該台裝置的設定；從未存過才用內建預設網址
+          if (storedEndpoint !== null) endpoint = storedEndpoint || '';
+        } catch (e) { endpoint = DEFAULT_ENDPOINT; }
+        var demoClockInAt = {}; // 示範模式：記住這次工作階段誰按過出勤
+
+        /* ---------- 小工具 ---------- */
+        function $(id) { return document.getElementById(id); }
+        function fmtMoney(n) { return Math.round(Number(n) || 0).toLocaleString('zh-TW'); }
+        function fmtHours(n) { return (Math.round((Number(n) || 0) * 10) / 10).toLocaleString('zh-TW', { minimumFractionDigits: 1, maximumFractionDigits: 1 }); }
+        function pad2(n) { return (n < 10 ? '0' : '') + n; }
+        function showMsg(el, text, kind) {
+          el.textContent = text;
+          el.className = 'msg show ' + kind;
+        }
+        function hideMsg(el) { el.className = 'msg'; el.textContent = ''; }
+        function buildUrl(params) {
+          var sep = endpoint.indexOf('?') >= 0 ? '&' : '?';
+          var qs = Object.keys(params).map(function (k) {
+            return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+          }).join('&');
+          return endpoint + sep + qs;
+        }
+        function isDemo() { return !endpoint; }
+
+        /* ---------- 現在時間 ---------- */
+        var WEEK = ['日', '一', '二', '三', '四', '五', '六'];
+        function tickClock() {
+          var d = new Date();
+          $('nowTime').textContent = pad2(d.getHours()) + ':' + pad2(d.getMinutes()) + ':' + pad2(d.getSeconds());
+          $('nowDate').textContent = d.getFullYear() + ' 年 ' + (d.getMonth() + 1) + ' 月 ' + d.getDate() + ' 日（週' + WEEK[d.getDay()] + '）';
+        }
+        tickClock();
+        setInterval(tickClock, 1000);
+
+        /* ---------- 人員名單 ---------- */
+        function renderStaff(list, demo) {
+          var sel = $('staffSelect');
+          sel.innerHTML = '';
+          if (!demo && (!list || list.length === 0)) {
+            var emptyOpt = document.createElement('option');
+            emptyOpt.value = '';
+            emptyOpt.textContent = '目前沒有可打卡的人員';
+            emptyOpt.disabled = true;
+            emptyOpt.selected = true;
+            sel.appendChild(emptyOpt);
+            sel.disabled = true;
+            $('staffHint').textContent = '目前沒有可打卡的人員，請先在試算表『人員主檔』新增人員';
+            return;
+          }
+          sel.disabled = false;
+          list.forEach(function (p) {
+            var opt = document.createElement('option');
+            opt.value = p.name;
+            opt.textContent = p.type ? (p.name + '（' + p.type + '）') : p.name;
+            sel.appendChild(opt);
+          });
+          $('staffHint').textContent = demo
+            ? '示範名單（尚未連線）：王小明（計時）、李小華（全職）都是示範人物。'
+            : '名單來自後端「人員主檔」，共 ' + list.length + ' 人。';
+        }
+        function setModeUI() {
+          var demo = isDemo();
+          $('demoBanner').style.display = demo ? 'block' : 'none';
+          $('clockModeBadge').textContent = demo ? '示範模式' : '已連線';
+          $('clockModeBadge').className = 'badge ' + (demo ? 'badge-demo' : 'badge-live');
+          $('sumModeBadge').textContent = demo ? '示範模式' : '已連線';
+          $('sumModeBadge').className = 'badge ' + (demo ? 'badge-demo' : 'badge-live');
+        }
+        function loadStaff(done) {
+          if (isDemo()) { renderStaff(DEMO_STAFF, true); if (done) done(true, false); return; }
+          fetch(buildUrl({ action: 'staff' }))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.ok === false) throw new Error((data && data.message) || '後端回傳失敗');
+              var list = (data && (data.staff || data.names || data.rows)) || [];
+              if (!Array.isArray(list)) list = [];
+              list = list.map(function (p) {
+                return typeof p === 'string' ? { name: p, type: '' } : { name: p.name, type: p.type || '' };
+              }).filter(function (p) { return p.name; });
+              // 名單為空是正常狀態（後端已連通、只是主檔還沒建人），不是連線失敗
+              renderStaff(list, false);
+              if (done) done(true, list.length === 0);
+            })
+            .catch(function () { if (done) done(false, false); });
+        }
+
+        /* ---------- 打卡 ---------- */
+        function setClockBusy(busy) {
+          $('btnIn').disabled = busy;
+          $('btnOut').disabled = busy;
+        }
+        function doClock(action) {
+          var name = $('staffSelect').value;
+          var pin = $('pinInput').value.trim();
+          var msg = $('clockMsg');
+          if (!name) {
+            if (!isDemo() && $('staffSelect').disabled) {
+              showMsg(msg, '目前沒有可打卡的人員，請先在試算表『人員主檔』新增人員', 'err');
+            } else {
+              showMsg(msg, '請先選擇人員。', 'err');
+            }
+            return;
+          }
+          if (!pin) { showMsg(msg, '請先輸入個人 PIN。', 'err'); $('pinInput').focus(); return; }
+
+          if (isDemo()) {
+            var now = new Date();
+            var hm = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+            if (action === 'clockIn') {
+              demoClockInAt[name] = now.getTime();
+              showMsg(msg, '（示範）' + name + ' 已於 ' + hm + ' 出勤 — 示範模式未連線，不會寫入任何資料。', 'ok');
+            } else {
+              var text = '（示範）' + name + ' 已於 ' + hm + ' 退勤';
+              if (demoClockInAt[name]) {
+                var hrs = (now.getTime() - demoClockInAt[name]) / 3600000;
+                text += '，本次 ' + fmtHours(hrs) + ' 小時';
+                delete demoClockInAt[name];
+              }
+              showMsg(msg, text + ' — 示範模式未連線，不會寫入任何資料。', 'ok');
+            }
+            $('pinInput').value = '';
+            return;
+          }
+
+          setClockBusy(true);
+          hideMsg(msg);
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ action: action, name: name, pin: pin })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.ok) {
+                showMsg(msg, data.message || '打卡完成。', 'ok');
+              } else {
+                showMsg(msg, (data && data.message) || '打卡失敗，請再試一次。', 'err');
+              }
+            })
+            .catch(function () {
+              showMsg(msg, '連線失敗，請檢查網路或連線設定後再試一次。', 'err');
+            })
+            .then(function () {
+              setClockBusy(false);
+              $('pinInput').value = '';
+            });
+        }
+        $('btnIn').addEventListener('click', function () { doClock('clockIn'); });
+        $('btnOut').addEventListener('click', function () { doClock('clockOut'); });
+        $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doClock('clockIn'); });
+
+        /* ---------- 月結算 ---------- */
+        // 2026 年計算基準：勞保 12.5%（勞工 20%／雇主 70%）、健保 5.17%（勞工 30%／雇主 60%×1.56）、勞退雇主 6%、職災雇主全額
+        function calcRow(p, occRate) {
+          var gross = p.type === '全職' ? (Number(p.salary) || 0) : (Number(p.hours) || 0) * (Number(p.hourly) || 0);
+          var tier = Number(p.tier) || 0;
+          var retireTier = Number(p.retireTier) || tier;
+          var laborSelf = tier * 0.125 * 0.20;
+          var healthSelf = tier * 0.0517 * 0.30;
+          var laborEr = tier * 0.125 * 0.70;
+          var healthEr = tier * 0.0517 * 0.60 * 1.56;
+          var retireEr = retireTier * 0.06;
+          var occEr = tier * occRate;
+          return {
+            name: p.name, type: p.type, hours: Number(p.hours) || 0,
+            gross: gross, tier: tier,
+            laborSelf: laborSelf, healthSelf: healthSelf,
+            net: gross - laborSelf - healthSelf,
+            laborEr: laborEr, healthEr: healthEr, retireEr: retireEr, occEr: occEr,
+            employerTotal: laborEr + healthEr + retireEr + occEr,
+            note: tier ? '' : '未設定投保級距，勞健保與勞退以 0 計算'
+          };
+        }
+        function demoSummary() {
+          return DEMO_SUMMARY_INPUT.map(function (p) { return calcRow(p, DEMO_OCC_RATE); });
+        }
+
+        var SUM_COLS = [
+          { key: 'name', label: '姓名', text: true },
+          { key: 'type', label: '類型', text: true },
+          { key: 'hours', label: '總時數', hours: true },
+          { key: 'gross', label: '應發薪資' },
+          { key: 'laborSelf', label: '勞保自付' },
+          { key: 'healthSelf', label: '健保自付' },
+          { key: 'net', label: '實發' },
+          { key: 'laborEr', label: '雇主勞保' },
+          { key: 'healthEr', label: '雇主健保' },
+          { key: 'retireEr', label: '雇主勞退' },
+          { key: 'occEr', label: '雇主職災' },
+          { key: 'employerTotal', label: '雇主總成本' }
+        ];
+        function renderSummary(rows, month, demo) {
+          var wrap = $('sumWrap');
+          wrap.innerHTML = '';
+          if (!rows.length) {
+            wrap.innerHTML = '<p class="small">這個月份沒有可結算的資料。</p>';
+            return;
+          }
+          var title = document.createElement('p');
+          title.style.cssText = 'font-weight:700;margin:0 0 8px;';
+          title.textContent = month + ' 月結算' + (demo ? '（示範資料：假時數與假級距，職災費率以 0.21% 示範計算）' : '');
+          if (demo) {
+            var b = document.createElement('span');
+            b.className = 'badge badge-demo';
+            b.textContent = '示範';
+            b.style.marginLeft = '8px';
+            title.appendChild(b);
+          }
+          wrap.appendChild(title);
+
+          var scroll = document.createElement('div');
+          scroll.className = 'sum-scroll';
+          var table = document.createElement('table');
+          table.className = 'sum';
+          var thead = document.createElement('thead');
+          var htr = document.createElement('tr');
+          SUM_COLS.forEach(function (c) {
+            var th = document.createElement('th');
+            th.textContent = c.label;
+            htr.appendChild(th);
+          });
+          thead.appendChild(htr);
+          table.appendChild(thead);
+
+          var tbody = document.createElement('tbody');
+          var totals = {};
+          rows.forEach(function (r) {
+            var tr = document.createElement('tr');
+            SUM_COLS.forEach(function (c, i) {
+              var td = document.createElement('td');
+              td.setAttribute('data-label', c.label);
+              if (c.text) {
+                td.textContent = r[c.key] || '';
+                if (i === 0 && r.note) {
+                  var note = document.createElement('span');
+                  note.className = 'row-note';
+                  note.textContent = '⚠ ' + r.note;
+                  td.appendChild(note);
+                }
+              } else {
+                td.className = 'num';
+                td.textContent = c.hours ? fmtHours(r[c.key]) : fmtMoney(r[c.key]);
+                totals[c.key] = (totals[c.key] || 0) + (Number(r[c.key]) || 0);
+              }
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          var ttr = document.createElement('tr');
+          ttr.className = 'total';
+          SUM_COLS.forEach(function (c, i) {
+            var td = document.createElement('td');
+            td.setAttribute('data-label', c.label);
+            if (i === 0) td.textContent = '合計';
+            else if (c.text) td.textContent = '';
+            else { td.className = 'num'; td.textContent = c.hours ? fmtHours(totals[c.key]) : fmtMoney(totals[c.key]); }
+            ttr.appendChild(td);
+          });
+          tbody.appendChild(ttr);
+          table.appendChild(tbody);
+          scroll.appendChild(table);
+          wrap.appendChild(scroll);
+        }
+
+        function doSummary() {
+          var month = $('monthInput').value;
+          var pin = $('adminPin').value.trim();
+          var msg = $('sumMsg');
+          if (!month) { showMsg(msg, '請先選擇月份。', 'err'); return; }
+          if (isDemo()) {
+            renderSummary(demoSummary(), month, true);
+            showMsg(msg, '示範模式：以下為示範結算表（假時數、假級距），未連線後端、不會寫入試算表。', 'info');
+            return;
+          }
+          if (!pin) { showMsg(msg, '請輸入管理者 PIN。', 'err'); $('adminPin').focus(); return; }
+          $('btnSummary').disabled = true;
+          hideMsg(msg);
+          fetch(buildUrl({ action: 'summary', month: month, pin: pin }))
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.ok) {
+                renderSummary(data.rows || [], data.month || month, false);
+                showMsg(msg, '查詢完成，結果已同步寫入試算表「月結算」分頁。', 'ok');
+              } else {
+                showMsg(msg, (data && data.message) || '查詢失敗，請確認管理者 PIN。', 'err');
+              }
+            })
+            .catch(function () {
+              showMsg(msg, '連線失敗，請檢查網路或連線設定後再試一次。', 'err');
+            })
+            .then(function () { $('btnSummary').disabled = false; });
+        }
+        $('btnSummary').addEventListener('click', doSummary);
+
+        /* ---------- 連線設定 ---------- */
+        $('gotoSetup').addEventListener('click', function () {
+          var d = $('setupDetails');
+          d.open = true;
+          d.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+        $('btnConnect').addEventListener('click', function () {
+          var url = $('endpointInput').value.trim();
+          var msg = $('connMsg');
+          if (!url) {
+            // 清空網址＝使用者明確要切回示範模式
+            endpoint = '';
+            try { localStorage.setItem(LS_KEY, ''); } catch (e) {}
+            setModeUI();
+            renderStaff(DEMO_STAFF, true);
+            hideMsg($('clockMsg'));
+            showMsg(msg, '已清除連線網址，已切換為示範模式。之後貼上新的 /exec 網址儲存即可恢復正式連線。', 'info');
+            return;
+          }
+          if (url.indexOf('/exec') < 0) { showMsg(msg, '這個網址看起來不是 /exec 網址，請確認貼的是部署後的網頁應用程式網址。', 'err'); return; }
+          $('btnConnect').disabled = true;
+          showMsg(msg, '連線測試中…', 'info');
+          var prev = endpoint;
+          endpoint = url;
+          loadStaff(function (ok, isEmpty) {
+            $('btnConnect').disabled = false;
+            if (ok) {
+              try { localStorage.setItem(LS_KEY, url); } catch (e) {}
+              setModeUI();
+              if (isEmpty) {
+                showMsg(msg, '連線成功！後端已連通，目前沒有可打卡的人員，請先在試算表『人員主檔』新增人員。', 'ok');
+              } else {
+                showMsg(msg, '連線成功！人員名單已載入，整頁已切換為正式模式。', 'ok');
+              }
+              hideMsg($('clockMsg'));
+            } else {
+              endpoint = prev;
+              $('endpointInput').value = prev || '';
+              setModeUI();
+              loadStaff();
+              showMsg(msg, '連線失敗：無法從這個網址取得人員名單。請確認網址正確、部署的存取權是「所有人」，再試一次。', 'err');
+            }
+          });
+        });
+
+        /* ---------- 初始化 ---------- */
+        (function init() {
+          var now = new Date();
+          $('monthInput').value = now.getFullYear() + '-' + pad2(now.getMonth() + 1);
+          if (endpoint) $('endpointInput').value = endpoint;
+          setModeUI();
+          loadStaff(function (ok) {
+            if (endpoint && !ok) {
+              showMsg($('clockMsg'), '目前無法連上後端，請檢查網路；連線恢復前請勿用此頁打卡。', 'err');
+            }
+          });
+        })();
+      })();
+    </script>
+  </body>
+</html>
