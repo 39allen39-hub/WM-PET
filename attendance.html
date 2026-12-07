@@ -250,6 +250,8 @@
           <button type="button" class="clock-btn btn-out" id="btnOut">退勤<small>下班離開時按</small></button>
         </div>
 
+        <p class="small" style="margin:10px 0 0;">打卡需開啟定位，限店面 200 公尺內</p>
+
         <div class="msg" id="clockMsg" role="status"></div>
       </section>
 
@@ -386,28 +388,48 @@
           }
           if (!pin) { showMsg(msg, '請先輸入個人 PIN。', 'err'); $('pinInput').focus(); return; }
 
+          if (!('geolocation' in navigator) || !navigator.geolocation) {
+            showMsg(msg, '這台裝置或瀏覽器不支援定位，無法打卡', 'err');
+            return;
+          }
+
+          var btn = action === 'clockIn' ? $('btnIn') : $('btnOut');
+          var origIn = $('btnIn').innerHTML;
+          var origOut = $('btnOut').innerHTML;
+          function restoreBtns() {
+            $('btnIn').innerHTML = origIn;
+            $('btnOut').innerHTML = origOut;
+            setClockBusy(false);
+          }
+
           setClockBusy(true);
+          btn.textContent = '定位中…';
           hideMsg(msg);
-          fetch(endpoint, {
-            method: 'POST',
-            headers: { 'Content-Type': 'text/plain' },
-            body: JSON.stringify({ action: action, name: name, pin: pin })
-          })
-            .then(function (r) { return r.json(); })
-            .then(function (data) {
-              if (data && data.ok) {
-                showMsg(msg, data.message || '打卡完成。', 'ok');
-              } else {
-                showMsg(msg, (data && data.message) || '打卡失敗，請再試一次。', 'err');
-              }
+          navigator.geolocation.getCurrentPosition(function (pos) {
+            fetch(endpoint, {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain' },
+              body: JSON.stringify({ action: action, name: name, pin: pin, lat: pos.coords.latitude, lng: pos.coords.longitude })
             })
-            .catch(function () {
-              showMsg(msg, '連線失敗，請檢查網路後再試一次。', 'err');
-            })
-            .then(function () {
-              setClockBusy(false);
-              $('pinInput').value = '';
-            });
+              .then(function (r) { return r.json(); })
+              .then(function (data) {
+                if (data && data.ok) {
+                  showMsg(msg, data.message || '打卡完成。', 'ok');
+                } else {
+                  showMsg(msg, (data && data.message) || '打卡失敗，請再試一次。', 'err');
+                }
+              })
+              .catch(function () {
+                showMsg(msg, '連線失敗，請檢查網路後再試一次。', 'err');
+              })
+              .then(function () {
+                restoreBtns();
+                $('pinInput').value = '';
+              });
+          }, function () {
+            restoreBtns();
+            showMsg(msg, '無法取得定位，請開啟手機的定位授權後再打卡', 'err');
+          }, { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 });
         }
         $('btnIn').addEventListener('click', function () { doClock('clockIn'); });
         $('btnOut').addEventListener('click', function () { doClock('clockOut'); });
