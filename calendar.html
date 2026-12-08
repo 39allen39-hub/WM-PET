@@ -202,11 +202,18 @@
   .group-title:first-of-type{margin-top:0;}
   .booking-row{
     background:var(--surface);border:1px solid var(--line);border-radius:10px;
-    padding:9px 12px;margin-bottom:6px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:baseline;
+    padding:12px 14px;margin-bottom:8px;
+    transition:border-color .3s,box-shadow .3s;
   }
-  .booking-row .pet-name{font-weight:900;font-size:1rem;}
-  .booking-row .pet-no{font-size:.75rem;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);border-radius:999px;padding:2px 9px;white-space:nowrap;}
-  .booking-row .when{color:var(--ink-soft);font-size:.86rem;}
+  .booking-row.highlight{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft);}
+  @media (prefers-reduced-motion: reduce){.booking-row{transition:none;}}
+  .bk-head{display:flex;align-items:baseline;gap:8px;}
+  .booking-row .pet-name{font-weight:900;font-size:1.05rem;}
+  .bk-list{list-style:none;margin:6px 0 0;padding:0;font-size:.9rem;}
+  .bk-list li{display:flex;gap:8px;align-items:baseline;padding:1px 0;min-width:0;}
+  .bk-list .bk-k{flex:none;min-width:4.2em;color:var(--ink-soft);font-weight:800;font-size:.82rem;}
+  .bk-list .bk-v{min-width:0;overflow-wrap:anywhere;}
+  .bk-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
   .day-caregiver{
     margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
     background:var(--surface);border:1px solid var(--line);border-radius:10px;
@@ -442,29 +449,44 @@
   .unlock-msg.err{color:var(--danger);}
   .unlock-msg.info{color:var(--ink-soft);}
 
-  /* ---------- today panel ---------- */
-  .today-panel{
-    margin-top:22px;background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  /* ---------- today overview（併入日明細頂部） ---------- */
+  .today-overview{
+    margin:0 0 16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface-soft);padding:14px 16px;
   }
-  .today-panel h3{margin:0 0 14px;font-size:1.3rem;font-weight:900;color:var(--brown);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
-  .today-panel h3 .today-date{font-size:.92rem;font-weight:700;color:var(--ink-soft);}
+  .today-overview h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;color:var(--brown);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .today-overview h4 .today-date{font-size:.88rem;font-weight:700;color:var(--ink-soft);}
   .today-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
   @media (max-width:900px){.today-cols{grid-template-columns:1fr;}}
-  .today-branch{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-soft);}
-  .today-branch h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:8px;}
-  .today-group{margin-bottom:12px;}
+  .today-branch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);}
+  .today-branch h5{margin:0 0 8px;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .today-group{margin-bottom:10px;}
   .today-group:last-child{margin-bottom:0;}
-  .today-group-title{font-size:.85rem;font-weight:900;margin:0 0 6px;color:var(--brown);}
-  .today-item{
-    display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;
-    background:var(--surface);border:1px solid var(--line);border-radius:10px;
-    padding:6px 12px;margin-bottom:5px;
+  .today-group-title{font-size:.85rem;font-weight:900;margin:0 0 4px;color:var(--brown);}
+  .today-list{list-style:none;margin:0;padding:0;}
+  .today-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:1px 0;}
+  .today-name{
+    border:none;background:none;padding:2px 2px;margin:0 -2px;font:inherit;font-weight:900;
+    color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px;min-height:2rem;
   }
-  .today-item .t-name{font-weight:900;}
-  .today-item .t-meta{color:var(--ink-soft);font-size:.86rem;}
+  .today-name:hover{color:var(--brown);}
+  .today-meta{color:var(--ink-soft);font-size:.86rem;}
   .today-empty{color:var(--ink-soft);font-size:.9rem;margin:0;padding:2px 2px 4px;}
-  .today-inhouse{margin:0;font-size:.92rem;font-weight:700;padding:2px;}
+
+  /* ---------- roster lock row ---------- */
+  .roster-lock{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:12px 16px;
+  }
+  .roster-lock-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    background:none;border:none;padding:6px 2px;text-align:left;
+    font-size:1.05rem;font-weight:900;color:var(--brown);
+  }
+  .roster-lock-btn span{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
+  .roster-lock-btn:hover{color:var(--orange-deep);}
+  .roster-lock-head{font-size:1.05rem;font-weight:900;color:var(--brown);margin-bottom:10px;}
+  .ci-msg{display:block;margin-top:8px;}
 
   /* ---------- no-show ---------- */
   .noshow-tag{
@@ -511,7 +533,7 @@
     <button class="nav-btn" id="nextMonth" type="button">下個月 ›</button>
     <button class="nav-btn primary" id="todayBtn" type="button">回到本月</button>
     <button class="nav-btn" id="reloadBtn" type="button">重新讀取</button>
-    <button class="nav-btn" id="multiToggle" type="button">多選模式</button>
+    <button class="nav-btn" id="multiToggle" type="button" style="display:none">多選排班</button>
     <div class="legend">
       <span><i class="swatch lodge"></i>住宿</span>
       <span><i class="swatch day"></i>安親</span>
@@ -526,68 +548,17 @@
 
   <section class="detail" id="detailPanel">
     <h3 id="detailTitle">當日明細</h3>
-    <p class="hint">點上方任一館的日期，這裡會列出兩館當天的毛孩名單，住宿與安親分開列；照顧者是依日期排班，顯示在各館明細最上方。已取消、已拒絕或未到的預約不會列入。點每筆預約的「實際時間」，可輸入毛孩實際到館與實際離館時間，輸入 PIN 後儲存就會寫回試算表。點每筆預約的「確認入住」可登記入住（需 PIN，狀態會寫回試算表），入住後改按「確認退住」登記退住；已退住的預約會顯示「✓ 已退住」標籤。點「編輯預約」可修改該筆的分店、服務、日期與預定時間、狗狗名字、體重、狀態與備註，輸入 PIN 儲存後寫回試算表。點每筆預約的「寫照護日記」，可填寫吃飯、如廁、散步、用藥與活動情緒（至少填一項），照顧者會預填當日該分店的排班照顧者、可修改，輸入 PIN 後儲存就會寫入試算表的「照護日記」分頁，客人用預約編號加手機查單時就能看到這篇日記。重複或錯誤的預約可點該筆的「刪除預約」，確認後會整筆從試算表刪除、無法復原。要新增或修改排班，用下方「排班設定」選日期、分店與照顧者，輸入 PIN 後儲存即可；或開啟上方「多選模式」，在行事曆一次點選多天（可不連續），再把同一位照顧者一次套用到所有選取的日期。各館明細最上方「本日照顧者」旁的「編輯」會把該筆排班帶入排班設定表單供修改；「刪除」會在二次確認並驗證 PIN 後，刪除該日該分店的整筆排班。若客人預約了卻沒出現，點該筆的「標記未到」（需 PIN）會把狀態改成未到並從行事曆移除；名字旁若出現「曾未到 N 次」標籤，代表同一位飼主過去曾有未到紀錄，累積 2 次以上會特別標示「已達提醒門檻」。</p>
+    <div id="todayOverview"></div>
     <div class="detail-cols" id="detailCols"></div>
-
-    <div class="roster-editor" id="rosterEditor">
-      <h4>排班設定 <span class="lock-tag">需 PIN 密碼</span></h4>
-      <p class="desc">選好日期、分店與照顧者，輸入店家 PIN 後按儲存，就會寫回試算表的「排班」分頁，行事曆也會馬上同步。同日同館已有排班會直接更新；照顧者留空白再儲存，可清除那天的排班。也可以一併登記上班的開始與結束時間，當日明細會顯示班別時間並自動計算時數（結束時間早於開始時間會以跨夜計算）；不登記時間就只顯示照顧者姓名。開啟上方「多選模式」後，直接在行事曆點選多天（可跨月、可不連續），這裡會列出已選日期，按一次儲存就逐日套用同一位照顧者與同一段班別時間。</p>
-      <div class="multi-panel" id="multiPanel">
-        <div class="multi-panel-head">
-          <span class="mp-title" id="multiCount">已選 0 天</span>
-          <button type="button" class="clear-all-btn" id="clearMultiBtn">清除全部</button>
-        </div>
-        <div class="date-chips" id="dateChips"></div>
-      </div>
-      <div class="editor-grid">
-        <div class="field" id="dateField">
-          <label for="editDate">日期</label>
-          <input type="date" id="editDate" />
-        </div>
-        <div class="field">
-          <label for="editBranch">分店</label>
-          <select id="editBranch">
-            <option value="xindian">新店店</option>
-            <option value="yonghe">永和店</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="editCaregiver">照顧者（可選名單或直接輸入新名字）</label>
-          <input type="text" id="editCaregiver" list="caregiverOptions" placeholder="點選或輸入名字，留空＝清除" autocomplete="off" />
-          <datalist id="caregiverOptions"></datalist>
-        </div>
-        <div class="field">
-          <label for="editStartTime">開始時間</label>
-          <input type="time" id="editStartTime" />
-        </div>
-        <div class="field">
-          <label for="editEndTime">結束時間</label>
-          <input type="time" id="editEndTime" />
-        </div>
-        <div class="field">
-          <label for="editPin">PIN 密碼</label>
-          <input type="password" id="editPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
-        </div>
-        <button class="save-btn" id="saveRosterBtn" type="button">儲存排班</button>
-      </div>
-      <div class="quick-names" id="quickNames"></div>
-      <p class="save-status" id="saveStatus" role="status"></p>
-    </div>
-  </section>
-
-
-
-  <section class="today-panel" id="todayPanel">
-    <h3>今日專區 <span class="today-date" id="todayDateLabel"></span></h3>
-    <div class="today-cols" id="todayCols"></div>
+    <div id="rosterArea"></div>
   </section>
 
   <section class="stats-panel" id="statsUnlockBar">
     <h3>🔒 店家統計</h3>
-    <p class="hint">工時統計與費用統計為店家專用，輸入店家 PIN 驗證後才會顯示；重新整理頁面後需要重新輸入。</p>
+    <p class="hint">輸入 PIN 後顯示；重新整理後需重新解鎖。</p>
     <div class="unlock-row">
       <div class="field">
-        <label for="statsPin">PIN 密碼</label>
+        <label for="statsPin">PIN</label>
         <input type="password" id="statsPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
       </div>
       <button type="button" class="save-btn" id="statsUnlockBtn">解鎖</button>
@@ -674,9 +645,11 @@
   var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
   var sessionPin = "";     // PIN kept in memory for this session only (never stored)
   var diaryPin = "";       // 照護日記專用 PIN 記憶（與其他功能共用的 sessionPin 分開；同樣只存頁面記憶體）
-  var statsUnlocked = false; // 店家統計（工時／費用）是否已用 PIN 解鎖；只存頁面記憶體，重新整理即重新上鎖
-  var statsAutoPin = "";     // 已自動嘗試過 checkPin 的 sessionPin 值（同一個 PIN 只自動驗證一次）
-  var statsUnlockBusy = false; // checkPin 驗證進行中，避免重複送出
+  var staffUnlocked = false; // 店家功能（排班設定＋工時／費用統計）是否已用 PIN 解鎖，兩處共用；只存頁面記憶體，重新整理即重新上鎖
+  var staffAutoPin = "";     // 已自動嘗試過 checkPin 的 sessionPin 值（同一個 PIN 只自動驗證一次）
+  var staffUnlockBusy = false; // checkPin 驗證進行中，避免重複送出
+  var rosterUnlockOpen = false; // 排班設定鎖定列是否已展開 PIN 輸入
+  var rosterAreaState = "";   // 排班區目前渲染狀態（locked／locked-open／unlocked），狀態沒變就不重建，避免清掉輸入中的內容
   var multiMode = false;   // multi-select mode: clicking cells toggles dates instead of opening detail
   var multiDates = {};     // set of dateKeys picked in multi-select mode
   var expandedTimes = {};  // booking key -> true when its 實際時間 editor is open
@@ -743,7 +716,7 @@
     var t = md(s);
     if (s && s.time) t += " " + s.time;
     if (e && e.time && e.time !== (s && s.time)) t += "–" + e.time;
-    return t + " 安親";
+    return t;
   }
 
   /* ---------- normalize ---------- */
@@ -987,11 +960,6 @@
     el.innerHTML = html;
   }
 
-  // 毛孩編號（後端 getCalendar 依「毛孩」分頁查到的 petNo）；查不到時為空字串，就不顯示任何標籤
-  function petNoHtml(b){
-    return b.petNo ? '<span class="pet-no">編號：'+esc(b.petNo)+'</span>' : "";
-  }
-
   function statusClass(s){
     if (s.indexOf("已入住") >= 0 || s.indexOf("已退住") >= 0) return "st-ok";
     if (s.indexOf("確認") >= 0 && s.indexOf("待") < 0) return "st-ok";
@@ -1012,16 +980,19 @@
       return t;
     });
     var h = '<p class="day-caregiver"><span>本日照顧者：'+parts.join("、")+'</span>'
-      + '<span class="cg-actions">'
-      + '<button type="button" class="cg-btn" data-roster-edit="'+branchKey+'">編輯</button>'
-      + '<button type="button" class="cg-btn danger" data-roster-del="'+branchKey+'">刪除</button>'
-      + '</span></p>';
-    if (rosterDelConfirm[branchKey]){
+      + (staffUnlocked
+        ? '<span class="cg-actions">'
+          + '<button type="button" class="cg-btn" data-roster-edit="'+branchKey+'">編輯</button>'
+          + '<button type="button" class="cg-btn danger" data-roster-del="'+branchKey+'">刪除</button>'
+          + '</span>'
+        : '')
+      + '</p>';
+    if (staffUnlocked && rosterDelConfirm[branchKey]){
       var d = new Date(selectedKey+"T00:00:00");
-      h += '<div class="roster-del-confirm"><p>確定要刪除 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+esc(branchNameOf(branchKey))+' 的整筆排班嗎？刪除後會從試算表的「排班」分頁移除，無法復原。</p>'
+      h += '<div class="roster-del-confirm"><p>確定刪除 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+esc(branchNameOf(branchKey))+' 排班？無法復原。</p>'
         + '<div class="del-btns">';
       if (rosterDelPinPrompt[branchKey]){
-        h += '<span class="ci-pin"><input type="password" class="roster-del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+        h += '<span class="ci-pin"><input type="password" class="roster-del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
            + '<button type="button" class="del-do" data-roster-del-go="'+branchKey+'">送出刪除</button></span>';
       } else {
         h += '<button type="button" class="del-do" data-roster-del-do="'+branchKey+'"'+(rosterDelBusy[branchKey] ? " disabled" : "")+'>確認刪除</button>';
@@ -1034,52 +1005,62 @@
   }
 
   /* ---------- actual in/out times per booking ---------- */
-  function actualTagsHtml(b){
-    var h = "";
-    var ti = timeHM(b.actualIn), to = timeHM(b.actualOut);
-    if (ti) h += '<span class="actual-tag">實際到 '+esc(ti)+'</span>';
-    if (to) h += '<span class="actual-tag out">實際離 '+esc(to)+'</span>';
-    return h;
-  }
-  // 原報價（total）與實際結算（finalTotal）：有資料才顯示；兩者相同時只顯示原報價。
-  function priceHtml(b){
-    var parts = [];
-    if (b.total !== null && b.total !== undefined) parts.push("原報價 " + fmtMoney(b.total) + " 元");
-    if (b.finalTotal !== null && b.finalTotal !== undefined && b.finalTotal !== b.total)
-      parts.push('<span class="settle">實際結算 ' + fmtMoney(b.finalTotal) + " 元</span>");
-    if (!parts.length) return "";
-    return '<p class="te-price">' + parts.join("　・　") + "</p>";
-  }
   function timesEditorHtml(b){
     var msg = timesMsg[b.key];
     return '<div class="times-editor" data-editor="'+esc(b.key)+'">'
-      + priceHtml(b)
       + '<div class="te-grid">'
-      + '<div class="field"><label>實際到館時間</label><input type="time" class="te-in" value="'+esc(timeHM(b.actualIn))+'" /></div>'
-      + '<div class="field"><label>實際離館時間</label><input type="time" class="te-out" value="'+esc(timeHM(b.actualOut))+'" /></div>'
-      + '<div class="field"><label>PIN 密碼</label><input type="password" class="te-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
-      + '<button type="button" class="save-btn te-save" data-save="'+esc(b.key)+'">儲存實際時間</button>'
+      + '<div class="field"><label>實際到館</label><input type="time" class="te-in" value="'+esc(timeHM(b.actualIn))+'" /></div>'
+      + '<div class="field"><label>實際離館</label><input type="time" class="te-out" value="'+esc(timeHM(b.actualOut))+'" /></div>'
+      + '<div class="field"><label>PIN</label><input type="password" class="te-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '<button type="button" class="save-btn te-save" data-save="'+esc(b.key)+'">儲存</button>'
       + '</div>'
       + '<p class="save-status te-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
       + '</div>';
+  }
+  // 每筆預約的精簡條列：一行一項（編號／服務／日期／狀態／金額…），有資料才列。
+  function bookingInfoHtml(b){
+    var items = [];
+    if (b.petNo) items.push(["編號", b.petNo]);
+    if (b.bookingId) items.push(["預約編號", b.bookingId]);
+    items.push(["服務", b.service || (b.type === "lodge" ? "住宿" : "安親")]);
+    items.push(["日期", fmtRange(b)]);
+    items.push(["狀態", b.status]);
+    var amtParts = [];
+    if (b.total !== null && b.total !== undefined) amtParts.push("原報價 " + fmtMoney(b.total) + " 元");
+    if (b.finalTotal !== null && b.finalTotal !== undefined && b.finalTotal !== b.total)
+      amtParts.push("結算 " + fmtMoney(b.finalTotal) + " 元");
+    if (amtParts.length) items.push(["金額", amtParts.join("・")]);
+    var actParts = [];
+    var ti = timeHM(b.actualIn), to = timeHM(b.actualOut);
+    if (ti) actParts.push("到 " + ti);
+    if (to) actParts.push("離 " + to);
+    if (actParts.length) items.push(["實際", actParts.join("・")]);
+    if (b.weight !== null && b.weight !== undefined) items.push(["體重", b.weight + " kg"]);
+    if (b.notes) items.push(["備註", b.notes]);
+    if (b.noShowCount && b.noShowCount > 0)
+      items.push(["曾未到", b.noShowCount + " 次" + (b.noShowCount >= 2 ? "・已達提醒門檻" : "")]);
+    return '<ul class="bk-list">' + items.map(function(it){
+      return '<li><span class="bk-k">'+esc(it[0])+'</span><span class="bk-v">'+esc(it[1])+'</span></li>';
+    }).join("") + '</ul>';
   }
   function bookingRowHtml(b){
     bookingByKey[b.key] = b;
     var open = !!expandedTimes[b.key];
     var editOpen = !!expandedEdit[b.key];
     var diaryOpen = !!expandedDiary[b.key];
-    return '<div class="booking-row"><span class="pet-name">'+esc(b.pet)+'</span>'
-      + petNoHtml(b)
-      + noShowTagHtml(b)
-      + '<span class="when">'+esc(fmtRange(b))+'</span>'
-      + actualTagsHtml(b)
-      + '<span class="status-pill '+statusClass(b.status)+'">'+esc(b.status)+'</span>'
-      + checkInOutHtml(b)
-      + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'">實際時間</button>'
-      + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'">編輯預約</button>'
-      + '<button type="button" class="diary-btn" data-diary-toggle="'+esc(b.key)+'" aria-expanded="'+(diaryOpen?"true":"false")+'">寫照護日記</button>'
-      + noShowHtml(b)
+    return '<div class="booking-row" data-booking-key="'+esc(b.key)+'">'
+      + '<div class="bk-head"><span class="pet-name">'+esc(b.pet)+'</span></div>'
+      + bookingInfoHtml(b)
+      + '<div class="bk-actions">'
+      + checkInOutBtnHtml(b)
+      + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'" aria-label="實際時間">時間</button>'
+      + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'" aria-label="編輯預約">編輯</button>'
+      + '<button type="button" class="diary-btn" data-diary-toggle="'+esc(b.key)+'" aria-expanded="'+(diaryOpen?"true":"false")+'" aria-label="寫照護日記">日記</button>'
+      + noShowBtnHtml(b)
       + deleteHtml(b)
+      + '</div>'
+      + checkInOutPanelHtml(b)
+      + noShowPanelHtml(b)
       + (open ? timesEditorHtml(b) : "")
       + (editOpen ? editFormHtml(b) : "")
       + (diaryOpen ? diaryFormHtml(b) : "")
@@ -1099,7 +1080,7 @@
     var pinEl = editorEl.querySelector(".te-pin");
     var pin = pinEl.value.trim();
     if (pin) sessionPin = pin;
-    if (!pin && !sessionPin){ setTeStatus(editorEl, "err", "請輸入 PIN 密碼才能儲存實際時間。"); return; }
+    if (!pin && !sessionPin){ setTeStatus(editorEl, "err", "請輸入 PIN才能儲存。"); return; }
     if (!pin) pin = sessionPin;
     if (!b.bookingId){ setTeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
     var newIn = inEl.value || "";
@@ -1120,11 +1101,11 @@
       if (parsed && parsed.ok){
         b.actualIn = newIn;
         b.actualOut = newOut;
-        var okText = "已儲存：實際時間已寫回試算表。";
+        var okText = "已儲存實際時間。";
         var nt = toNum(parsed.newTotal);
         if (nt !== null){
           b.finalTotal = nt;
-          okText = "已儲存：實際時間已寫回試算表，實際結算：" + fmtMoney(nt) + " 元。";
+          okText = "已儲存，結算 " + fmtMoney(nt) + " 元。";
         }
         timesMsg[b.key] = { mode:"ok", text: okText };
         render();
@@ -1143,18 +1124,15 @@
   /* ---------- check-in / check-out ---------- */
   function isCheckedIn(b){ return b.status.indexOf("已入住") >= 0; }
   function isCheckedOut(b){ return b.status.indexOf("已退住") >= 0; }
-  function checkInOutHtml(b){
+  function checkInOutBtnHtml(b){
+    if (isCheckedOut(b)) return "";
+    if (isCheckedIn(b)) return '<button type="button" class="ci-btn" data-checkout="'+esc(b.key)+'" aria-label="確認退住">退住</button>';
+    return '<button type="button" class="ci-btn" data-checkin="'+esc(b.key)+'" aria-label="確認入住">入住</button>';
+  }
+  function checkInOutPanelHtml(b){
     var h = "";
-    if (isCheckedOut(b)){
-      h += '<span class="ci-tag done">✓ 已退住</span>';
-    } else if (isCheckedIn(b)){
-      h += '<span class="ci-tag">✓ 已入住</span>'
-         + '<button type="button" class="ci-btn" data-checkout="'+esc(b.key)+'">確認退住</button>';
-    } else {
-      h += '<button type="button" class="ci-btn" data-checkin="'+esc(b.key)+'">確認入住</button>';
-    }
     if (pinPrompt[b.key]){
-      h += '<span class="ci-pin"><input type="password" class="ci-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+      h += '<span class="ci-pin"><input type="password" class="ci-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
          + '<button type="button" class="ci-btn go" data-ci-go="'+esc(b.key)+'">送出</button></span>';
     }
     var msg = checkMsg[b.key];
@@ -1178,7 +1156,7 @@
       delete ciBusy[b.key];
       if (parsed && parsed.ok){
         b.status = action === "checkIn" ? "已入住" : "已退住";
-        checkMsg[b.key] = { mode:"ok", text: action === "checkIn" ? "已確認入住，狀態已寫回試算表。" : "已確認退住，狀態已寫回試算表。" };
+        checkMsg[b.key] = { mode:"ok", text: action === "checkIn" ? "已確認入住。" : "已確認退住。" };
       } else if (parsed && (parsed.error || parsed.message)){
         var errText = String(parsed.error || parsed.message);
         if (errText.indexOf("PIN") >= 0) sessionPin = "";
@@ -1203,20 +1181,15 @@
   /* ---------- mark no-show ---------- */
   // 未到次數標籤：後端 getCalendar 依飼主手機累計的未到次數（前端不接觸電話）。
   // 0 次不顯示；1 次一般樣式；2 次以上改警示色並加註「已達提醒門檻」。
-  function noShowTagHtml(b){
-    var n = b.noShowCount;
-    if (!n || n <= 0) return "";
-    if (n >= 2) return '<span class="noshow-tag warn">曾未到 '+n+' 次・已達提醒門檻</span>';
-    return '<span class="noshow-tag">曾未到 '+n+' 次</span>';
-  }
   // 「標記未到」按鈕：樣式低調、與刪除預約區隔；已入住／已退住的預約不顯示。
-  function noShowHtml(b){
+  function noShowBtnHtml(b){
+    if (isCheckedIn(b) || isCheckedOut(b)) return "";
+    return '<button type="button" class="noshow-btn" data-noshow="'+esc(b.key)+'" aria-label="標記未到">未到</button>';
+  }
+  function noShowPanelHtml(b){
     var h = "";
-    if (!isCheckedIn(b) && !isCheckedOut(b)){
-      h += '<button type="button" class="noshow-btn" data-noshow="'+esc(b.key)+'">標記未到</button>';
-    }
     if (nsPinPrompt[b.key]){
-      h += '<span class="ci-pin"><input type="password" class="ns-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+      h += '<span class="ci-pin"><input type="password" class="ns-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
          + '<button type="button" class="ci-btn go" data-ns-go="'+esc(b.key)+'">送出</button></span>';
     }
     var msg = nsMsg[b.key];
@@ -1295,14 +1268,14 @@
       + '<div class="field"><label>狗狗名字</label><input type="text" class="be-pet" value="'+esc(b.pet)+'" /></div>'
       + '<div class="field"><label>開始日期</label><input type="date" class="be-start" value="'+esc(dateKey(b.startInfo.date))+'" /></div>'
       + '<div class="field"><label>結束日期</label><input type="date" class="be-end" value="'+esc(dateKey(b.endInfo.date))+'" /></div>'
-      + '<div class="field"><label>預定入館時間</label><input type="time" class="be-timein" value="'+esc(inVal)+'" /></div>'
-      + '<div class="field"><label>預定離館時間</label><input type="time" class="be-timeout" value="'+esc(outVal)+'" /></div>'
+      + '<div class="field"><label>預定入館</label><input type="time" class="be-timein" value="'+esc(inVal)+'" /></div>'
+      + '<div class="field"><label>預定離館</label><input type="time" class="be-timeout" value="'+esc(outVal)+'" /></div>'
       + '<div class="field"><label>體重（kg）</label><input type="number" class="be-weight" step="0.1" min="0" value="'+(b.weight===null||b.weight===undefined ? "" : esc(String(b.weight)))+'" /></div>'
       + '<div class="field"><label>狀態</label><select class="be-status">'+statusOpts+'</select></div>'
       + '<div class="field"><label>備註</label><input type="text" class="be-notes" value="'+esc(b.notes || "")+'" /></div>'
-      + '<div class="field"><label>PIN 密碼</label><input type="password" class="be-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '<div class="field"><label>PIN</label><input type="password" class="be-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
       + '</div>'
-      + '<div class="be-actions"><button type="button" class="save-btn be-save" data-be-save="'+esc(b.key)+'">儲存修改</button></div>'
+      + '<div class="be-actions"><button type="button" class="save-btn be-save" data-be-save="'+esc(b.key)+'">儲存</button></div>'
       + '<p class="save-status be-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
       + '</div>';
   }
@@ -1317,7 +1290,7 @@
     function val(sel){ var el = editorEl.querySelector(sel); return el ? el.value : ""; }
     var pin = val(".be-pin").trim();
     if (pin) sessionPin = pin;
-    if (!pin && !sessionPin){ setBeStatus(editorEl, "err", "請輸入 PIN 密碼才能儲存修改。"); return; }
+    if (!pin && !sessionPin){ setBeStatus(editorEl, "err", "請輸入 PIN才能儲存。"); return; }
     if (!pin) pin = sessionPin;
     if (!b.bookingId){ setBeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
     var branchName = val(".be-branch");
@@ -1361,9 +1334,9 @@
         b.weight = (weight === "" ? null : weight);
         b.status = status;
         b.notes = notes;
-        var okText = "已儲存：修改已寫回試算表。";
+        var okText = "已儲存修改。";
         var nt = toNum(parsed.newTotal);
-        if (nt !== null) okText = "已儲存：修改已寫回試算表，新報價：" + fmtMoney(nt) + " 元。";
+        if (nt !== null) okText = "已儲存，新報價 " + fmtMoney(nt) + " 元。";
         if (isExcluded(status)){
           bookings = bookings.filter(function(x){ return x.key !== b.key; });
           delete expandedEdit[b.key]; delete editMsg[b.key];
@@ -1392,15 +1365,15 @@
     var cgDefault = rosterNames(b.branch, selectedKey).join("、");
     return '<div class="diary-form" data-diary="'+esc(b.key)+'">'
       + '<div class="diary-grid">'
-      + '<div class="field"><label>吃飯</label><textarea class="diary-food" rows="2" placeholder="例：晚餐吃完，有喝水"></textarea></div>'
-      + '<div class="field"><label>如廁</label><textarea class="diary-toilet" rows="2" placeholder="例：尿尿 2 次、便便正常"></textarea></div>'
-      + '<div class="field"><label>散步</label><textarea class="diary-walk" rows="2" placeholder="例：下午散步 20 分鐘"></textarea></div>'
-      + '<div class="field"><label>用藥</label><textarea class="diary-medicine" rows="2" placeholder="例：晚餐後餵藥 1 顆；無用藥可留空"></textarea></div>'
-      + '<div class="field"><label>活動情緒</label><textarea class="diary-mood" rows="2" placeholder="例：跟同伴玩得很開心，精神好"></textarea></div>'
-      + '<div class="field"><label>照顧者</label><input type="text" class="diary-caregiver" value="'+esc(cgDefault)+'" placeholder="填寫照顧者姓名" autocomplete="off" /></div>'
+      + '<div class="field"><label>吃飯</label><textarea class="diary-food" rows="2"></textarea></div>'
+      + '<div class="field"><label>如廁</label><textarea class="diary-toilet" rows="2"></textarea></div>'
+      + '<div class="field"><label>散步</label><textarea class="diary-walk" rows="2"></textarea></div>'
+      + '<div class="field"><label>用藥</label><textarea class="diary-medicine" rows="2"></textarea></div>'
+      + '<div class="field"><label>活動情緒</label><textarea class="diary-mood" rows="2"></textarea></div>'
+      + '<div class="field"><label>照顧者</label><input type="text" class="diary-caregiver" value="'+esc(cgDefault)+'" autocomplete="off" /></div>'
       + '<div class="field"><label>照護日記 PIN</label><input type="password" class="diary-pin" inputmode="numeric" autocomplete="off" placeholder="輸入照護日記 PIN" value="'+esc(diaryPin)+'" /></div>'
       + '</div>'
-      + '<div class="diary-actions"><button type="button" class="save-btn diary-save" data-diary-save="'+esc(b.key)+'">儲存照護日記</button></div>'
+      + '<div class="diary-actions"><button type="button" class="save-btn diary-save" data-diary-save="'+esc(b.key)+'">儲存</button></div>'
       + '<p class="save-status diary-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
       + '</div>';
   }
@@ -1416,7 +1389,7 @@
     function val(sel){ var el = formEl.querySelector(sel); return el ? el.value.trim() : ""; }
     var pin = val(".diary-pin");
     if (pin) diaryPin = pin;
-    if (!pin && !diaryPin){ setDiaryStatus(formEl, "err", "請輸入 PIN 密碼才能儲存照護日記。"); return; }
+    if (!pin && !diaryPin){ setDiaryStatus(formEl, "err", "請輸入 PIN才能儲存。"); return; }
     if (!pin) pin = diaryPin;
     if (!b.bookingId){ setDiaryStatus(formEl, "err", "這筆預約沒有預約編號，無法寫入照護日記。"); return; }
     var food = val(".diary-food");
@@ -1446,7 +1419,7 @@
       btn.disabled = false;
       if (parsed && parsed.ok){
         // 成功後清空表單（重新渲染時表單回到空白，照顧者與 PIN 會自動預填），方便接著寫下一篇
-        diaryMsg[b.key] = { mode:"ok", text:"已儲存：照護日記已寫入試算表。客人用預約編號＋手機號碼查單時，就能看到這篇日記。可以接著寫下一篇。" };
+        diaryMsg[b.key] = { mode:"ok", text:"已儲存照護日記。" };
         render();
       } else if (parsed && (parsed.error || parsed.message)){
         var errText = String(parsed.error || parsed.message);
@@ -1463,15 +1436,15 @@
   }
   /* ---------- delete booking ---------- */
   function deleteHtml(b){
-    return '<button type="button" class="del-btn" data-del="'+esc(b.key)+'">刪除預約</button>';
+    return '<button type="button" class="del-btn" data-del="'+esc(b.key)+'" aria-label="刪除預約">刪除</button>';
   }
   function deleteConfirmHtml(b){
     var h = "";
     if (delConfirm[b.key]){
-      h += '<div class="del-confirm"><p>確定要刪除這筆預約嗎？刪除後會從試算表整列移除，無法復原。</p>'
+      h += '<div class="del-confirm"><p>確定刪除這筆預約？無法復原。</p>'
          + '<div class="del-btns">';
       if (delPinPrompt[b.key]){
-        h += '<span class="ci-pin"><input type="password" class="del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN 密碼" />'
+        h += '<span class="ci-pin"><input type="password" class="del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
            + '<button type="button" class="del-do" data-del-go="'+esc(b.key)+'">送出刪除</button></span>';
       } else {
         h += '<button type="button" class="del-do" data-del-do="'+esc(b.key)+'"'+(delBusy[b.key] ? " disabled" : "")+'>確認刪除</button>';
@@ -1532,14 +1505,14 @@
     postDeleteBooking(b, sessionPin);
   }
   /* ---------- roster entry edit / delete (from the day detail) ---------- */
-  // 編輯：把該日該分店的排班帶入下方排班設定表單（關閉多選模式，確保儲存走單日覆寫流程）。
+  // 編輯：把該日該分店的排班帶入下方排班設定表單（關閉多選排班，確保儲存走單日覆寫流程）。
   function editRosterEntry(bk){
     multiMode = false;
     setSaveStatus("", "");
     document.getElementById("editBranch").value = bk;
     render(); // syncEditor 會依 selectedKey＋分店預填日期、照顧者與起訖時間
     var editor = document.getElementById("rosterEditor");
-    editor.scrollIntoView({ behavior:"smooth", block:"center" });
+    if (editor) editor.scrollIntoView({ behavior:"smooth", block:"center" });
     var cg = document.getElementById("editCaregiver");
     if (cg){ cg.focus(); cg.select(); }
   }
@@ -1573,6 +1546,22 @@
     postDeleteRoster(bk, sessionPin);
   }
   function bindDetailEvents(){
+    var jumps = document.querySelectorAll("[data-jump]");
+    for (var ji=0;ji<jumps.length;ji++){
+      jumps[ji].addEventListener("click", function(){
+        var k = this.getAttribute("data-jump");
+        var rows = document.querySelectorAll(".booking-row");
+        var target = null;
+        for (var ri=0;ri<rows.length;ri++){
+          if (rows[ri].getAttribute("data-booking-key") === k){ target = rows[ri]; break; }
+        }
+        if (!target) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"center" });
+        target.classList.add("highlight");
+        setTimeout(function(){ target.classList.remove("highlight"); }, 1800);
+      });
+    }
     var toggles = document.querySelectorAll(".edit-times-btn[data-toggle]");
     for (var i=0;i<toggles.length;i++){
       toggles[i].addEventListener("click", function(){
@@ -1617,7 +1606,7 @@
         var input = row ? row.querySelector(".ci-pin-input") : null;
         var pin = input ? input.value.trim() : "";
         if (!b) return;
-        if (!pin){ checkMsg[k] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        if (!pin){ checkMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
         sessionPin = pin;
         var action = pinPrompt[k] || "checkIn";
         delete pinPrompt[k];
@@ -1713,7 +1702,7 @@
         var input = row ? row.querySelector(".del-pin-input") : null;
         var pin = input ? input.value.trim() : "";
         if (!b) return;
-        if (!pin){ delMsg[k] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        if (!pin){ delMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
         sessionPin = pin;
         delete delPinPrompt[k];
         postDeleteBooking(b, pin);
@@ -1749,7 +1738,7 @@
         var input = row ? row.querySelector(".ns-pin-input") : null;
         var pin = input ? input.value.trim() : "";
         if (!b) return;
-        if (!pin){ nsMsg[k] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        if (!pin){ nsMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
         sessionPin = pin;
         delete nsPinPrompt[k];
         postMarkNoShow(b, pin);
@@ -1805,7 +1794,7 @@
         var box = this.closest ? this.closest(".detail-branch") : null;
         var input = box ? box.querySelector(".roster-del-pin-input") : null;
         var pin = input ? input.value.trim() : "";
-        if (!pin){ rosterDelMsg[bk] = { mode:"err", text:"請先輸入 PIN 密碼。" }; render(); return; }
+        if (!pin){ rosterDelMsg[bk] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
         sessionPin = pin;
         delete rosterDelPinPrompt[bk];
         postDeleteRoster(bk, pin);
@@ -1856,20 +1845,33 @@
       html += '</div>';
     });
     cols.innerHTML = html;
+    renderTodayOverview();
     bindDetailEvents();
   }
 
-  /* ---------- today panel（今日入住／退住／目前在館） ---------- */
-  // 用瀏覽器本地的今天日期，從已載入的預約整理；normalize 已排除取消／拒絕／未到，
-  // 所以這裡直接用 bookings 即可。每次 render() 都重算，資料重新載入或寫回成功後會自動跟著更新。
-  function renderToday(){
-    var label = document.getElementById("todayDateLabel");
-    var cols = document.getElementById("todayCols");
-    if (!cols) return;
+  /* ---------- 今日總覽（併入日明細頂部，僅所選日期為今天時顯示） ---------- */
+  // 分組與排除規則同原今日專區：normalize 已排除取消／拒絕／未到；
+  // 今日入住＝開始日為今天、今日退住＝結束日為今天、目前在館＝住宿且開始日<今天≤結束日。
+  // 每隻狗的名字可點，捲到下方明細該筆預約卡片並短暫高亮。
+  function renderTodayOverview(){
+    var box = document.getElementById("todayOverview");
+    if (!box) return;
     var tk = dateKey(today);
-    if (label) label.textContent = today.getFullYear()+" 年 "+(today.getMonth()+1)+" 月 "+today.getDate()+" 日（週"+weekdayNames[today.getDay()]+")";
+    if (selectedKey !== tk){ box.innerHTML = ""; return; }
     function svcLabel(b){ return b.service || (b.type === "lodge" ? "住宿" : "安親"); }
-    var html = "";
+    function groupHtml(title, list, metaFn){
+      var h = '<div class="today-group"><div class="today-group-title">'+title+'（'+list.length+' 隻）</div>';
+      if (!list.length) return h + '<p class="today-empty">無</p></div>';
+      h += '<ul class="today-list">';
+      list.forEach(function(b){
+        h += '<li><button type="button" class="today-name" data-jump="'+esc(b.key)+'">'+esc(b.pet)+'</button>'
+           + '<span class="today-meta">'+esc(metaFn(b))+'</span></li>';
+      });
+      return h + '</ul></div>';
+    }
+    var html = '<section class="today-overview"><h4>今日總覽 <span class="today-date">'
+      + today.getFullYear()+" 年 "+(today.getMonth()+1)+" 月 "+today.getDate()+" 日（週"+weekdayNames[today.getDay()]+")"
+      + '</span></h4><div class="today-cols">';
     BRANCHES.forEach(function(branch){
       var list = bookings.filter(function(b){ return b.branch === branch.key; });
       var ins = list.filter(function(b){ return dateKey(b.startInfo.date) === tk; });
@@ -1877,36 +1879,123 @@
       var inHouse = list.filter(function(b){
         return b.type === "lodge" && dateKey(b.startInfo.date) < tk && dateKey(b.endInfo.date) >= tk;
       });
-      html += '<div class="today-branch"><h4><span class="branch-tag '+branch.tagClass+'">分店</span>'+esc(branch.name)+'</h4>';
-      html += '<div class="today-group"><div class="today-group-title">今天入住（'+ins.length+' 隻）</div>';
-      if (ins.length){
-        ins.forEach(function(b){
-          var t = timeHM(b.timeIn) || (b.startInfo && b.startInfo.time) || "";
-          html += '<div class="today-item"><span class="t-name">'+esc(b.pet)+'</span><span class="t-meta">'+esc(svcLabel(b))+(t ? "・預計 "+esc(t)+" 入館" : "")+'</span></div>';
-        });
-      } else {
-        html += '<p class="today-empty">今天沒有入住</p>';
-      }
+      html += '<div class="today-branch"><h5><span class="branch-tag '+branch.tagClass+'">分店</span>'+esc(branch.name)+'</h5>';
+      html += groupHtml("今日入住", ins, function(b){
+        var t = timeHM(b.timeIn) || (b.startInfo && b.startInfo.time) || "";
+        return svcLabel(b) + (t ? "・" + t + " 入館" : "");
+      });
+      html += groupHtml("今日退住", outs, function(b){
+        var t = timeHM(b.timeOut) || (b.endInfo && b.endInfo.time) || "";
+        return svcLabel(b) + (t ? "・" + t + " 離館" : "");
+      });
+      html += groupHtml("目前在館", inHouse, function(b){
+        var e = b.endInfo.date;
+        return svcLabel(b) + "・" + (e.getMonth()+1) + "/" + e.getDate() + " 離開";
+      });
       html += '</div>';
-      html += '<div class="today-group"><div class="today-group-title">今天退住（'+outs.length+' 隻）</div>';
-      if (outs.length){
-        outs.forEach(function(b){
-          var t = timeHM(b.timeOut) || (b.endInfo && b.endInfo.time) || "";
-          html += '<div class="today-item"><span class="t-name">'+esc(b.pet)+'</span><span class="t-meta">'+esc(svcLabel(b))+(t ? "・預計 "+esc(t)+" 離館" : "")+'</span></div>';
-        });
-      } else {
-        html += '<p class="today-empty">今天沒有退住</p>';
-      }
-      html += '</div>';
-      html += '<div class="today-group"><div class="today-group-title">目前在館（'+inHouse.length+' 隻）</div>';
-      if (inHouse.length){
-        html += '<p class="today-inhouse">'+esc(inHouse.map(function(b){ return b.pet; }).join("、"))+'</p>';
-      } else {
-        html += '<p class="today-empty">目前沒有在館的住宿</p>';
-      }
-      html += '</div></div>';
     });
-    cols.innerHTML = html;
+    box.innerHTML = html + '</div></section>';
+  }
+
+  /* ---------- 排班設定鎖定列／表單（與店家統計共用 PIN 解鎖） ---------- */
+  // 未解鎖時只渲染「🔒 排班設定」一列，表單欄位完全不在頁面上；
+  // 點開後輸入 PIN 向後端 checkPin 驗證，通過才渲染表單（見 tryUnlockStaff）。
+  function setRosterUnlockMsg(mode, text){
+    var el = document.getElementById("rosterUnlockMsg");
+    if (!el) return;
+    el.className = "unlock-msg" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function unlockRoster(){
+    var input = document.getElementById("rosterPin");
+    var pin = input ? input.value.trim() : "";
+    if (!pin){ setRosterUnlockMsg("err", "請先輸入店家 PIN。"); return; }
+    tryUnlockStaff(pin, false, "roster");
+  }
+  function renderRosterArea(){
+    var area = document.getElementById("rosterArea");
+    if (!area) return;
+    var state = staffUnlocked ? "unlocked" : (rosterUnlockOpen ? "locked-open" : "locked");
+    if (state === rosterAreaState && area.firstChild) return; // 狀態沒變不重建，保留輸入中的內容
+    rosterAreaState = state;
+    if (state === "locked"){
+      area.innerHTML = '<div class="roster-lock"><button type="button" class="roster-lock-btn" id="rosterLockBtn">'
+        + '🔒 排班設定<span>輸入 PIN 解鎖</span></button></div>';
+    } else if (state === "locked-open"){
+      area.innerHTML = '<div class="roster-lock"><div class="roster-lock-head">🔒 排班設定</div>'
+        + '<div class="unlock-row"><div class="field"><label for="rosterPin">PIN</label>'
+        + '<input type="password" id="rosterPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" /></div>'
+        + '<button type="button" class="save-btn" id="rosterUnlockBtn">解鎖</button></div>'
+        + '<p class="unlock-msg" id="rosterUnlockMsg" role="status"></p></div>';
+    } else {
+      area.innerHTML = '<div class="roster-editor" id="rosterEditor">'
+        + '<h4>排班設定</h4>'
+        + '<p class="desc">照顧者留空儲存＝清除當日排班。</p>'
+        + '<div class="multi-panel" id="multiPanel">'
+        + '<div class="multi-panel-head"><span class="mp-title" id="multiCount">已選 0 天</span>'
+        + '<button type="button" class="clear-all-btn" id="clearMultiBtn">清除全部</button></div>'
+        + '<div class="date-chips" id="dateChips"></div></div>'
+        + '<div class="editor-grid">'
+        + '<div class="field" id="dateField"><label for="editDate">日期</label><input type="date" id="editDate" /></div>'
+        + '<div class="field"><label for="editBranch">分店</label><select id="editBranch">'
+        + '<option value="xindian">新店店</option><option value="yonghe">永和店</option></select></div>'
+        + '<div class="field"><label for="editCaregiver">照顧者</label>'
+        + '<input type="text" id="editCaregiver" list="caregiverOptions" placeholder="點選或輸入名字，留空＝清除" autocomplete="off" />'
+        + '<datalist id="caregiverOptions"></datalist></div>'
+        + '<div class="field"><label for="editStartTime">開始時間</label><input type="time" id="editStartTime" /></div>'
+        + '<div class="field"><label for="editEndTime">結束時間</label><input type="time" id="editEndTime" /></div>'
+        + '<div class="field"><label for="editPin">PIN</label>'
+        + '<input type="password" id="editPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+        + '<button class="save-btn" id="saveRosterBtn" type="button">儲存排班</button>'
+        + '</div>'
+        + '<div class="quick-names" id="quickNames"></div>'
+        + '<p class="save-status" id="saveStatus" role="status"></p>'
+        + '</div>';
+    }
+    bindRosterEvents();
+  }
+  function bindRosterEvents(){
+    var lockBtn = document.getElementById("rosterLockBtn");
+    if (lockBtn) lockBtn.addEventListener("click", function(){
+      rosterUnlockOpen = true;
+      renderRosterArea();
+      var pin = document.getElementById("rosterPin");
+      if (pin) pin.focus();
+    });
+    var unlockBtn = document.getElementById("rosterUnlockBtn");
+    if (unlockBtn) unlockBtn.addEventListener("click", unlockRoster);
+    var rosterPin = document.getElementById("rosterPin");
+    if (rosterPin) rosterPin.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter") unlockRoster();
+    });
+    var clearBtn = document.getElementById("clearMultiBtn");
+    if (clearBtn) clearBtn.addEventListener("click", function(){
+      multiDates = {};
+      render();
+    });
+    var saveBtn = document.getElementById("saveRosterBtn");
+    if (saveBtn) saveBtn.addEventListener("click", saveRoster);
+    var editPin = document.getElementById("editPin");
+    if (editPin) editPin.addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    var editCg = document.getElementById("editCaregiver");
+    if (editCg) editCg.addEventListener("input", refreshCaregiverOptions);
+    var editBranch = document.getElementById("editBranch");
+    if (editBranch) editBranch.addEventListener("change", function(){
+      var date = document.getElementById("editDate").value || selectedKey;
+      var names = rosterNames(this.value, date);
+      document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+      prefillShiftTimes(this.value, date);
+      refreshCaregiverOptions();
+    });
+    var editDate = document.getElementById("editDate");
+    if (editDate) editDate.addEventListener("change", function(){
+      if (!this.value) return;
+      var bk = document.getElementById("editBranch").value;
+      var names = rosterNames(bk, this.value);
+      document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+      prefillShiftTimes(bk, this.value);
+      refreshCaregiverOptions();
+    });
   }
 
   /* ---------- roster editor ---------- */
@@ -1926,6 +2015,7 @@
     return names;
   }
   function refreshCaregiverOptions(){
+    if (!document.getElementById("editCaregiver")) return;
     var names = allCaregiverNames();
     var dl = document.getElementById("caregiverOptions");
     dl.innerHTML = names.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("");
@@ -1951,11 +2041,13 @@
     var first = entries.length ? entries[0] : null;
     var sEl = document.getElementById("editStartTime");
     var eEl = document.getElementById("editEndTime");
+    if (!sEl || !eEl) return;
     if (document.activeElement !== sEl) sEl.value = first ? (first.start || "") : "";
     if (document.activeElement !== eEl) eEl.value = first ? (first.end || "") : "";
   }
   // Bring the editor fields in line with the currently selected day.
   function syncEditor(){
+    if (!document.getElementById("editDate")) return;
     var dateEl = document.getElementById("editDate");
     if (document.activeElement !== dateEl) dateEl.value = selectedKey;
     var bk = document.getElementById("editBranch").value;
@@ -1970,6 +2062,7 @@
   }
   function setSaveStatus(mode, text){
     var el = document.getElementById("saveStatus");
+    if (!el) return;
     el.className = "save-status" + (text ? " show " + mode : "");
     el.textContent = text || "";
   }
@@ -2002,7 +2095,7 @@
     var pin = document.getElementById("editPin").value.trim();
     if (pin) sessionPin = pin;
     if (!date){ setSaveStatus("err", "請先選日期。"); return; }
-    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN 密碼才能儲存排班。"); return; }
+    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN才能儲存排班。"); return; }
     if (!pin) pin = sessionPin;
     var btn = document.getElementById("saveRosterBtn");
     btn.disabled = true;
@@ -2042,13 +2135,14 @@
     return (d.getMonth()+1)+"/"+d.getDate()+"（週"+weekdayNames[d.getDay()]+")";
   }
   function renderMultiPanel(){
+    if (!document.getElementById("multiPanel")) return;
     var dates = multiList();
     document.getElementById("multiPanel").className = "multi-panel" + (multiMode ? " show" : "");
     document.getElementById("rosterEditor").className = "roster-editor" + (multiMode ? " multi-on" : "");
     var toggle = document.getElementById("multiToggle");
     toggle.className = "nav-btn" + (multiMode ? " active" : "");
-    toggle.textContent = multiMode ? "多選模式：開" : "多選模式";
-    document.getElementById("legendHint").textContent = multiMode ? "多選模式：點日期選取／再點一次取消" : "點日期看當日明細";
+    toggle.textContent = multiMode ? "多選排班：開" : "多選排班";
+    document.getElementById("legendHint").textContent = multiMode ? "多選排班：點日期選取／再點一次取消" : "點日期看當日明細";
     document.getElementById("multiCount").textContent = "已選 " + dates.length + " 天";
     var chips = document.getElementById("dateChips");
     if (dates.length){
@@ -2063,7 +2157,7 @@
         });
       }
     } else {
-      chips.innerHTML = '<span class="multi-empty">在上方行事曆點日期格子選取（可跨月、可不連續），再點一次同一格可取消選取。</span>';
+      chips.innerHTML = '<span class="multi-empty">點上方日期選取（可跨月、不連續），再點一次取消。</span>';
     }
     document.getElementById("saveRosterBtn").textContent = multiMode ? ("一次套用到已選 " + dates.length + " 天") : "儲存排班";
   }
@@ -2077,7 +2171,7 @@
     if (pin) sessionPin = pin;
     var dates = multiList();
     if (!dates.length){ setSaveStatus("err", "還沒有選任何日期：先在上方行事曆點選要套用的日期。"); return; }
-    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN 密碼才能儲存排班。"); return; }
+    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN才能儲存排班。"); return; }
     if (!pin) pin = sessionPin;
     var btn = document.getElementById("saveRosterBtn");
     btn.disabled = true;
@@ -2394,17 +2488,18 @@
     out.innerHTML = html;
   }
 
-  /* ---------- stats PIN gate（工時／費用統計需 PIN 解鎖） ---------- */
+  /* ---------- 店家 PIN 閘門（排班設定＋工時／費用統計共用解鎖） ---------- */
   // PIN 不寫死在頁面：輸入後以 POST {action:'checkPin', pin} 向後端驗證，
-  // 後端回 {ok:true} 才顯示兩個統計區塊並隱藏解鎖列；失敗或連不上就維持隱藏並顯示錯誤。
+  // 後端回 {ok:true} 才同時顯示排班表單、多選排班、排班編輯／刪除與兩個統計區塊；
+  // 任一處解鎖整頁工作階段都有效，重新整理才再鎖。失敗或連不上就維持隱藏並顯示錯誤。
   function setUnlockMsg(mode, text){
     var el = document.getElementById("statsUnlockMsg");
     if (!el) return;
     el.className = "unlock-msg" + (text ? " show " + mode : "");
     el.textContent = text || "";
   }
-  function showStatsPanels(){
-    statsUnlocked = true;
+  function showStaffPanels(){
+    staffUnlocked = true;
     var bar = document.getElementById("statsUnlockBar");
     if (bar) bar.style.display = "none";
     var wh = document.getElementById("statsPanel");
@@ -2412,13 +2507,27 @@
     var fee = document.getElementById("feePanel");
     if (fee) fee.style.display = "";
     refreshStatsCaregivers();
+    // 若正開著某筆預約的操作表單，只補上排班區與多選開關，不整頁重繪以免清掉輸入中的內容；
+    // 照顧者旁的編輯／刪除會在下一次 render 時出現。
+    var anyOpen = Object.keys(expandedTimes).length || Object.keys(expandedEdit).length || Object.keys(expandedDiary).length;
+    if (anyOpen){
+      renderRosterArea();
+      document.getElementById("multiToggle").style.display = "";
+      syncEditor();
+      renderMultiPanel();
+    } else {
+      render();
+    }
   }
-  function tryUnlockStats(pin, isAuto){
-    if (statsUnlocked || statsUnlockBusy || !pin) return;
-    statsUnlockBusy = true;
-    var btn = document.getElementById("statsUnlockBtn");
+  function tryUnlockStaff(pin, isAuto, source){
+    if (staffUnlocked || staffUnlockBusy || !pin) return;
+    staffUnlockBusy = true;
+    var btn = document.getElementById(source === "roster" ? "rosterUnlockBtn" : "statsUnlockBtn");
     if (btn && !isAuto) btn.disabled = true;
-    if (!isAuto) setUnlockMsg("info", "正在驗證 PIN…");
+    if (!isAuto){
+      if (source === "roster") setRosterUnlockMsg("info", "正在驗證 PIN…");
+      else setUnlockMsg("info", "正在驗證 PIN…");
+    }
     fetch(ENDPOINT, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -2428,27 +2537,32 @@
     .then(function(text){
       var parsed = null;
       try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
-      statsUnlockBusy = false;
+      staffUnlockBusy = false;
       if (btn) btn.disabled = false;
       if (parsed && parsed.ok){
         sessionPin = pin; // 與其他 PIN 功能共用本次瀏覽的 PIN
-        showStatsPanels();
+        showStaffPanels();
       } else if (!isAuto){
         var errText = (parsed && (parsed.error || parsed.message)) ? String(parsed.error || parsed.message) : "";
-        setUnlockMsg("err", errText ? ("解鎖失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "")) : "PIN 不正確，請再試一次。");
+        var msg = errText ? ("解鎖失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "")) : "PIN 不正確，請再試一次。";
+        if (source === "roster") setRosterUnlockMsg("err", msg);
+        else setUnlockMsg("err", msg);
       }
     })
     .catch(function(){
-      statsUnlockBusy = false;
+      staffUnlockBusy = false;
       if (btn) btn.disabled = false;
-      if (!isAuto) setUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
+      if (!isAuto){
+        if (source === "roster") setRosterUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
+        else setUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
+      }
     });
   }
   function unlockStats(){
     var input = document.getElementById("statsPin");
     var pin = input ? input.value.trim() : "";
     if (!pin){ setUnlockMsg("err", "請先輸入店家 PIN。"); return; }
-    tryUnlockStats(pin, false);
+    tryUnlockStaff(pin, false, "stats");
   }
 
   function render(){
@@ -2456,14 +2570,15 @@
     var idx = buildIndex();
     BRANCHES.forEach(function(b){ renderCalendar(b, idx); });
     renderDetail(idx);
-    renderToday();
+    renderRosterArea();
+    document.getElementById("multiToggle").style.display = staffUnlocked ? "" : "none";
     syncEditor();
     renderMultiPanel();
     refreshStatsCaregivers();
-    // 店家統計自動解鎖：本次瀏覽已在其他功能輸入過 PIN 時，用該 PIN 自動驗證一次，成功就直接解鎖
-    if (!statsUnlocked && sessionPin && statsAutoPin !== sessionPin){
-      statsAutoPin = sessionPin;
-      tryUnlockStats(sessionPin, true);
+    // 店家功能自動解鎖：本次瀏覽已在其他功能輸入過 PIN 時，用該 PIN 自動驗證一次，成功就直接解鎖排班與統計
+    if (!staffUnlocked && sessionPin && staffAutoPin !== sessionPin){
+      staffAutoPin = sessionPin;
+      tryUnlockStaff(sessionPin, true, "stats");
     }
     // bind day clicks
     var cells = document.querySelectorAll(".day-cell");
@@ -2554,28 +2669,6 @@
     setSaveStatus("", "");
     render();
   });
-  document.getElementById("clearMultiBtn").addEventListener("click", function(){
-    multiDates = {};
-    render();
-  });
-  document.getElementById("saveRosterBtn").addEventListener("click", saveRoster);
-  document.getElementById("editPin").addEventListener("input", function(){ sessionPin = this.value.trim(); });
-  document.getElementById("editCaregiver").addEventListener("input", refreshCaregiverOptions);
-  document.getElementById("editBranch").addEventListener("change", function(){
-    var date = document.getElementById("editDate").value || selectedKey;
-    var names = rosterNames(this.value, date);
-    document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
-    prefillShiftTimes(this.value, date);
-    refreshCaregiverOptions();
-  });
-  document.getElementById("editDate").addEventListener("change", function(){
-    if (!this.value) return;
-    var bk = document.getElementById("editBranch").value;
-    var names = rosterNames(bk, this.value);
-    document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
-    prefillShiftTimes(bk, this.value);
-    refreshCaregiverOptions();
-  });
   // 工時統計：預設區間為本月 1 日到今天，按「計算」才依目前篩選重算。
   document.getElementById("whStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
   document.getElementById("whEnd").value = dateKey(today);
@@ -2586,7 +2679,7 @@
   document.getElementById("feeCalcBtn").addEventListener("click", calcFees);
   document.getElementById("whCsvBtn").addEventListener("click", downloadWhCsv);
   document.getElementById("feeCsvBtn").addEventListener("click", downloadFeeCsv);
-  // 店家統計解鎖：按「解鎖」或在 PIN 欄按 Enter 送出驗證。
+  // 店家統計解鎖：按「解鎖」或在 PIN 欄按 Enter 送出驗證（與排班設定共用解鎖狀態）。
   document.getElementById("statsUnlockBtn").addEventListener("click", unlockStats);
   document.getElementById("statsPin").addEventListener("keydown", function(ev){
     if (ev.key === "Enter") unlockStats();
