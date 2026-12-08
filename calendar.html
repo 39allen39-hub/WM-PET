@@ -257,6 +257,11 @@
   .te-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
   @media (max-width:900px){.te-grid{grid-template-columns:1fr 1fr;}}
   @media (max-width:480px){.te-grid{grid-template-columns:1fr;}}
+  .te-waive{
+    display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:2.25rem;
+    font-size:.9rem;font-weight:800;color:var(--brown);cursor:pointer;
+  }
+  .te-waive input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--orange);cursor:pointer;}
   .times-editor .save-status{margin-top:10px;}
 
   /* ---------- edit booking form (per booking) ---------- */
@@ -654,6 +659,7 @@
   var multiDates = {};     // set of dateKeys picked in multi-select mode
   var expandedTimes = {};  // booking key -> true when its 實際時間 editor is open
   var timesMsg = {};       // booking key -> {mode, text} last save result for the 實際時間 editor
+  var waiveChecked = {};   // booking key -> true when 「通融：逾時照安親價」 is ticked (this session only)
   var checkMsg = {};       // booking key -> {mode, text} last check-in/out result
   var pinPrompt = {};      // booking key -> 'checkIn' | 'checkOut' while waiting for a PIN entry
   var ciBusy = {};         // booking key -> true while a check-in/out POST is in flight
@@ -1014,6 +1020,7 @@
       + '<div class="field"><label>PIN</label><input type="password" class="te-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
       + '<button type="button" class="save-btn te-save" data-save="'+esc(b.key)+'">儲存</button>'
       + '</div>'
+      + '<label class="te-waive"><input type="checkbox" class="te-waive-input" data-waive="'+esc(b.key)+'"'+(waiveChecked[b.key] ? " checked" : "")+' />通融：逾時照安親價</label>'
       + '<p class="save-status te-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
       + '</div>';
   }
@@ -1085,9 +1092,12 @@
     if (!b.bookingId){ setTeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
     var newIn = inEl.value || "";
     var newOut = outEl.value || "";
+    var waiveEl = editorEl.querySelector(".te-waive-input");
+    var waive = !!(waiveEl && waiveEl.checked);
     btn.disabled = true;
     setTeStatus(editorEl, "", "正在儲存到試算表…");
     var payload = { action:"setActualTimes", pin:pin, bookingId:b.bookingId, actualIn:newIn, actualOut:newOut };
+    if (waive) payload.waive = true;
     fetch(ENDPOINT, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -1101,6 +1111,7 @@
       if (parsed && parsed.ok){
         b.actualIn = newIn;
         b.actualOut = newOut;
+        if (waive) waiveChecked[b.key] = 1; else delete waiveChecked[b.key];
         var okText = "已儲存實際時間。";
         var nt = toNum(parsed.newTotal);
         if (nt !== null){
@@ -1582,6 +1593,13 @@
     var pins = document.querySelectorAll(".te-pin");
     for (var p=0;p<pins.length;p++){
       pins[p].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var waives = document.querySelectorAll(".te-waive-input[data-waive]");
+    for (var w=0;w<waives.length;w++){
+      waives[w].addEventListener("change", function(){
+        var k = this.getAttribute("data-waive");
+        if (this.checked) waiveChecked[k] = 1; else delete waiveChecked[k];
+      });
     }
     var ciIns = document.querySelectorAll("[data-checkin]");
     for (var c=0;c<ciIns.length;c++){
