@@ -1,0 +1,845 @@
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>房間配置圖</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #edf1ea;
+        --surface: #ffffff;
+        --surface-2: #f4f7f1;
+        --ink: #20301e;
+        --muted: #67755f;
+        --line: #d3ddcc;
+        --green: #3c6e35;
+        --green-deep: #2c5527;
+        --green-soft: #e2efdb;
+        --orange: #dd7c22;
+        --orange-soft: #fbeedd;
+        --amber: #a86e0d;
+        --amber-soft: #f8eed3;
+        --red: #b3402e;
+        --shadow: 0 10px 28px rgba(32, 48, 30, 0.12);
+        --radius: 14px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #131c14;
+          --surface: #1e2b20;
+          --surface-2: #243427;
+          --ink: #e9f1e4;
+          --muted: #9db098;
+          --line: #35482f;
+          --green: #7fb069;
+          --green-deep: #a5cc97;
+          --green-soft: #2a3d27;
+          --orange: #eda254;
+          --orange-soft: #3d2f1c;
+          --amber: #e3b959;
+          --amber-soft: #3a331d;
+          --red: #e08a76;
+          --shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Noto Sans TC", "PingFang TC", "Microsoft JhengHei", sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px));
+        -webkit-font-smoothing: antialiased;
+      }
+      button, input, select { font-family: inherit; }
+      button { cursor: pointer; }
+      button:disabled { opacity: .55; cursor: wait; }
+      :focus-visible { outline: 3px solid var(--orange); outline-offset: 2px; }
+
+      /* ---------- Lock screen ---------- */
+      .lock-wrap {
+        min-height: 100svh;
+        display: flex; align-items: center; justify-content: center;
+        padding: 24px 16px;
+      }
+      .lock-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 20px;
+        box-shadow: var(--shadow);
+        padding: 36px 30px 30px;
+        width: 100%; max-width: 420px;
+        text-align: center;
+      }
+      .lock-icon {
+        width: 64px; height: 64px; margin: 0 auto 14px;
+        border-radius: 50%;
+        background: var(--green-soft);
+        display: flex; align-items: center; justify-content: center;
+      }
+      .lock-icon svg { width: 32px; height: 32px; fill: var(--green); }
+      .lock-card h1 { font-size: 1.35rem; margin: 0 0 6px; font-weight: 900; letter-spacing: .02em; }
+      .lock-card p { margin: 0 0 20px; color: var(--muted); font-size: .92rem; line-height: 1.6; }
+      .pin-row { display: flex; gap: 10px; }
+      .pin-row input {
+        flex: 1; min-width: 0;
+        height: 52px;
+        border: 1.5px solid var(--line);
+        border-radius: 12px;
+        background: var(--surface-2);
+        color: var(--ink);
+        font-size: 1.3rem; text-align: center; letter-spacing: .5em;
+      }
+      .pin-row button {
+        height: 52px; padding: 0 22px;
+        border: none; border-radius: 12px;
+        background: var(--green); color: #fff;
+        font-size: 1rem; font-weight: 700; white-space: nowrap;
+      }
+      .lock-hint { margin-top: 16px; font-size: .8rem; color: var(--muted); line-height: 1.6; text-align: left; }
+      .lock-error { color: var(--red); font-size: .85rem; min-height: 1.3em; margin-top: 10px; font-weight: 500; }
+      @keyframes shake { 0%,100%{transform:translateX(0)} 20%,60%{transform:translateX(-7px)} 40%,80%{transform:translateX(7px)} }
+      .shake { animation: shake .45s ease; }
+      @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+      /* ---------- App layout ---------- */
+      .app { max-width: 1180px; margin: 0 auto; padding: 18px 16px 40px; }
+      .toolbar {
+        display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+        margin-bottom: 14px;
+      }
+      .toolbar h1 { font-size: 1.3rem; font-weight: 900; margin: 0; letter-spacing: .02em; }
+      .toolbar h1 .sub { font-size: .8rem; color: var(--muted); font-weight: 500; margin-left: 8px; }
+      .toolbar .spacer { flex: 1; }
+      .branch-tabs { display: inline-flex; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; gap: 4px; }
+      .branch-tabs button {
+        border: none; background: transparent; color: var(--muted);
+        padding: 8px 20px; border-radius: 999px; font-size: .95rem; font-weight: 700; min-height: 40px;
+      }
+      .branch-tabs button.active { background: var(--green); color: #fff; }
+      .date-nav { display: inline-flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 4px; }
+      .date-nav button {
+        border: none; background: var(--surface-2); color: var(--ink);
+        min-width: 40px; min-height: 40px; border-radius: 999px; font-size: 1rem; font-weight: 700;
+        padding: 0 12px;
+      }
+      .date-nav .date-label { font-weight: 700; font-size: .95rem; padding: 0 6px; white-space: nowrap; }
+      .lock-btn {
+        border: 1px solid var(--line); background: var(--surface); color: var(--muted);
+        border-radius: 999px; padding: 8px 16px; min-height: 44px; font-size: .88rem; font-weight: 700;
+      }
+      .conn { display: inline-flex; align-items: center; gap: 6px; font-size: .8rem; color: var(--muted); font-weight: 500; }
+      .conn .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--amber); flex: none; }
+      .conn.ok .dot { background: var(--green); }
+      .conn.err .dot { background: var(--red); }
+
+      .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 16px; }
+      @media (max-width: 560px) { .stats { grid-template-columns: repeat(2, 1fr); } }
+      .stat {
+        background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius);
+        padding: 12px 14px;
+      }
+      .stat .num { font-size: 1.55rem; font-weight: 900; line-height: 1.1; }
+      .stat .lbl { font-size: .8rem; color: var(--muted); margin-top: 2px; }
+      .stat .num.green { color: var(--green); }
+      .stat .num.orange { color: var(--orange); }
+      .stat .num.amber { color: var(--amber); }
+
+      .assign-bar {
+        display: none;
+        background: var(--orange-soft); border: 1.5px solid var(--orange);
+        border-radius: var(--radius); padding: 12px 16px; margin-bottom: 16px;
+        font-size: .95rem; font-weight: 500;
+        align-items: center; gap: 10px; flex-wrap: wrap;
+      }
+      .assign-bar.show { display: flex; }
+      .assign-bar b { color: var(--orange); }
+      .assign-bar button {
+        margin-left: auto; border: 1px solid var(--orange); background: transparent; color: var(--orange);
+        border-radius: 999px; padding: 6px 16px; min-height: 38px; font-weight: 700; font-size: .88rem;
+      }
+
+      .layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+      @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
+
+      /* ---------- Floor plan ---------- */
+      .plan-card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        padding: 18px; box-shadow: var(--shadow);
+      }
+      .plan {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1.25fr;
+        gap: 22px;
+      }
+      @media (max-width: 560px) { .plan { gap: 12px; } .plan-card { padding: 12px; } }
+      .stack h2, .large-zone h2 {
+        font-size: .85rem; font-weight: 700; color: var(--muted);
+        margin: 0 0 10px; text-align: center; letter-spacing: .12em;
+      }
+      .stack .rooms { display: flex; flex-direction: column; gap: 8px; }
+      .large-zone .rooms { display: flex; flex-direction: column; gap: 8px; height: calc(100% - 30px); }
+      .room {
+        border-radius: 12px; padding: 10px 12px; text-align: left; width: 100%;
+        border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
+        min-height: 76px; position: relative;
+        transition: border-color .15s ease, background .15s ease;
+      }
+      .room .r-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .room .r-no { font-weight: 900; font-size: .95rem; letter-spacing: .03em; }
+      .room .r-tag { font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+      .room .r-dog { font-size: 1.12rem; font-weight: 900; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
+      .room .r-dog svg { width: 15px; height: 15px; fill: currentColor; flex: none; opacity: .75; }
+      .room .r-meta { font-size: .76rem; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+      .room.occupied { background: var(--green-soft); border-color: var(--green); }
+      .room.occupied .r-tag { background: var(--green); color: #fff; }
+      .room.checkout-today { background: var(--amber-soft); border-color: var(--amber); }
+      .room.checkout-today .r-tag { background: var(--amber); color: #fff; }
+      .room.checkout-today .r-tag.in-tag { background: var(--green); }
+      .room.empty { border-style: dashed; background: transparent; }
+      .room.empty .r-dog { color: var(--muted); font-weight: 500; font-size: 1rem; }
+      .room.empty .r-tag { background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+      .room.large { flex: 1; display: flex; flex-direction: column; justify-content: center; min-height: 130px; }
+      .room.large .r-dog { font-size: 1.35rem; }
+      .room.selected { box-shadow: 0 0 0 3px var(--orange); border-color: var(--orange); }
+      .room.target { border-color: var(--orange); border-style: solid; background: var(--orange-soft); }
+      .room.blocked { opacity: .55; border-style: dashed; }
+      .room.blocked .r-dog { font-size: .92rem; }
+      @keyframes pulse-border { 0%,100% { box-shadow: 0 0 0 0 rgba(221,124,34,.0);} 50% { box-shadow: 0 0 0 4px rgba(221,124,34,.35);} }
+      .room.target { animation: pulse-border 1.4s ease infinite; }
+      @media (prefers-reduced-motion: reduce) { .room.target { animation: none; } }
+      .legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 16px; font-size: .8rem; color: var(--muted); }
+      .legend span { display: inline-flex; align-items: center; gap: 6px; }
+      .swatch { width: 14px; height: 14px; border-radius: 4px; border: 1.5px solid var(--line); display: inline-block; }
+      .swatch.occ { background: var(--green-soft); border-color: var(--green); }
+      .swatch.out { background: var(--amber-soft); border-color: var(--amber); }
+      .swatch.emp { border-style: dashed; }
+      .loading-note { padding: 26px 10px; text-align: center; color: var(--muted); font-size: .92rem; }
+
+      /* ---------- Side panel ---------- */
+      .panel { display: flex; flex-direction: column; gap: 16px; }
+      .card {
+        background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
+        padding: 16px; box-shadow: var(--shadow);
+      }
+      .card h2 { font-size: 1rem; font-weight: 900; margin: 0 0 4px; display: flex; align-items: center; gap: 8px; }
+      .card h2 .count-badge {
+        background: var(--orange); color: #fff; font-size: .75rem; font-weight: 700;
+        border-radius: 999px; padding: 1px 9px;
+      }
+      .card .hint { font-size: .8rem; color: var(--muted); margin: 0 0 12px; line-height: 1.55; }
+      .wait-item {
+        width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--surface-2);
+        border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; color: var(--ink); min-height: 56px;
+      }
+      .wait-item .w-name { font-weight: 900; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .wait-item .w-future { font-size: .68rem; font-weight: 700; background: var(--amber-soft); color: var(--amber); border-radius: 999px; padding: 2px 8px; }
+      .wait-item .w-meta { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.5; }
+      .wait-item.picked { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 2px var(--orange); }
+      .wait-empty { font-size: .88rem; color: var(--muted); padding: 8px 2px; }
+      .detail-dog { font-size: 1.5rem; font-weight: 900; margin: 2px 0 2px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+      .detail-dog .room-chip { font-size: .78rem; background: var(--green); color: #fff; border-radius: 999px; padding: 2px 10px; font-weight: 700; }
+      .detail-rows { margin: 10px 0 4px; }
+      .detail-rows .row { display: flex; justify-content: space-between; gap: 12px; padding: 7px 0; border-bottom: 1px dashed var(--line); font-size: .9rem; }
+      .detail-rows .row:last-child { border-bottom: none; }
+      .detail-rows .k { color: var(--muted); flex: none; }
+      .detail-rows .v { font-weight: 500; text-align: right; }
+      .detail-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
+      .btn {
+        border-radius: 999px; padding: 8px 18px; min-height: 42px; font-size: .9rem; font-weight: 700;
+        border: 1.5px solid var(--green); background: var(--green); color: #fff;
+      }
+      .btn.ghost { background: transparent; color: var(--green); }
+      .btn.danger { border-color: var(--red); color: var(--red); background: transparent; }
+      .today-list { margin: 0; padding: 0; list-style: none; font-size: .9rem; }
+      .today-list li { padding: 7px 0; border-bottom: 1px dashed var(--line); display: flex; justify-content: space-between; gap: 10px; }
+      .today-list li:last-child { border-bottom: none; }
+      .today-list .t-room { color: var(--muted); font-size: .8rem; white-space: nowrap; }
+      .none-note { color: var(--muted); font-size: .88rem; }
+
+      /* ---------- Notes / code / toast ---------- */
+      .notes {
+        margin-top: 20px; background: var(--surface); border: 1px solid var(--line);
+        border-radius: 18px; padding: 18px 20px;
+      }
+      .notes h2 { font-size: .95rem; font-weight: 900; margin: 0 0 8px; }
+      .notes ul, .notes ol { margin: 0; padding-left: 1.25em; font-size: .88rem; line-height: 1.75; color: var(--ink); }
+      .notes li::marker { color: var(--green); }
+      .toast {
+        position: fixed; left: 50%; bottom: calc(24px + max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)));
+        transform: translateX(-50%) translateY(20px);
+        background: var(--ink); color: var(--bg);
+        padding: 12px 22px; border-radius: 999px; font-size: .92rem; font-weight: 700;
+        opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease;
+        z-index: 50; max-width: calc(100vw - 32px); text-align: center;
+      }
+      .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      [hidden] { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <!-- ===== Lock screen ===== -->
+    <div class="lock-wrap" id="lockScreen">
+      <div class="lock-card" id="lockCard">
+        <div class="lock-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3H9zm3 4a2.25 2.25 0 0 1 1.5 3.87V19a1.5 1.5 0 0 1-3 0v-1.13A2.25 2.25 0 0 1 12 14z"/></svg>
+        </div>
+        <h1>房間配置圖</h1>
+        <p>此頁僅供管理者使用<br />請輸入管理 PIN 後查看入住配置</p>
+        <form id="pinForm" autocomplete="off">
+          <div class="pin-row">
+            <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" placeholder="PIN" aria-label="管理 PIN" />
+            <button type="submit" id="unlockBtn">解鎖</button>
+          </div>
+          <div class="lock-error" id="pinError" role="alert"></div>
+        </form>
+        <div class="lock-hint">PIN 會送到後端比對（與行事曆同一組管理 PIN），比對通過才會載入預約資料；未解鎖看不到任何房間資訊。</div>
+      </div>
+    </div>
+
+    <!-- ===== Main app ===== -->
+    <div class="app" id="app" hidden>
+      <div class="toolbar">
+        <h1>房間配置圖<span class="sub">汪喵寵物旅館</span></h1>
+        <span class="conn" id="connStatus"><span class="dot"></span><span id="connText">未連線</span></span>
+        <div class="spacer"></div>
+        <div class="branch-tabs" role="tablist" aria-label="分店">
+          <button id="tabXD" class="active" role="tab" aria-selected="true">新店店</button>
+          <button id="tabYH" role="tab" aria-selected="false">永和店</button>
+        </div>
+        <div class="date-nav" aria-label="日期">
+          <button id="prevDay" aria-label="前一天">‹</button>
+          <span class="date-label" id="dateLabel"></span>
+          <button id="nextDay" aria-label="後一天">›</button>
+          <button id="todayBtn">今天</button>
+        </div>
+        <button class="lock-btn" id="refreshBtn">↻ 重新整理</button>
+        <button class="lock-btn" id="relockBtn">🔒 鎖定</button>
+      </div>
+
+      <div class="stats" id="stats"></div>
+
+      <div class="assign-bar" id="assignBar">
+        <span id="assignText"></span>
+        <button id="assignCancel">取消</button>
+      </div>
+
+      <div class="layout">
+        <section class="plan-card" aria-label="房間平面圖">
+          <div id="planBody">
+            <div class="plan">
+              <div class="stack">
+                <h2>2F 小房</h2>
+                <div class="rooms" id="stack2F"></div>
+              </div>
+              <div class="stack">
+                <h2>1F 小房</h2>
+                <div class="rooms" id="stack1F"></div>
+              </div>
+              <div class="large-zone">
+                <h2>大房</h2>
+                <div class="rooms" id="stackBig"></div>
+              </div>
+            </div>
+          </div>
+          <div class="legend">
+            <span><i class="swatch occ"></i>住宿中</span>
+            <span><i class="swatch out"></i>今日退房</span>
+            <span><i class="swatch emp"></i>空房</span>
+            <span>點房間可看明細；先在右側選「待分配」再點空房即可排房</span>
+          </div>
+        </section>
+
+        <aside class="panel">
+          <section class="card" aria-label="待分配預約">
+            <h2>待分配房間 <span class="count-badge" id="waitCount">0</span></h2>
+            <p class="hint">所有尚未排房的住宿預約都會列在這裡（含未來日期，可提前排房）。點選一筆，再點左邊整段期間都沒人住的空房，就完成排房並寫回試算表。</p>
+            <div id="waitList"></div>
+          </section>
+
+          <section class="card" id="detailCard" aria-label="房間明細"></section>
+        </aside>
+      </div>
+
+      <section class="notes">
+        <h2>使用說明</h2>
+        <ul>
+          <li>配置：小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B），兩間分店同一套配置。</li>
+          <li>一房一狗：分配時會檢查整段住宿期間，只要與既有分配的日期重疊就擋下，並告知撞到哪隻狗；後端也會再檢查一次。狗狗退房後房間自動空出。</li>
+          <li>排房時機：預約一成立就可由管理員排定，不必等入住當天；也可以隨時換房或取消分配。</li>
+        </ul>
+      </section>
+    </div>
+
+    <div class="toast" id="toast" role="status"></div>
+
+
+    <script>
+      "use strict";
+      var API_URL = "https://script.google.com/macros/s/AKfycbzVoXD_E852d0L6qVxcE1NK1AXk19Ij9eyq-JlUWX5tDnQKvLVOVmEyErc4rBWZoptl/exec";
+
+      var ROOMS = [
+        { id: "2F-1", zone: "2F" }, { id: "2F-2", zone: "2F" }, { id: "2F-3", zone: "2F" },
+        { id: "2F-4", zone: "2F" }, { id: "2F-5", zone: "2F" },
+        { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
+        { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
+        { id: "大房 A", zone: "BIG" }, { id: "大房 B", zone: "BIG" }
+      ];
+
+      function fmtToday() {
+        var d = new Date();
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      var TODAY = fmtToday();
+
+      var session = { pin: "" };
+      var DB = { "新店": [], "永和": [] };
+      var loaded = false;
+      var state = {
+        branch: "新店",
+        date: TODAY,
+        picked: null,
+        moving: null,
+        selectedRoom: null
+      };
+
+      /* ---------- Date helpers ---------- */
+      function parseD(s) { var p = s.split("-"); return new Date(+p[0], +p[1] - 1, +p[2]); }
+      function fmtD(d) {
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate());
+      }
+      function addDays(s, n) { var d = parseD(s); d.setDate(d.getDate() + n); return fmtD(d); }
+      function diffDays(a, b) { return Math.round((parseD(b) - parseD(a)) / 86400000); }
+      function shortD(s) { if (!s) return ""; var p = s.split("-"); return (+p[1]) + "/" + (+p[2]); }
+      var WD = ["日", "一", "二", "三", "四", "五", "六"];
+      function dateLabel(s) { return shortD(s) + "（" + WD[parseD(s).getDay()] + "）"; }
+
+      /* ---------- Backend API ---------- */
+      function apiPost(body) {
+        if (!("pin" in body)) body.pin = session.pin;
+        return fetch(API_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(body)
+        }).then(function (r) { return r.json(); });
+      }
+      function setConn(status, text) {
+        var el = document.getElementById("connStatus");
+        el.className = "conn" + (status ? " " + status : "");
+        document.getElementById("connText").textContent = text;
+      }
+      function normDate(v) {
+        if (!v) return "";
+        return String(v).slice(0, 10);
+      }
+      function normBooking(raw) {
+        return {
+          id: String(raw.id != null ? raw.id : (raw.bookingId != null ? raw.bookingId : "")),
+          dog: raw.dog || raw.name || "",
+          breed: raw.breed || "",
+          kg: raw.kg != null ? raw.kg : (raw.weight != null ? raw.weight : 0),
+          owner: raw.owner || "",
+          branch: raw.branch || "",
+          room: raw.room || null,
+          inD: normDate(raw.inD || raw.start || raw.checkIn || ""),
+          outD: normDate(raw.outD || raw.end || raw.checkOut || "")
+        };
+      }
+      function loadRooms() {
+        setConn("", "載入中…");
+        return fetch(API_URL + "?action=rooms", { method: "GET" }).then(function (r) { return r.json(); }).then(function (res) {
+          if (res && res.ok === false) throw new Error(res.error || "載入失敗");
+          var rawBookings = (res && res.bookings) || [];
+          var rawAssign = (res && res.assignments) || [];
+          var assignMap = {};
+          rawAssign.forEach(function (a) {
+            var bid = String(a.bookingId != null ? a.bookingId : (a.id != null ? a.id : ""));
+            if (bid) assignMap[bid] = a;
+          });
+          DB = { "新店": [], "永和": [] };
+          rawBookings.forEach(function (raw) {
+            var b = normBooking(raw);
+            var a = assignMap[b.id];
+            if (a) {
+              b.room = a.room || b.room;
+              if (a.start) b.inD = normDate(a.start);
+              if (a.end) b.outD = normDate(a.end);
+              if (a.branch) b.branch = a.branch;
+            }
+            var br = String(b.branch || "");
+            if (br.indexOf("永和") >= 0) DB["永和"].push(b);
+            else DB["新店"].push(b);
+          });
+          // Assignments whose booking is not in bookings list: still surface as occupied bookings if dog info present
+          rawAssign.forEach(function (a) {
+            var bid = String(a.bookingId != null ? a.bookingId : (a.id != null ? a.id : ""));
+            var exists = false;
+            DB["新店"].concat(DB["永和"]).forEach(function (b) { if (b.id === bid) exists = true; });
+            if (!exists && a.room) {
+              var nb = normBooking(a);
+              nb.id = bid;
+              nb.room = a.room;
+              var br2 = String(a.branch || "");
+              if (br2.indexOf("永和") >= 0) DB["永和"].push(nb); else DB["新店"].push(nb);
+            }
+          });
+          loaded = true;
+          setConn("ok", "已連線");
+          renderAll();
+        }).catch(function (err) {
+          setConn("err", "連線失敗");
+          toast(err.message || "無法連線後端，請按重新整理再試");
+          renderAll();
+        });
+      }
+
+      /* ---------- Booking queries ---------- */
+      function bookings() { return DB[state.branch] || []; }
+      function covers(b, d) { return b.inD <= d && d <= b.outD; }
+      function staysNight(b, d) { return b.inD <= d && d < b.outD; }
+      function overlaps(a, b) { return a.inD < b.outD && b.inD < a.outD; }
+      function roomBooking(roomId, d) {
+        var list = bookings();
+        for (var i = 0; i < list.length; i++) {
+          if (list[i].room === roomId && covers(list[i], d)) return list[i];
+        }
+        return null;
+      }
+      function findBooking(id) {
+        var list = bookings();
+        for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+        return null;
+      }
+      /* Rooms free for the booking's WHOLE stay (not just selected date) */
+      function roomConflict(roomId, booking) {
+        var list = bookings();
+        for (var i = 0; i < list.length; i++) {
+          var o = list[i];
+          if (o.id !== booking.id && o.room === roomId && overlaps(booking, o)) return o;
+        }
+        return null;
+      }
+      function waitingList() {
+        return bookings().filter(function (b) { return !b.room && b.outD >= TODAY; })
+          .sort(function (a, b) { return a.inD < b.inD ? -1 : a.inD > b.inD ? 1 : 0; });
+      }
+
+      /* ---------- Rendering ---------- */
+      function esc(v) {
+        return String(v == null ? "" : v).replace(/[&<>"']/g, function (c) {
+          return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+        });
+      }
+      var pawSVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 13.2c2.9 0 5.6 2.3 5.6 4.7 0 1.6-1.2 2.6-2.9 2.6-1 0-1.7-.4-2.7-.4s-1.7.4-2.7.4c-1.7 0-2.9-1-2.9-2.6 0-2.4 2.7-4.7 5.6-4.7zM6.2 8.6c1 .3 1.5 1.7 1.1 3-.4 1.4-1.5 2.3-2.5 2-1-.3-1.5-1.7-1.1-3 .4-1.4 1.5-2.3 2.5-2zm11.6 0c1-.3 2.1.6 2.5 2 .4 1.3-.1 2.7-1.1 3-1 .3-2.1-.6-2.5-2-.4-1.3.1-2.7 1.1-3zM9.4 3.6c1.1.2 1.8 1.6 1.6 3.1-.2 1.5-1.2 2.6-2.3 2.4C7.6 8.9 6.9 7.5 7.1 6c.2-1.5 1.2-2.6 2.3-2.4zm5.2 0c1.1-.2 2.1.9 2.3 2.4.2 1.5-.5 2.9-1.6 3.1-1.1.2-2.1-.9-2.3-2.4-.2-1.5.5-2.9 1.6-3.1z"/></svg>';
+
+      function roomHTML(room) {
+        var d = state.date;
+        var b = roomBooking(room.id, d);
+        var activeId = state.picked || state.moving;
+        var active = activeId ? findBooking(activeId) : null;
+        var cls = ["room"];
+        if (room.zone === "BIG") cls.push("large");
+        var inner = "";
+        if (b) {
+          var isOut = b.outD === d;
+          var isIn = b.inD === d;
+          if (isOut) cls.push("checkout-today"); else cls.push("occupied");
+          var tags = "";
+          if (isIn) tags += '<span class="r-tag in-tag">今日入住</span>';
+          if (isOut) tags += '<span class="r-tag">今日退房</span>';
+          if (!isIn && !isOut) tags = '<span class="r-tag">第 ' + (diffDays(b.inD, d) + 1) + " 晚</span>";
+          inner =
+            '<div class="r-head"><span class="r-no">' + room.id + "</span>" + tags + "</div>" +
+            '<div class="r-dog">' + pawSVG + esc(b.dog) + "</div>" +
+            '<div class="r-meta">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg<br>" +
+            shortD(b.inD) + " 入住 → " + shortD(b.outD) + " 退房 ・ 共 " + diffDays(b.inD, b.outD) + " 晚</div>";
+        } else if (active) {
+          var conflict = roomConflict(room.id, active);
+          if (conflict) {
+            cls.push("empty"); cls.push("blocked");
+            inner =
+              '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">期間衝突</span></div>' +
+              '<div class="r-dog">' + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + esc(conflict.dog) + "</div>";
+          } else {
+            cls.push("empty"); cls.push("target");
+            inner =
+              '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">空房</span></div>' +
+              '<div class="r-dog">點此分配</div>' +
+              (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
+          }
+        } else {
+          cls.push("empty");
+          inner =
+            '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">空房</span></div>' +
+            '<div class="r-dog">空房</div>' +
+            (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
+        }
+        if (state.selectedRoom === room.id) cls.push("selected");
+        return '<button type="button" class="' + cls.join(" ") + '" data-room="' + esc(room.id) + '">' + inner + "</button>";
+      }
+
+      function renderPlan() {
+        var body = document.getElementById("planBody");
+        if (!loaded) {
+          body.innerHTML = '<div class="loading-note">正在從後端載入預約資料…</div>';
+          return;
+        }
+        if (!document.getElementById("stack2F")) {
+          body.innerHTML =
+            '<div class="plan"><div class="stack"><h2>2F 小房</h2><div class="rooms" id="stack2F"></div></div>' +
+            '<div class="stack"><h2>1F 小房</h2><div class="rooms" id="stack1F"></div></div>' +
+            '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div></div>';
+        }
+        var zones = { "2F": "", "1F": "", "BIG": "" };
+        ROOMS.forEach(function (r) { zones[r.zone] += roomHTML(r); });
+        document.getElementById("stack2F").innerHTML = zones["2F"];
+        document.getElementById("stack1F").innerHTML = zones["1F"];
+        document.getElementById("stackBig").innerHTML = zones["BIG"];
+        var btns = document.querySelectorAll("[data-room]");
+        for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", onRoomClick);
+      }
+
+      function renderStats() {
+        var d = state.date;
+        var occ = 0, inToday = 0, outToday = 0;
+        ROOMS.forEach(function (r) {
+          var b = roomBooking(r.id, d);
+          if (b && staysNight(b, d)) occ++;
+        });
+        bookings().forEach(function (b) {
+          if (b.inD === d) inToday++;
+          if (b.outD === d) outToday++;
+        });
+        var empty = ROOMS.length - ROOMS.filter(function (r) { return roomBooking(r.id, d); }).length;
+        document.getElementById("stats").innerHTML =
+          '<div class="stat"><div class="num green">' + occ + ' 間</div><div class="lbl">今晚住宿中</div></div>' +
+          '<div class="stat"><div class="num">' + empty + ' 間</div><div class="lbl">空房（本日）</div></div>' +
+          '<div class="stat"><div class="num orange">' + inToday + ' 隻</div><div class="lbl">本日入住</div></div>' +
+          '<div class="stat"><div class="num amber">' + outToday + ' 隻</div><div class="lbl">本日退房</div></div>';
+      }
+
+      function renderWaiting() {
+        var list = waitingList();
+        document.getElementById("waitCount").textContent = list.length;
+        var box = document.getElementById("waitList");
+        if (!loaded) { box.innerHTML = '<div class="wait-empty">載入中…</div>'; return; }
+        if (!list.length) {
+          box.innerHTML = '<div class="wait-empty">目前沒有待分配的預約 ✓</div>';
+          return;
+        }
+        box.innerHTML = list.map(function (b) {
+          var picked = state.picked === b.id ? " picked" : "";
+          var future = b.inD > state.date ? '<span class="w-future">未來預約</span>' : "";
+          return '<button type="button" class="wait-item' + picked + '" data-wait="' + esc(b.id) + '">' +
+            '<span class="w-name">' + esc(b.dog) + future + '</span>' +
+            '<div class="w-meta">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg ・ 飼主 " + esc(b.owner) + "<br>" +
+            shortD(b.inD) + " → " + shortD(b.outD) + " ・ 共 " + diffDays(b.inD, b.outD) + " 晚</div></button>";
+        }).join("");
+        var btns = box.querySelectorAll("[data-wait]");
+        for (var i = 0; i < btns.length; i++) {
+          btns[i].addEventListener("click", function () {
+            var id = this.getAttribute("data-wait");
+            state.picked = state.picked === id ? null : id;
+            state.moving = null;
+            state.selectedRoom = null;
+            renderAll();
+          });
+        }
+      }
+
+      function renderDetail() {
+        var card = document.getElementById("detailCard");
+        var d = state.date;
+        if (state.selectedRoom) {
+          var b = roomBooking(state.selectedRoom, d);
+          if (b) {
+            card.innerHTML =
+              "<h2>房間明細</h2>" +
+              '<div class="detail-dog">' + esc(b.dog) + '<span class="room-chip">' + esc(state.selectedRoom) + "</span></div>" +
+              '<div class="detail-rows">' +
+              '<div class="row"><span class="k">預約編號</span><span class="v">' + esc(b.id) + "</span></div>" +
+              '<div class="row"><span class="k">品種 / 體重</span><span class="v">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg</span></div>" +
+              '<div class="row"><span class="k">飼主</span><span class="v">' + esc(b.owner) + "</span></div>" +
+              '<div class="row"><span class="k">入住</span><span class="v">' + dateLabel(b.inD) + "</span></div>" +
+              '<div class="row"><span class="k">退房</span><span class="v">' + dateLabel(b.outD) + "</span></div>" +
+              '<div class="row"><span class="k">住宿晚數</span><span class="v">共 ' + diffDays(b.inD, b.outD) + " 晚</span></div>" +
+              "</div>" +
+              '<div class="detail-actions">' +
+              '<button type="button" class="btn ghost" id="moveBtn">換房</button>' +
+              '<button type="button" class="btn danger" id="releaseBtn">取消分配</button>' +
+              "</div>";
+            document.getElementById("moveBtn").addEventListener("click", function () {
+              state.moving = b.id; state.picked = null;
+              toast("正在為 " + b.dog + " 換房：點一間整段期間都空著的房間即可");
+              renderAll();
+            });
+            document.getElementById("releaseBtn").addEventListener("click", function () {
+              var btn = this; btn.disabled = true;
+              apiPost({ action: "cancelRoom", bookingId: b.id }).then(function (res) {
+                if (!res.ok) throw new Error(res.error || "取消失敗");
+                b.room = null; state.selectedRoom = null;
+                toast(b.dog + " 已取消分配，回到待分配清單");
+                renderAll();
+              }).catch(function (err) { btn.disabled = false; toast(err.message || "取消失敗，請再試一次"); });
+            });
+            return;
+          }
+          card.innerHTML = "<h2>房間明細</h2>" +
+            '<div class="detail-dog">' + esc(state.selectedRoom) + "</div>" +
+            '<p class="none-note">本日空房，尚無狗狗入住。</p>';
+          return;
+        }
+        var ins = bookings().filter(function (b) { return b.inD === d; });
+        var outs = bookings().filter(function (b) { return b.outD === d; });
+        function li(b, label) {
+          return "<li><span>" + label + " " + esc(b.dog) + ' <span style="color:var(--muted)">(' + esc(b.breed) + ')</span></span><span class="t-room">' + esc(b.room ? b.room : "未分配") + "</span></li>";
+        }
+        var html = "<h2>本日總覽</h2>";
+        html += '<p class="hint" style="margin-bottom:6px">本日入住</p>';
+        html += ins.length ? '<ul class="today-list">' + ins.map(function (b) { return li(b, "🟢"); }).join("") + "</ul>"
+                           : '<p class="none-note">無</p>';
+        html += '<p class="hint" style="margin:10px 0 6px">本日退房</p>';
+        html += outs.length ? '<ul class="today-list">' + outs.map(function (b) { return li(b, "🟠"); }).join("") + "</ul>"
+                            : '<p class="none-note">無</p>';
+        card.innerHTML = html;
+      }
+
+      function renderAssignBar() {
+        var bar = document.getElementById("assignBar");
+        var txt = document.getElementById("assignText");
+        var id = state.picked || state.moving;
+        if (id) {
+          var b = findBooking(id);
+          if (!b) { bar.classList.remove("show"); return; }
+          txt.innerHTML = state.picked
+            ? "正在為 <b>" + esc(b.dog) + "</b>（" + shortD(b.inD) + " → " + shortD(b.outD) + "）選房間 — 點左邊任一間<b>整段期間都空著的空房</b>即可完成分配"
+            : "正在為 <b>" + esc(b.dog) + "</b> 換房 — 點左邊任一間<b>整段期間都空著的空房</b>即可搬過去";
+          bar.classList.add("show");
+        } else {
+          bar.classList.remove("show");
+        }
+      }
+
+      function renderAll() {
+        document.getElementById("dateLabel").textContent = dateLabel(state.date) + (state.date === TODAY ? " ・ 今天" : "");
+        document.getElementById("tabXD").classList.toggle("active", state.branch === "新店");
+        document.getElementById("tabYH").classList.toggle("active", state.branch === "永和");
+        document.getElementById("tabXD").setAttribute("aria-selected", state.branch === "新店");
+        document.getElementById("tabYH").setAttribute("aria-selected", state.branch === "永和");
+        renderStats();
+        renderPlan();
+        renderWaiting();
+        renderDetail();
+        renderAssignBar();
+      }
+
+      /* ---------- Interactions ---------- */
+      function onRoomClick() {
+        var roomId = this.getAttribute("data-room");
+        var d = state.date;
+        var activeId = state.picked || state.moving;
+        if (activeId) {
+          var b = findBooking(activeId);
+          if (!b) { state.picked = null; state.moving = null; renderAll(); return; }
+          var conflict = roomConflict(roomId, b);
+          if (conflict) {
+            toast(roomId + " 在 " + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + conflict.dog + "，期間重疊不能分配");
+            return;
+          }
+          var wasMove = !!state.moving;
+          var btn = this; btn.disabled = true;
+          apiPost({ action: "setRoom", bookingId: b.id, branch: state.branch, room: roomId, start: b.inD, end: b.outD }).then(function (res) {
+            if (!res.ok) throw new Error(res.error || "分配失敗");
+            b.room = roomId;
+            state.picked = null; state.moving = null;
+            state.selectedRoom = roomId;
+            if (b.inD <= state.date && state.date <= b.outD) { /* keep date */ }
+            toast(wasMove ? b.dog + " 已換到 " + roomId + " ✓" : b.dog + " 已分配到 " + roomId + " ✓");
+            renderAll();
+          }).catch(function (err) { toast(err.message || "分配失敗，請再試一次"); renderAll(); });
+          return;
+        }
+        state.selectedRoom = state.selectedRoom === roomId ? null : roomId;
+        renderAll();
+      }
+
+      var toastTimer = null;
+      function toast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { t.classList.remove("show"); }, 2800);
+      }
+
+      function switchBranch(branch) {
+        state.branch = branch; state.picked = null; state.moving = null; state.selectedRoom = null;
+        renderAll();
+        if (!loaded) loadRooms();
+      }
+      document.getElementById("tabXD").addEventListener("click", function () { switchBranch("新店"); });
+      document.getElementById("tabYH").addEventListener("click", function () { switchBranch("永和"); });
+      document.getElementById("prevDay").addEventListener("click", function () {
+        state.date = addDays(state.date, -1); state.selectedRoom = null; renderAll();
+      });
+      document.getElementById("nextDay").addEventListener("click", function () {
+        state.date = addDays(state.date, 1); state.selectedRoom = null; renderAll();
+      });
+      document.getElementById("todayBtn").addEventListener("click", function () {
+        state.date = TODAY; state.selectedRoom = null; renderAll();
+      });
+      document.getElementById("refreshBtn").addEventListener("click", function () {
+        loaded = false; renderAll(); loadRooms();
+      });
+      document.getElementById("assignCancel").addEventListener("click", function () {
+        state.picked = null; state.moving = null; renderAll();
+      });
+      document.getElementById("relockBtn").addEventListener("click", function () {
+        session.pin = "";
+        DB = { "新店": [], "永和": [] };
+        loaded = false;
+        state.picked = null; state.moving = null; state.selectedRoom = null; state.date = TODAY;
+        document.getElementById("app").hidden = true;
+        document.getElementById("lockScreen").hidden = false;
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinError").textContent = "";
+      });
+
+      /* ---------- PIN gate (verified by backend) ---------- */
+      document.getElementById("pinForm").addEventListener("submit", function (e) {
+        e.preventDefault();
+        var err = document.getElementById("pinError");
+        var btn = document.getElementById("unlockBtn");
+        var pin = document.getElementById("pinInput").value.trim();
+        function fail(msg) {
+          err.textContent = msg;
+          var card = document.getElementById("lockCard");
+          card.classList.remove("shake"); void card.offsetWidth; card.classList.add("shake");
+          btn.disabled = false; btn.textContent = "解鎖";
+        }
+        if (!/^\d{4,}$/.test(pin)) { fail("請輸入至少 4 位數字 PIN"); return; }
+        btn.disabled = true; btn.textContent = "驗證中…";
+        err.textContent = "";
+        session.pin = pin;
+        apiPost({ action: "checkPin" }).then(function (res) {
+          if (!res.ok) { session.pin = ""; fail(res.error || "PIN 錯誤"); return; }
+          document.getElementById("lockScreen").hidden = true;
+          document.getElementById("app").hidden = false;
+          btn.disabled = false; btn.textContent = "解鎖";
+          renderAll();
+          loadRooms();
+        }).catch(function () {
+          session.pin = "";
+          fail("無法連線後端，請稍後再試");
+        });
+      });
+    </script>
+  </body>
+</html>
