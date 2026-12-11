@@ -405,10 +405,12 @@
           { id: "2F-4", zone: "2F" }, { id: "2F-5", zone: "2F" },
           { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
           { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
-          { id: "大房 A", zone: "BIG" }, { id: "大房 B", zone: "BIG" }
+          { id: "大房A", label: "大房 A", zone: "BIG" }, { id: "大房B", label: "大房 B", zone: "BIG" }
         ]
       };
       function currentRooms() { return ROOMS_BY_BRANCH[state.branch] || []; }
+      /* Backend room ids have no space (大房A); display with a space for readability */
+      function roomLabel(id) { return String(id || "").replace(/^大房([AB])$/, "大房 $1"); }
 
       function fmtToday() {
         var d = new Date();
@@ -581,7 +583,7 @@
           if (isOut) tags += '<span class="r-tag">今日退房</span>';
           if (!isIn && !isOut) tags = '<span class="r-tag">第 ' + (diffDays(b.inD, d) + 1) + " 晚</span>";
           inner =
-            '<div class="r-head"><span class="r-no">' + room.id + "</span>" + tags + "</div>" +
+            '<div class="r-head"><span class="r-no">' + (room.label || room.id) + "</span>" + tags + "</div>" +
             '<div class="r-dog">' + pawSVG + esc(b.pet) + "</div>" +
             '<div class="r-meta">' + (b.petNo ? "編號：" + esc(b.petNo) + " ・ " : "") + (b.breed ? esc(b.breed) + " ・ " : "") + (+b.kg ? (+b.kg).toFixed(1) + " kg" : "") + "<br>" +
             shortD(b.inD) + " 入住 → " + shortD(b.outD) + " 退房 ・ 共 " + diffDays(b.inD, b.outD) + " 晚</div>";
@@ -590,19 +592,19 @@
           if (conflict) {
             cls.push("empty"); cls.push("blocked");
             inner =
-              '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">期間衝突</span></div>' +
+              '<div class="r-head"><span class="r-no">' + (room.label || room.id) + '</span><span class="r-tag">期間衝突</span></div>' +
               '<div class="r-dog">' + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + esc(conflict.pet) + "</div>";
           } else {
             cls.push("empty"); cls.push("target");
             inner =
-              '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">空房</span></div>' +
+              '<div class="r-head"><span class="r-no">' + (room.label || room.id) + '</span><span class="r-tag">空房</span></div>' +
               '<div class="r-dog">點此分配</div>' +
               (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
           }
         } else {
           cls.push("empty");
           inner =
-            '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">空房</span></div>' +
+            '<div class="r-head"><span class="r-no">' + (room.label || room.id) + '</span><span class="r-tag">空房</span></div>' +
             '<div class="r-dog">空房</div>' +
             (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
         }
@@ -703,7 +705,7 @@
           if (b) {
             card.innerHTML =
               "<h2>房間明細</h2>" +
-              '<div class="detail-dog">' + esc(b.pet) + '<span class="room-chip">' + esc(state.selectedRoom) + "</span></div>" +
+              '<div class="detail-dog">' + esc(b.pet) + '<span class="room-chip">' + esc(roomLabel(state.selectedRoom)) + "</span></div>" +
               '<div class="detail-rows">' +
               '<div class="row"><span class="k">預約編號</span><span class="v">' + esc(b.id) + "</span></div>" +
               (b.petNo ? '<div class="row"><span class="k">毛孩編號</span><span class="v">' + esc(b.petNo) + "</span></div>" : "") +
@@ -725,7 +727,7 @@
             document.getElementById("releaseBtn").addEventListener("click", function () {
               var btn = this; btn.disabled = true;
               apiPost({ action: "cancelRoom", bookingId: b.id }).then(function (res) {
-                if (!res.ok) throw new Error(res.error || "取消失敗");
+                if (!res.ok) throw new Error(res.message || res.error || "取消失敗");
                 b.room = null; state.selectedRoom = null;
                 toast(b.pet + " 已取消分配，回到待分配清單");
                 renderAll();
@@ -734,7 +736,7 @@
             return;
           }
           card.innerHTML = "<h2>房間明細</h2>" +
-            '<div class="detail-dog">' + esc(state.selectedRoom) + "</div>" +
+            '<div class="detail-dog">' + esc(roomLabel(state.selectedRoom)) + "</div>" +
             '<p class="none-note">本日空房，尚無狗狗入住。</p>';
           return;
         }
@@ -744,7 +746,7 @@
           return "<li><span>" + label + " " + esc(b.pet) +
             (b.petNo ? ' <span style="color:var(--muted)">編號：' + esc(b.petNo) + "</span>" : "") +
             (b.breed ? ' <span style="color:var(--muted)">(' + esc(b.breed) + ")</span>" : "") +
-            '</span><span class="t-room">' + esc(b.room ? b.room : "未分配") + "</span></li>";
+            '</span><span class="t-room">' + esc(b.room ? roomLabel(b.room) : "未分配") + "</span></li>";
         }
         var html = "<h2>本日總覽</h2>";
         html += '<p class="hint" style="margin-bottom:6px">本日入住</p>';
@@ -795,18 +797,18 @@
           if (!b) { state.picked = null; state.moving = null; renderAll(); return; }
           var conflict = roomConflict(roomId, b);
           if (conflict) {
-            toast(roomId + " 在 " + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + conflict.pet + "，期間重疊不能分配");
+            toast(roomLabel(roomId) + " 在 " + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + conflict.pet + "，期間重疊不能分配");
             return;
           }
           var wasMove = !!state.moving;
           var btn = this; btn.disabled = true;
-          apiPost({ action: "setRoom", bookingId: b.id, branch: state.branch, room: roomId, start: b.inD, end: b.outD }).then(function (res) {
-            if (!res.ok) throw new Error(res.error || "分配失敗");
+          apiPost({ action: "setRoom", bookingId: b.id, branch: state.branch + "店", room: roomId, start: b.inD, end: b.outD }).then(function (res) {
+            if (!res.ok) throw new Error(res.message || res.error || "分配失敗");
             b.room = roomId;
             state.picked = null; state.moving = null;
             state.selectedRoom = roomId;
             if (b.inD <= state.date && state.date <= b.outD) { /* keep date */ }
-            toast(wasMove ? b.pet + " 已換到 " + roomId + " ✓" : b.pet + " 已分配到 " + roomId + " ✓");
+            toast(wasMove ? b.pet + " 已換到 " + roomLabel(roomId) + " ✓" : b.pet + " 已分配到 " + roomLabel(roomId) + " ✓");
             renderAll();
           }).catch(function (err) { toast(err.message || "分配失敗，請再試一次"); renderAll(); });
           return;
