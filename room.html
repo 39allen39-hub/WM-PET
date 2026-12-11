@@ -177,12 +177,15 @@
         grid-template-columns: 1fr 1fr 1.25fr;
         gap: 22px;
       }
+      .plan.plan-single { grid-template-columns: 1fr; }
       @media (max-width: 560px) { .plan { gap: 12px; } .plan-card { padding: 12px; } }
       .stack h2, .large-zone h2 {
         font-size: .85rem; font-weight: 700; color: var(--muted);
         margin: 0 0 10px; text-align: center; letter-spacing: .12em;
       }
       .stack .rooms { display: flex; flex-direction: column; gap: 8px; }
+      .stack .rooms.rooms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+      @media (max-width: 560px) { .stack .rooms.rooms-grid { grid-template-columns: 1fr; } }
       .large-zone .rooms { display: flex; flex-direction: column; gap: 8px; height: calc(100% - 30px); }
       .room {
         border-radius: 12px; padding: 10px 12px; text-align: left; width: 100%;
@@ -320,6 +323,7 @@
         </div>
         <button class="lock-btn" id="refreshBtn">↻ 重新整理</button>
         <button class="lock-btn" id="relockBtn">🔒 鎖定</button>
+        <a class="lock-btn" href="calendar.html" style="text-decoration:none">← 雙館行事曆</a>
       </div>
 
       <div class="stats" id="stats"></div>
@@ -369,7 +373,7 @@
       <section class="notes">
         <h2>使用說明</h2>
         <ul>
-          <li>配置：小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B），兩間分店同一套配置。</li>
+          <li>配置：新店店只有 1F，小房 10 間（1F-1～1F-10），沒有 2F 也沒有大房；永和店小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B）。切換分店時房間圖與空房數會依該分店的房間清單顯示。</li>
           <li>一房一狗：分配時會檢查整段住宿期間，只要與既有分配的日期重疊就擋下，並告知撞到哪隻狗；後端也會再檢查一次。狗狗退房後房間自動空出。</li>
           <li>排房時機：預約一成立就可由管理員排定，不必等入住當天；也可以隨時換房或取消分配。</li>
         </ul>
@@ -383,13 +387,22 @@
       "use strict";
       var API_URL = "https://script.google.com/macros/s/AKfycbzVoXD_E852d0L6qVxcE1NK1AXk19Ij9eyq-JlUWX5tDnQKvLVOVmEyErc4rBWZoptl/exec";
 
-      var ROOMS = [
-        { id: "2F-1", zone: "2F" }, { id: "2F-2", zone: "2F" }, { id: "2F-3", zone: "2F" },
-        { id: "2F-4", zone: "2F" }, { id: "2F-5", zone: "2F" },
-        { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
-        { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
-        { id: "大房 A", zone: "BIG" }, { id: "大房 B", zone: "BIG" }
-      ];
+      var ROOMS_BY_BRANCH = {
+        "新店": [
+          { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
+          { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" }, { id: "1F-6", zone: "1F" },
+          { id: "1F-7", zone: "1F" }, { id: "1F-8", zone: "1F" }, { id: "1F-9", zone: "1F" },
+          { id: "1F-10", zone: "1F" }
+        ],
+        "永和": [
+          { id: "2F-1", zone: "2F" }, { id: "2F-2", zone: "2F" }, { id: "2F-3", zone: "2F" },
+          { id: "2F-4", zone: "2F" }, { id: "2F-5", zone: "2F" },
+          { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
+          { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
+          { id: "大房 A", zone: "BIG" }, { id: "大房 B", zone: "BIG" }
+        ]
+      };
+      function currentRooms() { return ROOMS_BY_BRANCH[state.branch] || []; }
 
       function fmtToday() {
         var d = new Date();
@@ -591,25 +604,31 @@
           body.innerHTML = '<div class="loading-note">正在從後端載入預約資料…</div>';
           return;
         }
-        if (!document.getElementById("stack2F")) {
+        var rooms = currentRooms();
+        if (state.branch === "新店") {
+          body.innerHTML =
+            '<div class="plan plan-single"><div class="stack"><h2>1F 小房</h2><div class="rooms rooms-grid" id="stack1F"></div></div></div>';
+          document.getElementById("stack1F").innerHTML = rooms.map(function (r) { return roomHTML(r); }).join("");
+        } else {
           body.innerHTML =
             '<div class="plan"><div class="stack"><h2>2F 小房</h2><div class="rooms" id="stack2F"></div></div>' +
             '<div class="stack"><h2>1F 小房</h2><div class="rooms" id="stack1F"></div></div>' +
             '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div></div>';
+          var zones = { "2F": "", "1F": "", "BIG": "" };
+          rooms.forEach(function (r) { zones[r.zone] += roomHTML(r); });
+          document.getElementById("stack2F").innerHTML = zones["2F"];
+          document.getElementById("stack1F").innerHTML = zones["1F"];
+          document.getElementById("stackBig").innerHTML = zones["BIG"];
         }
-        var zones = { "2F": "", "1F": "", "BIG": "" };
-        ROOMS.forEach(function (r) { zones[r.zone] += roomHTML(r); });
-        document.getElementById("stack2F").innerHTML = zones["2F"];
-        document.getElementById("stack1F").innerHTML = zones["1F"];
-        document.getElementById("stackBig").innerHTML = zones["BIG"];
         var btns = document.querySelectorAll("[data-room]");
         for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", onRoomClick);
       }
 
       function renderStats() {
         var d = state.date;
+        var rooms = currentRooms();
         var occ = 0, inToday = 0, outToday = 0;
-        ROOMS.forEach(function (r) {
+        rooms.forEach(function (r) {
           var b = roomBooking(r.id, d);
           if (b && staysNight(b, d)) occ++;
         });
@@ -617,7 +636,7 @@
           if (b.inD === d) inToday++;
           if (b.outD === d) outToday++;
         });
-        var empty = ROOMS.length - ROOMS.filter(function (r) { return roomBooking(r.id, d); }).length;
+        var empty = rooms.length - rooms.filter(function (r) { return roomBooking(r.id, d); }).length;
         document.getElementById("stats").innerHTML =
           '<div class="stat"><div class="num green">' + occ + ' 間</div><div class="lbl">今晚住宿中</div></div>' +
           '<div class="stat"><div class="num">' + empty + ' 間</div><div class="lbl">空房（本日）</div></div>' +
