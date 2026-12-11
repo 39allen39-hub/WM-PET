@@ -240,8 +240,14 @@
         width: 100%; text-align: left; border: 1.5px solid var(--line); background: var(--surface-2);
         border-radius: 12px; padding: 10px 12px; margin-bottom: 8px; color: var(--ink); min-height: 56px;
       }
-      .wait-item .w-name { font-weight: 900; font-size: 1rem; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .wait-item .w-name { font-weight: 900; font-size: 1.22rem; line-height: 1.35; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+      .wait-item .w-no { font-size: .72rem; font-weight: 700; background: var(--green-soft); color: var(--green-deep); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
       .wait-item .w-future { font-size: .68rem; font-weight: 700; background: var(--amber-soft); color: var(--amber); border-radius: 999px; padding: 2px 8px; }
+      .wait-item .w-pending { font-size: .7rem; font-weight: 700; background: var(--muted); color: var(--surface); border-radius: 999px; padding: 2px 9px; white-space: nowrap; }
+      .wait-item.pending { background: var(--surface); border-style: dashed; color: var(--muted); }
+      .wait-item.pending .w-name { color: var(--muted); }
+      .wait-item.pending .w-no { background: var(--surface-2); color: var(--muted); }
+      .wait-item:disabled { opacity: .62; cursor: not-allowed; }
       .wait-item .w-meta { font-size: .78rem; color: var(--muted); margin-top: 2px; line-height: 1.5; }
       .wait-item.picked { border-color: var(--orange); background: var(--orange-soft); box-shadow: 0 0 0 2px var(--orange); }
       .wait-empty { font-size: .88rem; color: var(--muted); padding: 8px 2px; }
@@ -362,7 +368,7 @@
         <aside class="panel">
           <section class="card" aria-label="待分配預約">
             <h2>待分配房間 <span class="count-badge" id="waitCount">0</span></h2>
-            <p class="hint">所有尚未排房的住宿預約都會列在這裡（含未來日期，可提前排房）。點選一筆，再點左邊整段期間都沒人住的空房，就完成排房並寫回試算表。</p>
+            <p class="hint">所有尚未排房的住宿預約都會列在這裡（含未來日期，可提前排房）。點選一筆，再點左邊整段期間都沒人住的空房，就完成排房並寫回試算表。狀態「待管理者確認」的預約會變灰並標「待確認」，要等確認後才能排房。</p>
             <div id="waitList"></div>
           </section>
 
@@ -455,10 +461,11 @@
       function normBooking(raw) {
         return {
           id: String(raw.id != null ? raw.id : (raw.bookingId != null ? raw.bookingId : "")),
-          dog: raw.dog || raw.name || "",
+          pet: raw.pet || "",
+          petNo: raw.petNo != null && raw.petNo !== "" ? String(raw.petNo) : "",
           breed: raw.breed || "",
-          kg: raw.kg != null ? raw.kg : (raw.weight != null ? raw.weight : 0),
-          owner: raw.owner || "",
+          kg: raw.weight != null ? raw.weight : 0,
+          status: raw.status || "",
           branch: raw.branch || "",
           room: raw.room || null,
           inD: normDate(raw.inD || raw.start || raw.checkIn || ""),
@@ -485,6 +492,10 @@
               if (a.start) b.inD = normDate(a.start);
               if (a.end) b.outD = normDate(a.end);
               if (a.branch) b.branch = a.branch;
+              if (a.pet && !b.pet) b.pet = a.pet;
+              if (a.petNo != null && a.petNo !== "" && !b.petNo) b.petNo = String(a.petNo);
+              if (a.weight != null && !+b.kg) b.kg = a.weight;
+              if (a.status && !b.status) b.status = a.status;
             }
             var br = String(b.branch || "");
             if (br.indexOf("永和") >= 0) DB["永和"].push(b);
@@ -539,6 +550,7 @@
         }
         return null;
       }
+      function isPending(b) { return /待.*確認/.test(String(b.status || "")); }
       function waitingList() {
         return bookings().filter(function (b) { return !b.room && b.outD >= TODAY; })
           .sort(function (a, b) { return a.inD < b.inD ? -1 : a.inD > b.inD ? 1 : 0; });
@@ -570,8 +582,8 @@
           if (!isIn && !isOut) tags = '<span class="r-tag">第 ' + (diffDays(b.inD, d) + 1) + " 晚</span>";
           inner =
             '<div class="r-head"><span class="r-no">' + room.id + "</span>" + tags + "</div>" +
-            '<div class="r-dog">' + pawSVG + esc(b.dog) + "</div>" +
-            '<div class="r-meta">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg<br>" +
+            '<div class="r-dog">' + pawSVG + esc(b.pet) + "</div>" +
+            '<div class="r-meta">' + (b.petNo ? "編號：" + esc(b.petNo) + " ・ " : "") + (b.breed ? esc(b.breed) + " ・ " : "") + (+b.kg ? (+b.kg).toFixed(1) + " kg" : "") + "<br>" +
             shortD(b.inD) + " 入住 → " + shortD(b.outD) + " 退房 ・ 共 " + diffDays(b.inD, b.outD) + " 晚</div>";
         } else if (active) {
           var conflict = roomConflict(room.id, active);
@@ -579,7 +591,7 @@
             cls.push("empty"); cls.push("blocked");
             inner =
               '<div class="r-head"><span class="r-no">' + room.id + '</span><span class="r-tag">期間衝突</span></div>' +
-              '<div class="r-dog">' + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + esc(conflict.dog) + "</div>";
+              '<div class="r-dog">' + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + esc(conflict.pet) + "</div>";
           } else {
             cls.push("empty"); cls.push("target");
             inner =
@@ -654,17 +666,27 @@
           return;
         }
         box.innerHTML = list.map(function (b) {
-          var picked = state.picked === b.id ? " picked" : "";
-          var future = b.inD > state.date ? '<span class="w-future">未來預約</span>' : "";
-          return '<button type="button" class="wait-item' + picked + '" data-wait="' + esc(b.id) + '">' +
-            '<span class="w-name">' + esc(b.dog) + future + '</span>' +
-            '<div class="w-meta">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg ・ 飼主 " + esc(b.owner) + "<br>" +
+          var pending = isPending(b);
+          var picked = !pending && state.picked === b.id ? " picked" : "";
+          var future = !pending && b.inD > state.date ? '<span class="w-future">未來預約</span>' : "";
+          var noTag = b.petNo ? '<span class="w-no">編號：' + esc(b.petNo) + "</span>" : "";
+          var pendTag = pending ? '<span class="w-pending">待確認</span>' : "";
+          var subParts = [];
+          if (b.breed) subParts.push(esc(b.breed));
+          if (+b.kg) subParts.push((+b.kg).toFixed(1) + " kg");
+          var sub = subParts.length ? subParts.join(" ・ ") + "<br>" : "";
+          return '<button type="button" class="wait-item' + picked + (pending ? " pending" : "") + '" data-wait="' + esc(b.id) + '"' +
+            (pending ? ' disabled aria-disabled="true" title="待管理者確認，確認後才能排房"' : "") + ">" +
+            '<span class="w-name">' + esc(b.pet) + noTag + pendTag + future + "</span>" +
+            '<div class="w-meta">' + sub +
             shortD(b.inD) + " → " + shortD(b.outD) + " ・ 共 " + diffDays(b.inD, b.outD) + " 晚</div></button>";
         }).join("");
         var btns = box.querySelectorAll("[data-wait]");
         for (var i = 0; i < btns.length; i++) {
           btns[i].addEventListener("click", function () {
             var id = this.getAttribute("data-wait");
+            var wb = findBooking(id);
+            if (wb && isPending(wb)) { toast(wb.pet + " 尚待管理者確認，確認後才能排房"); return; }
             state.picked = state.picked === id ? null : id;
             state.moving = null;
             state.selectedRoom = null;
@@ -681,11 +703,12 @@
           if (b) {
             card.innerHTML =
               "<h2>房間明細</h2>" +
-              '<div class="detail-dog">' + esc(b.dog) + '<span class="room-chip">' + esc(state.selectedRoom) + "</span></div>" +
+              '<div class="detail-dog">' + esc(b.pet) + '<span class="room-chip">' + esc(state.selectedRoom) + "</span></div>" +
               '<div class="detail-rows">' +
               '<div class="row"><span class="k">預約編號</span><span class="v">' + esc(b.id) + "</span></div>" +
-              '<div class="row"><span class="k">品種 / 體重</span><span class="v">' + esc(b.breed) + " ・ " + (+b.kg).toFixed(1) + " kg</span></div>" +
-              '<div class="row"><span class="k">飼主</span><span class="v">' + esc(b.owner) + "</span></div>" +
+              (b.petNo ? '<div class="row"><span class="k">毛孩編號</span><span class="v">' + esc(b.petNo) + "</span></div>" : "") +
+              '<div class="row"><span class="k">體重</span><span class="v">' + (b.breed ? esc(b.breed) + " ・ " : "") + (+b.kg ? (+b.kg).toFixed(1) + " kg" : "—") + "</span></div>" +
+              (b.status ? '<div class="row"><span class="k">狀態</span><span class="v">' + esc(b.status) + "</span></div>" : "") +
               '<div class="row"><span class="k">入住</span><span class="v">' + dateLabel(b.inD) + "</span></div>" +
               '<div class="row"><span class="k">退房</span><span class="v">' + dateLabel(b.outD) + "</span></div>" +
               '<div class="row"><span class="k">住宿晚數</span><span class="v">共 ' + diffDays(b.inD, b.outD) + " 晚</span></div>" +
@@ -696,7 +719,7 @@
               "</div>";
             document.getElementById("moveBtn").addEventListener("click", function () {
               state.moving = b.id; state.picked = null;
-              toast("正在為 " + b.dog + " 換房：點一間整段期間都空著的房間即可");
+              toast("正在為 " + b.pet + " 換房：點一間整段期間都空著的房間即可");
               renderAll();
             });
             document.getElementById("releaseBtn").addEventListener("click", function () {
@@ -704,7 +727,7 @@
               apiPost({ action: "cancelRoom", bookingId: b.id }).then(function (res) {
                 if (!res.ok) throw new Error(res.error || "取消失敗");
                 b.room = null; state.selectedRoom = null;
-                toast(b.dog + " 已取消分配，回到待分配清單");
+                toast(b.pet + " 已取消分配，回到待分配清單");
                 renderAll();
               }).catch(function (err) { btn.disabled = false; toast(err.message || "取消失敗，請再試一次"); });
             });
@@ -718,7 +741,10 @@
         var ins = bookings().filter(function (b) { return b.inD === d; });
         var outs = bookings().filter(function (b) { return b.outD === d; });
         function li(b, label) {
-          return "<li><span>" + label + " " + esc(b.dog) + ' <span style="color:var(--muted)">(' + esc(b.breed) + ')</span></span><span class="t-room">' + esc(b.room ? b.room : "未分配") + "</span></li>";
+          return "<li><span>" + label + " " + esc(b.pet) +
+            (b.petNo ? ' <span style="color:var(--muted)">編號：' + esc(b.petNo) + "</span>" : "") +
+            (b.breed ? ' <span style="color:var(--muted)">(' + esc(b.breed) + ")</span>" : "") +
+            '</span><span class="t-room">' + esc(b.room ? b.room : "未分配") + "</span></li>";
         }
         var html = "<h2>本日總覽</h2>";
         html += '<p class="hint" style="margin-bottom:6px">本日入住</p>';
@@ -738,8 +764,8 @@
           var b = findBooking(id);
           if (!b) { bar.classList.remove("show"); return; }
           txt.innerHTML = state.picked
-            ? "正在為 <b>" + esc(b.dog) + "</b>（" + shortD(b.inD) + " → " + shortD(b.outD) + "）選房間 — 點左邊任一間<b>整段期間都空著的空房</b>即可完成分配"
-            : "正在為 <b>" + esc(b.dog) + "</b> 換房 — 點左邊任一間<b>整段期間都空著的空房</b>即可搬過去";
+            ? "正在為 <b>" + esc(b.pet) + "</b>（" + (b.petNo ? "編號：" + esc(b.petNo) + " ・ " : "") + shortD(b.inD) + " → " + shortD(b.outD) + "）選房間 — 點左邊任一間<b>整段期間都空著的空房</b>即可完成分配"
+            : "正在為 <b>" + esc(b.pet) + "</b> 換房 — 點左邊任一間<b>整段期間都空著的空房</b>即可搬過去";
           bar.classList.add("show");
         } else {
           bar.classList.remove("show");
@@ -769,7 +795,7 @@
           if (!b) { state.picked = null; state.moving = null; renderAll(); return; }
           var conflict = roomConflict(roomId, b);
           if (conflict) {
-            toast(roomId + " 在 " + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + conflict.dog + "，期間重疊不能分配");
+            toast(roomId + " 在 " + shortD(conflict.inD) + "–" + shortD(conflict.outD) + " 已有 " + conflict.pet + "，期間重疊不能分配");
             return;
           }
           var wasMove = !!state.moving;
@@ -780,7 +806,7 @@
             state.picked = null; state.moving = null;
             state.selectedRoom = roomId;
             if (b.inD <= state.date && state.date <= b.outD) { /* keep date */ }
-            toast(wasMove ? b.dog + " 已換到 " + roomId + " ✓" : b.dog + " 已分配到 " + roomId + " ✓");
+            toast(wasMove ? b.pet + " 已換到 " + roomId + " ✓" : b.pet + " 已分配到 " + roomId + " ✓");
             renderAll();
           }).catch(function (err) { toast(err.message || "分配失敗，請再試一次"); renderAll(); });
           return;
