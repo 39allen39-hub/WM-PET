@@ -476,8 +476,8 @@
       }
       function loadRooms() {
         setConn("", "載入中…");
-        return fetch(API_URL + "?action=rooms", { method: "GET" }).then(function (r) { return r.json(); }).then(function (res) {
-          if (res && res.ok === false) throw new Error(res.error || "載入失敗");
+        return fetch(API_URL + "?action=rooms&pin=" + encodeURIComponent(session.pin), { method: "GET" }).then(function (r) { return r.json(); }).then(function (res) {
+          if (res && res.ok === false) throw new Error(res.message || res.error || "載入失敗");
           var rawBookings = (res && res.bookings) || [];
           var rawAssign = (res && res.assignments) || [];
           var assignMap = {};
@@ -876,7 +876,7 @@
         err.textContent = "";
         session.pin = pin;
         apiPost({ action: "checkPin" }).then(function (res) {
-          if (!res.ok) { session.pin = ""; fail(res.error || "PIN 錯誤"); return; }
+          if (!res.ok) { session.pin = ""; fail(res.message || res.error || "PIN 錯誤"); return; }
           document.getElementById("lockScreen").hidden = true;
           document.getElementById("app").hidden = false;
           btn.disabled = false; btn.textContent = "解鎖";

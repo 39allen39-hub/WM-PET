@@ -525,6 +525,17 @@
 </style>
 </head>
 <body>
+<div id="pageLock" style="position:fixed;inset:0;background:#f7f1e5;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fffdf7;border:1px solid #e5d9c3;border-radius:16px;padding:36px 28px;text-align:center;max-width:360px;width:100%">
+    <div style="font-size:40px">🔒</div>
+    <h2 style="margin:8px 0 4px;color:#4a3428">汪喵寵物旅館 ・ 雙館行事曆</h2>
+    <p style="color:#8a7a6a;font-size:14px;margin:0">店家專用，請輸入管理者 PIN</p>
+    <input id="pagePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="font-size:20px;text-align:center;letter-spacing:8px;width:180px;padding:10px;border:2px solid #e5d9c3;border-radius:10px;margin:16px 0 8px">
+    <div id="pagePinErr" style="color:#b0433a;font-size:14px;min-height:20px"></div>
+    <button id="pageUnlockBtn" type="button" style="background:#e8722a;color:#fff;border:0;border-radius:10px;padding:11px 28px;font-size:16px;cursor:pointer;margin-top:6px">解鎖</button>
+    <div style="margin-top:16px"><a href="index.html" style="color:#c85a17;font-size:14px;text-decoration:none">← 回首頁</a></div>
+  </div>
+</div>
 <div class="wrap">
 
   <header class="top">
@@ -2741,7 +2752,7 @@
     var timer = setTimeout(function(){
       if (!done){ done = true; showError(); }
     }, 9000);
-    var url = ENDPOINT + (ENDPOINT.indexOf("?")>=0 ? "&" : "?") + "action=calendar";
+    var url = ENDPOINT + (ENDPOINT.indexOf("?")>=0 ? "&" : "?") + "action=calendar&pin=" + encodeURIComponent(sessionPin);
     fetch(url, { method:"GET" })
       .then(function(res){ return res.text(); })
       .then(function(text){
@@ -2807,7 +2818,38 @@
     if (ev.key === "Enter") unlockStats();
   });
   render();
-  loadData();
+  // 整頁 PIN 鎖：驗證通過前不載入任何預約資料；解鎖用的 PIN 沿用到排班／統計等店家功能
+  function unlockPage(){
+    var input = document.getElementById("pagePin");
+    var pin = input ? input.value.trim() : "";
+    var errEl = document.getElementById("pagePinErr");
+    if (!pin){ errEl.textContent = "請輸入 PIN"; return; }
+    errEl.textContent = "驗證中…";
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"checkPin", pin:pin })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        sessionPin = pin;
+        document.getElementById("pageLock").style.display = "none";
+        loadData();
+        render(); // 觸發店家功能自動解鎖（沿用 sessionPin）
+      } else {
+        errEl.textContent = "PIN 不正確，請再試一次";
+      }
+    })
+    .catch(function(){ errEl.textContent = "連不上後端，請稍後再試"; });
+  }
+  document.getElementById("pageUnlockBtn").addEventListener("click", unlockPage);
+  document.getElementById("pagePin").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") unlockPage();
+  });
+  document.getElementById("pagePin").focus();
 })();
 </script>
 </body>
