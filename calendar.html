@@ -577,77 +577,6 @@
     <div id="rosterArea"></div>
   </section>
 
-  <section class="stats-panel" id="statsUnlockBar">
-    <h3>🔒 店家統計</h3>
-    <p class="hint">輸入 PIN 後顯示；重新整理後需重新解鎖。</p>
-    <div class="unlock-row">
-      <div class="field">
-        <label for="statsPin">PIN</label>
-        <input type="password" id="statsPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" />
-      </div>
-      <button type="button" class="save-btn" id="statsUnlockBtn">解鎖</button>
-    </div>
-    <p class="unlock-msg" id="statsUnlockMsg" role="status"></p>
-  </section>
-
-  <section class="stats-panel" id="statsPanel" style="display:none">
-    <h3>工時統計</h3>
-    <p class="hint">選一段日期區間（開始與結束日期都算在內），可再依照顧者與分店篩選，按「計算」就會用目前已載入的排班資料算出總時數與每位照顧者的明細；不會寫入試算表。</p>
-    <div class="stats-grid">
-      <div class="field">
-        <label for="whStart">開始日期</label>
-        <input type="date" id="whStart" />
-      </div>
-      <div class="field">
-        <label for="whEnd">結束日期</label>
-        <input type="date" id="whEnd" />
-      </div>
-      <div class="field">
-        <label for="whCaregiver">照顧者</label>
-        <select id="whCaregiver">
-          <option value="">全部照顧者</option>
-        </select>
-      </div>
-      <div class="field">
-        <label for="whBranch">分店</label>
-        <select id="whBranch">
-          <option value="">全部分店</option>
-          <option value="xindian">新店店</option>
-          <option value="yonghe">永和店</option>
-        </select>
-      </div>
-      <button type="button" class="save-btn" id="whCalcBtn">計算</button>
-    </div>
-    <div class="stats-result" id="whResult" aria-live="polite"></div>
-    <div class="csv-row"><button type="button" class="csv-btn" id="whCsvBtn" disabled>下載 CSV（先按「計算」產生結果）</button></div>
-  </section>
-
-  <section class="stats-panel" id="feePanel" style="display:none">
-    <h3>費用統計</h3>
-    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不會寫入試算表。</p>
-    <div class="fee-grid">
-      <div class="field">
-        <label for="feeStart">開始日期</label>
-        <input type="date" id="feeStart" />
-      </div>
-      <div class="field">
-        <label for="feeEnd">結束日期</label>
-        <input type="date" id="feeEnd" />
-      </div>
-      <div class="field">
-        <label for="feeBranch">分店</label>
-        <select id="feeBranch">
-          <option value="">全部分店</option>
-          <option value="xindian">新店店</option>
-          <option value="yonghe">永和店</option>
-        </select>
-      </div>
-      <button type="button" class="save-btn" id="feeCalcBtn">計算</button>
-    </div>
-    <div class="stats-result" id="feeResult" aria-live="polite"></div>
-    <div class="csv-row"><button type="button" class="csv-btn" id="feeCsvBtn" disabled>下載 CSV（先按「計算」產生結果）</button></div>
-    <p class="fee-note">計算方式：住宿晚費逐晚計入該晚日期，零頭安親費與加購計入退房日，不需等退住；沒有分攤明細的舊資料照晚數比例分攤。安親以當日整筆計入。有設定優惠價的預約以優惠價（實際收入）計入；其餘金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
-  </section>
 
   <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
 </div>
@@ -698,8 +627,6 @@
   var nsPinPrompt = {};    // booking key -> true while waiting for a PIN entry before marking no-show
   var nsMsg = {};          // booking key -> {mode, text} last mark-no-show result
   var nsBusy = {};         // booking key -> true while a markNoShow POST is in flight
-  var whCsvData = null;    // 最近一次工時統計的結構化結果（供 CSV 下載）；尚未計算時為 null
-  var feeCsvData = null;   // 最近一次費用統計的結構化結果（供 CSV 下載）；尚未計算時為 null
 
   /* ---------- date helpers ---------- */
   function pad(n){ return (n<10?"0":"")+n; }
@@ -2010,7 +1937,7 @@
     box.innerHTML = html + '</div></section>';
   }
 
-  /* ---------- 排班設定鎖定列／表單（與店家統計共用 PIN 解鎖） ---------- */
+  /* ---------- 排班設定鎖定列／表單（PIN 解鎖；統計已搬到 stats.html） ---------- */
   // 未解鎖時只渲染「🔒 排班設定」一列，表單欄位完全不在頁面上；
   // 點開後輸入 PIN 向後端 checkPin 驗證，通過才渲染表單（見 tryUnlockStaff）。
   function setRosterUnlockMsg(mode, text){
@@ -2340,326 +2267,17 @@
     step(0);
   }
 
-  /* ---------- CSV download（工時／費用統計共用） ---------- */
-  function setCsvBtn(id, enabled){
-    var btn = document.getElementById(id);
-    if (!btn) return;
-    btn.disabled = !enabled;
-    btn.textContent = enabled ? "下載 CSV" : "下載 CSV（先按「計算」產生結果）";
-  }
-  function csvCell(v){
-    var s = (v === null || v === undefined) ? "" : String(v);
-    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
-  }
-  // UTF-8 BOM 開頭，讓 Excel 直接開啟不亂碼；檔名由呼叫端帶入統計區間日期。
-  function downloadCsv(filename, lines){
-    var text = "\uFEFF" + lines.map(function(row){ return row.map(csvCell).join(","); }).join("\r\n");
-    var blob = new Blob([text], { type:"text/csv;charset=utf-8" });
-    var url = URL.createObjectURL(blob);
-    var a = document.createElement("a");
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
-  }
-  function downloadWhCsv(){
-    if (!whCsvData || !whCsvData.rows.length) return;
-    var lines = [];
-    lines.push(["工時統計區間", fmtDateFull(whCsvData.start) + " ～ " + fmtDateFull(whCsvData.end)]);
-    lines.push(["照顧者", "分店", "班次數", "總時數"]);
-    whCsvData.rows.forEach(function(r){ lines.push([r.caregiver, r.branch, r.shifts, fmtHours(r.hours)]); });
-    lines.push(["合計", "", whCsvData.totalShifts, fmtHours(whCsvData.totalHours)]);
-    downloadCsv("工時統計_" + whCsvData.start + "_" + whCsvData.end + ".csv", lines);
-  }
-  function downloadFeeCsv(){
-    if (!feeCsvData) return;
-    var hasOther = feeCsvData.hasOther;
-    var header = ["分店", "住宿筆數", "住宿金額", "安親筆數", "安親金額"];
-    if (hasOther){ header.push("其他筆數", "其他金額"); }
-    header.push("總計");
-    function feeRow(name, r){
-      var arr = [name, r.lodgeCount, Math.round(r.lodgeAmt), r.dayCount, Math.round(r.dayAmt)];
-      if (hasOther){ arr.push(r.otherCount, Math.round(r.otherAmt)); }
-      arr.push(Math.round(r.amount));
-      return arr;
-    }
-    var lines = [];
-    lines.push(["費用統計區間", fmtDateFull(feeCsvData.start) + " ～ " + fmtDateFull(feeCsvData.end)]);
-    lines.push(header);
-    feeCsvData.rows.forEach(function(r){ lines.push(feeRow(r.branch, r)); });
-    lines.push(feeRow("總計", feeCsvData.totals));
-    downloadCsv("費用統計_" + feeCsvData.start + "_" + feeCsvData.end + ".csv", lines);
-  }
-
-  /* ---------- work-hours stats (front-end only, from the loaded roster) ---------- */
-  var statsCgCache = "";
-  // 照顧者下拉選項來自已載入的排班名單；名單沒變就不重建，避免蓋掉使用者已選的值。
-  function refreshStatsCaregivers(){
-    var sel = document.getElementById("whCaregiver");
-    if (!sel) return;
-    var names = allCaregiverNames();
-    var sig = names.join("\n");
-    if (sig === statsCgCache) return;
-    statsCgCache = sig;
-    var cur = sel.value;
-    var html = '<option value="">全部照顧者</option>';
-    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
-    sel.innerHTML = html;
-    sel.value = cur;
-    if (sel.value !== cur) sel.value = "";
-  }
-  function fmtDateFull(k){
-    var d = new Date(k+"T00:00:00");
-    return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
-  }
-  function calcWorkHours(){
-    var start = document.getElementById("whStart").value;
-    var end = document.getElementById("whEnd").value;
-    var cgFilter = document.getElementById("whCaregiver").value;
-    var branchFilter = document.getElementById("whBranch").value;
-    var out = document.getElementById("whResult");
-    whCsvData = null; setCsvBtn("whCsvBtn", false);
-    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
-    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
-    var branchKeys = branchFilter ? [branchFilter] : BRANCHES.map(function(b){ return b.key; });
-    var perCg = {}; // name -> { shifts, hours, byBranch: { bk: { shifts, hours } } }
-    var totalHours = 0, totalShifts = 0, untimed = 0;
-    branchKeys.forEach(function(bk){
-      var days = roster[bk] || {};
-      Object.keys(days).forEach(function(k){
-        if (k < start || k > end) return; // 區間含頭尾
-        days[k].forEach(function(e){
-          if (cgFilter && e.name !== cgFilter) return;
-          var h = entryHours(e);
-          if (h === null){ untimed++; return; } // 有排班但沒登記時間，不計入時數
-          if (!perCg[e.name]) perCg[e.name] = { shifts:0, hours:0, byBranch:{} };
-          var rec = perCg[e.name];
-          rec.shifts++; rec.hours += h;
-          if (!rec.byBranch[bk]) rec.byBranch[bk] = { shifts:0, hours:0 };
-          rec.byBranch[bk].shifts++; rec.byBranch[bk].hours += h;
-          totalShifts++; totalHours += h;
-        });
-      });
-    });
-    var names = Object.keys(perCg).sort(function(a,b){ return perCg[b].hours - perCg[a].hours; });
-    if (!names.length && !untimed){
-      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的排班紀錄。</p>';
-      return;
-    }
-    var csvRows = [];
-    names.forEach(function(n){
-      var rec = perCg[n];
-      BRANCHES.forEach(function(br){
-        var bb = rec.byBranch[br.key];
-        if (bb) csvRows.push({ caregiver:n, branch:br.name, shifts:bb.shifts, hours:bb.hours });
-      });
-    });
-    whCsvData = csvRows.length ? { start:start, end:end, rows:csvRows, totalShifts:totalShifts, totalHours:totalHours } : null;
-    setCsvBtn("whCsvBtn", !!whCsvData);
-    var html = '<div class="stats-total"><span class="big">'+fmtHours(totalHours)+'</span><span class="unit">小時總計</span>'
-      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalShifts+' 班</span></div>';
-    names.forEach(function(n){
-      var rec = perCg[n];
-      html += '<div class="stats-row"><span class="cg-name">'+esc(n)+'</span>';
-      if (!branchFilter){
-        var parts = [];
-        BRANCHES.forEach(function(br){
-          var bb = rec.byBranch[br.key];
-          if (bb) parts.push(br.name+" "+bb.shifts+" 班・"+fmtHours(bb.hours)+" 小時");
-        });
-        if (parts.length) html += '<span class="cg-branch">'+esc(parts.join("　｜　"))+'</span>';
-      }
-      html += '<span class="cg-figures">'+rec.shifts+' 班　共 <b>'+fmtHours(rec.hours)+'</b> 小時</span></div>';
-    });
-    if (untimed) html += '<p class="stats-note">另有 '+untimed+' 筆排班未登記時間，未計入時數。</p>';
-    out.innerHTML = html;
-  }
-
-  /* ---------- fee stats (front-end only, from the loaded bookings) ---------- */
-  // 計算規則：住宿類預約優先用後端分攤明細——feeNights 裡落在區間（含頭尾）內的
-  // 每個日期各加 feePerNight，feeRemDate（退房日）落在區間時加 feeRem（零頭安親費＋加購）；
-  // 區間內有任何金額就算 1 筆，不需等退住即可即時計算。
-  // feeNights 為 null（舊資料／非住宿）時才沿用舊法：總金額依晚數比例分攤——
-  // 總晚數 N＝結束日期減開始日期的天數（小於 1 以 1 計），計入金額＝總金額 × 區間內晚數 ÷ N
-  // （四捨五入到整數元）；區間內晚數大於 0 才計入筆數（算 1 筆）。
-  // 安親與其他服務維持原本規則：開始日期落在區間內才整筆計入。
-  // 安親有 dealPrice（優惠價＝實際收入）時改用 dealPrice；住宿的 feeNights／
-  // feePerNight／feeRem 後端已內含優惠價計算，前端照舊使用，不再另外套 dealPrice。
-  // 其餘金額優先用 finalTotal（確認金額／實際結算），沒有才用 total（原報價）；
-  // 狀態含「取消」「拒絕」「未到」不計入（normalize 已先排除，這裡再保險檢查一次）；
-  // 服務文字含「住宿」歸住宿、含「安親」歸安親，其餘歸「其他」（有金額時才顯示）。
-  function feeCategory(service){
-    var s = String(service || "");
-    if (s.indexOf("住宿") >= 0) return "lodge";
-    if (s.indexOf("安親") >= 0) return "day";
-    return "other";
-  }
-  function feeAmount(b){
-    if (b.finalTotal !== null && b.finalTotal !== undefined) return b.finalTotal;
-    if (b.total !== null && b.total !== undefined) return b.total;
-    return null;
-  }
-  function calcFees(){
-    var start = document.getElementById("feeStart").value;
-    var end = document.getElementById("feeEnd").value;
-    var branchFilter = document.getElementById("feeBranch").value;
-    var out = document.getElementById("feeResult");
-    feeCsvData = null; setCsvBtn("feeCsvBtn", false);
-    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
-    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
-    var cats = {
-      lodge:{ label:"住宿", count:0, amount:0 },
-      day:{ label:"安親", count:0, amount:0 },
-      other:{ label:"其他", count:0, amount:0, hasAmount:false }
-    };
-    var perBranch = {}; // bk -> { count, amount }
-    var totalCount = 0, totalAmount = 0;
-    bookings.forEach(function(b){
-      if (branchFilter && b.branch !== branchFilter) return;
-      var st = String(b.status || "");
-      if (st.indexOf("取消") >= 0 || st.indexOf("拒絕") >= 0 || st.indexOf("未到") >= 0) return;
-      var amt = feeAmount(b);
-      var catKey = feeCategory(b.service);
-      var counted = false, addAmt = null; // addAmt: 本筆計入的金額（住宿為按晚數比例分攤後的金額）
-      if (catKey === "lodge" && Array.isArray(b.feeNights)){
-        // 住宿（新分攤）：晚費逐晚歸該晚日期，零頭＋加購歸退房日；區間內有任何金額就算 1 筆
-        var feeSum = 0;
-        var perNight = (b.feePerNight !== null && b.feePerNight !== undefined) ? b.feePerNight : 0;
-        b.feeNights.forEach(function(kk){
-          if (kk >= start && kk <= end) feeSum += perNight;
-        });
-        if (b.feeRemDate && b.feeRemDate >= start && b.feeRemDate <= end){
-          feeSum += (b.feeRem !== null && b.feeRem !== undefined) ? b.feeRem : 0;
-        }
-        if (feeSum !== 0){
-          counted = true;
-          addAmt = feeSum;
-        }
-      } else if (catKey === "lodge"){
-        // 住宿（舊資料，feeNights 為 null）：照晚數比例分攤，即時計算，不需等退住
-        var sDay = new Date(b.startInfo.date.getFullYear(), b.startInfo.date.getMonth(), b.startInfo.date.getDate());
-        var eDay = new Date(b.endInfo.date.getFullYear(), b.endInfo.date.getMonth(), b.endInfo.date.getDate());
-        var totalNights = Math.round((eDay.getTime() - sDay.getTime()) / 86400000);
-        if (totalNights < 1) totalNights = 1;
-        // 晚的日期範圍：start ≤ 晚日期 < end；結束日不晚於開始日時，以開始日當作唯一一晚
-        var nightEnd = eDay > sDay ? eDay
-          : new Date(sDay.getFullYear(), sDay.getMonth(), sDay.getDate()+1);
-        var inRange = 0, guard = 0;
-        var cur = new Date(sDay);
-        while (cur < nightEnd && guard < 370){
-          var kk = dateKey(cur);
-          if (kk >= start && kk <= end) inRange++;
-          cur.setDate(cur.getDate()+1);
-          guard++;
-        }
-        if (inRange > 0){
-          counted = true;
-          if (amt !== null) addAmt = Math.round(amt * inRange / totalNights);
-        }
-      } else {
-        // 安親與其他：開始日期落在區間內才整筆計入
-        // 安親有優惠價時以優惠價（實際收入）計，否則照舊用確認金額／原報價
-        var sk = dateKey(b.startInfo.date);
-        if (sk >= start && sk <= end){
-          counted = true;
-          addAmt = (catKey === "day" && b.dealPrice !== null && b.dealPrice !== undefined) ? b.dealPrice : amt;
-        }
-      }
-      if (!counted) return;
-      var cat = cats[catKey];
-      cat.count++;
-      if (addAmt !== null){
-        cat.amount += addAmt;
-        if (catKey === "other") cat.hasAmount = true;
-        totalAmount += addAmt;
-      }
-      totalCount++;
-      if (!perBranch[b.branch]) perBranch[b.branch] = { count:0, amount:0, lodgeCount:0, lodgeAmt:0, dayCount:0, dayAmt:0, otherCount:0, otherAmt:0 };
-      var pb = perBranch[b.branch];
-      pb.count++;
-      pb[catKey + "Count"]++;
-      if (addAmt !== null){
-        pb.amount += addAmt;
-        pb[catKey + "Amt"] += addAmt;
-      }
-    });
-    if (!totalCount){
-      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的預約。</p>';
-      return;
-    }
-    var feeBranchRows = [];
-    BRANCHES.forEach(function(br){
-      var pb2 = perBranch[br.key];
-      if (pb2) feeBranchRows.push({ branch:br.name, lodgeCount:pb2.lodgeCount, lodgeAmt:pb2.lodgeAmt, dayCount:pb2.dayCount, dayAmt:pb2.dayAmt, otherCount:pb2.otherCount, otherAmt:pb2.otherAmt, amount:pb2.amount });
-    });
-    feeCsvData = { start:start, end:end, rows:feeBranchRows,
-      totals:{ lodgeCount:cats.lodge.count, lodgeAmt:cats.lodge.amount, dayCount:cats.day.count, dayAmt:cats.day.amount, otherCount:cats.other.count, otherAmt:cats.other.amount, amount:totalAmount },
-      hasOther: cats.other.hasAmount };
-    setCsvBtn("feeCsvBtn", true);
-    var html = '<div class="stats-total"><span class="big">'+fmtMoney(totalAmount)+'</span><span class="unit">元總計</span>'
-      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalCount+' 筆</span></div>';
-    ["lodge","day"].forEach(function(key){
-      var c = cats[key];
-      html += '<div class="stats-row"><span class="cg-name">'+c.label+'</span>'
-        + '<span class="cg-figures">'+c.count+' 筆　共 <b>'+fmtMoney(c.amount)+'</b> 元</span></div>';
-    });
-    if (cats.other.hasAmount){
-      html += '<div class="stats-row"><span class="cg-name">其他</span>'
-        + '<span class="cg-figures">'+cats.other.count+' 筆　共 <b>'+fmtMoney(cats.other.amount)+'</b> 元</span></div>';
-    }
-    if (!branchFilter){
-      BRANCHES.forEach(function(br){
-        var pb = perBranch[br.key];
-        if (!pb) return;
-        html += '<div class="stats-row"><span class="cg-name">'+esc(br.name)+'小計</span>'
-          + '<span class="cg-figures">'+pb.count+' 筆　共 <b>'+fmtMoney(pb.amount)+'</b> 元</span></div>';
-      });
-    }
-    out.innerHTML = html;
-  }
-
-  /* ---------- 店家 PIN 閘門（排班設定＋工時／費用統計共用解鎖） ---------- */
-  // PIN 不寫死在頁面：輸入後以 POST {action:'checkPin', pin} 向後端驗證，
-  // 後端回 {ok:true} 才同時顯示排班表單、多選排班、排班編輯／刪除與兩個統計區塊；
-  // 任一處解鎖整頁工作階段都有效，重新整理才再鎖。失敗或連不上就維持隱藏並顯示錯誤。
-  function setUnlockMsg(mode, text){
-    var el = document.getElementById("statsUnlockMsg");
-    if (!el) return;
-    el.className = "unlock-msg" + (text ? " show " + mode : "");
-    el.textContent = text || "";
-  }
+  /* ---------- 排班設定 PIN 閘門（統計已搬到 stats.html 管理者頁） ---------- */
   function showStaffPanels(){
     staffUnlocked = true;
-    var bar = document.getElementById("statsUnlockBar");
-    if (bar) bar.style.display = "none";
-    var wh = document.getElementById("statsPanel");
-    if (wh) wh.style.display = "";
-    var fee = document.getElementById("feePanel");
-    if (fee) fee.style.display = "";
-    refreshStatsCaregivers();
-    // 若正開著某筆預約的操作表單，只補上排班區與多選開關，不整頁重繪以免清掉輸入中的內容；
-    // 照顧者旁的編輯／刪除會在下一次 render 時出現。
-    var anyOpen = Object.keys(expandedTimes).length || Object.keys(expandedEdit).length || Object.keys(expandedDiary).length;
-    if (anyOpen){
-      renderRosterArea();
-      document.getElementById("multiToggle").style.display = "";
-      syncEditor();
-      renderMultiPanel();
-    } else {
-      render();
-    }
+    render();
   }
   function tryUnlockStaff(pin, isAuto, source){
     if (staffUnlocked || staffUnlockBusy || !pin) return;
     staffUnlockBusy = true;
-    var btn = document.getElementById(source === "roster" ? "rosterUnlockBtn" : "statsUnlockBtn");
+    var btn = document.getElementById("rosterUnlockBtn");
     if (btn && !isAuto) btn.disabled = true;
-    if (!isAuto){
-      if (source === "roster") setRosterUnlockMsg("info", "正在驗證 PIN…");
-      else setUnlockMsg("info", "正在驗證 PIN…");
-    }
+    if (!isAuto) setRosterUnlockMsg("info", "正在驗證 PIN…");
     fetch(ENDPOINT, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
@@ -2672,31 +2290,19 @@
       staffUnlockBusy = false;
       if (btn) btn.disabled = false;
       if (parsed && parsed.ok){
-        sessionPin = pin; // 與其他 PIN 功能共用本次瀏覽的 PIN
+        sessionPin = pin;
         showStaffPanels();
       } else if (!isAuto){
         var errText = (parsed && (parsed.error || parsed.message)) ? String(parsed.error || parsed.message) : "";
-        var msg = errText ? ("解鎖失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "")) : "PIN 不正確，請再試一次。";
-        if (source === "roster") setRosterUnlockMsg("err", msg);
-        else setUnlockMsg("err", msg);
+        setRosterUnlockMsg("err", errText ? ("解鎖失敗：" + errText) : "PIN 不正確，請再試一次。");
       }
     })
     .catch(function(){
       staffUnlockBusy = false;
       if (btn) btn.disabled = false;
-      if (!isAuto){
-        if (source === "roster") setRosterUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
-        else setUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
-      }
+      if (!isAuto) setRosterUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
     });
   }
-  function unlockStats(){
-    var input = document.getElementById("statsPin");
-    var pin = input ? input.value.trim() : "";
-    if (!pin){ setUnlockMsg("err", "請先輸入店家 PIN。"); return; }
-    tryUnlockStaff(pin, false, "stats");
-  }
-
   function render(){
     document.getElementById("monthTitle").textContent = viewYear+" 年 "+monthNames[viewMonth];
     var idx = buildIndex();
@@ -2706,12 +2312,6 @@
     document.getElementById("multiToggle").style.display = staffUnlocked ? "" : "none";
     syncEditor();
     renderMultiPanel();
-    refreshStatsCaregivers();
-    // 店家功能自動解鎖：本次瀏覽已在其他功能輸入過 PIN 時，用該 PIN 自動驗證一次，成功就直接解鎖排班與統計
-    if (!staffUnlocked && sessionPin && staffAutoPin !== sessionPin){
-      staffAutoPin = sessionPin;
-      tryUnlockStaff(sessionPin, true, "stats");
-    }
     // bind day clicks
     var cells = document.querySelectorAll(".day-cell");
     for (var i=0;i<cells.length;i++){
@@ -2801,21 +2401,6 @@
     multiMode = !multiMode;
     setSaveStatus("", "");
     render();
-  });
-  // 工時統計：預設區間為本月 1 日到今天，按「計算」才依目前篩選重算。
-  document.getElementById("whStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
-  document.getElementById("whEnd").value = dateKey(today);
-  document.getElementById("whCalcBtn").addEventListener("click", calcWorkHours);
-  // 費用統計：預設區間同工時統計（本月 1 日到今天），按「計算」才依目前篩選計算。
-  document.getElementById("feeStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
-  document.getElementById("feeEnd").value = dateKey(today);
-  document.getElementById("feeCalcBtn").addEventListener("click", calcFees);
-  document.getElementById("whCsvBtn").addEventListener("click", downloadWhCsv);
-  document.getElementById("feeCsvBtn").addEventListener("click", downloadFeeCsv);
-  // 店家統計解鎖：按「解鎖」或在 PIN 欄按 Enter 送出驗證（與排班設定共用解鎖狀態）。
-  document.getElementById("statsUnlockBtn").addEventListener("click", unlockStats);
-  document.getElementById("statsPin").addEventListener("keydown", function(ev){
-    if (ev.key === "Enter") unlockStats();
   });
   render();
   // 整頁 PIN 鎖：驗證通過前不載入任何預約資料；解鎖用的 PIN 沿用到排班／統計等店家功能

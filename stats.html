@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex,nofollow" />
+<title>汪喵寵物旅館 ・ 店家統計（管理者）</title>
+<style>
+  :root{
+    --bg:#FFF8EE;
+    --surface:#FFFFFF;
+    --surface-soft:#FFF3E2;
+    --ink:#43302A;
+    --ink-soft:#7A6259;
+    --line:#F0DFC9;
+    --orange:#E8862E;
+    --orange-deep:#C96A14;
+    --orange-soft:#FDEBD3;
+    --green:#7FA832;
+    --green-deep:#5E8220;
+    --green-soft:#EDF4DC;
+    --brown:#5B4232;
+    --danger:#C0453A;
+    --shadow:0 6px 22px rgba(120,72,20,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#241B16;
+      --surface:#322620;
+      --surface-soft:#3A2C22;
+      --ink:#F5E9DC;
+      --ink-soft:#C9AE9C;
+      --line:#4E3B2E;
+      --orange:#F09A4A;
+      --orange-deep:#F5AC63;
+      --orange-soft:#4A3420;
+      --green:#A5C765;
+      --green-deep:#B9D684;
+      --green-soft:#39432A;
+      --brown:#E8CDB4;
+      --shadow:0 6px 22px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    line-height:1.55;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 56px;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    padding:14px 20px;box-shadow:var(--shadow);
+  }
+  header.top img.logo{width:74px;height:60px;object-fit:contain;border-radius:12px;background:#fff;}
+  .title-block h1{margin:0;font-size:1.55rem;font-weight:900;letter-spacing:.02em;color:var(--brown);}
+  .title-block p{margin:2px 0 0;color:var(--ink-soft);font-size:.92rem;}
+  .home-link{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    min-height:2.5rem;padding:8px 18px;border-radius:999px;
+    background:var(--orange);color:#fff;text-decoration:none;
+    font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .home-link:hover{background:var(--orange-deep);color:#fff;}
+  .status-badge{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+    font-size:.88rem;font-weight:700;padding:8px 14px;border-radius:999px;
+    background:var(--surface-soft);border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .status-badge .dot{width:10px;height:10px;border-radius:50%;background:#B9A08D;flex:none;}
+  .status-badge.live{color:var(--green-deep);background:var(--green-soft);border-color:transparent;}
+  .status-badge.live .dot{background:var(--green);}
+  .status-badge.error{color:var(--danger);background:var(--orange-soft);border-color:transparent;}
+  .status-badge.error .dot{background:var(--danger);}
+
+  .error-banner{
+    display:none;margin-top:14px;background:var(--orange-soft);color:var(--orange-deep);
+    border-radius:14px;padding:12px 16px;font-size:.95rem;font-weight:700;
+  }
+  .error-banner.show{display:block;}
+
+  /* ---------- month nav ---------- */
+  .month-nav{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:18px 0 16px;
+  }
+  .month-nav h2{margin:0;font-size:1.5rem;font-weight:900;color:var(--brown);min-width:9.5em;}
+  .nav-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 18px;font-size:.95rem;font-weight:700;
+  }
+  .nav-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .nav-btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .nav-btn.primary:hover{background:var(--orange-deep);color:#fff;}
+  .nav-btn.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .nav-btn.active:hover{background:var(--orange-deep);color:#fff;}
+  .legend{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft);align-items:center;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:4px;display:inline-block;}
+  .swatch.lodge{background:var(--orange);}
+  .swatch.day{background:var(--green);}
+
+  /* ---------- calendars ---------- */
+  .calendars{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:900px){.calendars{grid-template-columns:1fr;}}
+
+  .cal-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .cal-head{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    padding:16px 18px 10px;
+  }
+  .cal-head h3{margin:0;font-size:1.25rem;font-weight:900;}
+  .cal-head .branch-tag{
+    font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;
+  }
+  .tag-xindian{background:var(--orange);}
+  .tag-yonghe{background:var(--green);}
+  .cal-head .month-total{margin-left:auto;font-size:.88rem;color:var(--ink-soft);font-weight:700;}
+  .cal-head .month-total b{color:var(--ink);font-size:1.05rem;}
+
+  .weekday-row,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .weekday-row{padding:4px 8px 6px;}
+  .weekday-row div{text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-soft);padding:2px 0;}
+  .weekday-row div.sun{color:var(--danger);}
+  .weekday-row div.sat{color:var(--green-deep);}
+  .cal-grid{padding:0 8px 12px;gap:4px;}
+
+  .day-cell{
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    min-height:96px;padding:6px 7px;text-align:left;width:100%;min-width:0;
+    display:flex;flex-direction:column;gap:3px;color:var(--ink);
+    font-family:inherit;
+  }
+  .day-cell:hover{border-color:var(--orange);}
+  .day-cell.other-month{opacity:.42;background:var(--surface-soft);}
+  .day-cell.today{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange);}
+  .day-cell.selected{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green);background:var(--green-soft);}
+  .day-cell.multi-picked{border-color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange);background:var(--orange-soft);}
+  .day-cell.multi-picked .day-num{color:var(--orange-deep);}
+  .day-top-right{display:inline-flex;align-items:center;gap:4px;}
+  .pick-badge{
+    font-size:.72rem;font-weight:900;background:var(--orange);color:#fff;
+    border-radius:999px;padding:1px 7px;white-space:nowrap;line-height:1.5;
+  }
+  .day-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .day-num{font-weight:900;font-size:.95rem;}
+  .day-cell.today .day-num{color:var(--orange-deep);}
+  .count-badge{
+    font-size:.72rem;font-weight:900;background:var(--brown);color:#fff;
+    border-radius:999px;padding:1px 8px;white-space:nowrap;
+  }
+  .pet-names{display:flex;flex-direction:column;gap:2px;overflow:hidden;min-width:0;width:100%;}
+  .pet-chip{
+    font-size:.78rem;font-weight:700;border-radius:6px;padding:1px 6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;
+  }
+  .pet-chip.lodge{background:var(--orange-soft);color:var(--orange-deep);}
+  .pet-chip.day{background:var(--green-soft);color:var(--green-deep);}
+  .more-line{font-size:.75rem;color:var(--ink-soft);font-weight:700;padding-left:2px;}
+  .caregiver-line{
+    display:block;max-width:100%;
+    font-size:.68rem;font-weight:700;color:var(--brown);line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:1px 2px 0;
+  }
+  @media (max-width:560px){
+    .day-cell{min-height:82px;padding:5px 5px;}
+    .pet-chip{font-size:.7rem;padding:0 4px;}
+    .count-badge{font-size:.66rem;padding:1px 6px;}
+    .caregiver-line{font-size:.62rem;}
+  }
+
+  /* ---------- detail ---------- */
+  .detail{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .detail h3{margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--brown);}
+  .detail .hint{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+  .detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:900px){.detail-cols{grid-template-columns:1fr;}}
+  .detail-branch{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-soft);}
+  .detail-branch h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .detail-branch h4 .n{margin-left:auto;font-size:.85rem;color:var(--ink-soft);font-weight:700;}
+  .group-title{font-size:.85rem;font-weight:900;margin:12px 0 6px;display:flex;align-items:center;gap:6px;}
+  .group-title:first-of-type{margin-top:0;}
+  .booking-row{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:8px;
+    transition:border-color .3s,box-shadow .3s;
+  }
+  .booking-row.highlight{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft);}
+  @media (prefers-reduced-motion: reduce){.booking-row{transition:none;}}
+  .bk-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .waive-tag{
+    font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;
+    background:var(--orange-soft);color:var(--orange-deep);
+  }
+  .booking-row .pet-name{font-weight:900;font-size:1.05rem;}
+  .bk-list{list-style:none;margin:6px 0 0;padding:0;font-size:.9rem;}
+  .bk-list li{display:flex;gap:8px;align-items:baseline;padding:1px 0;min-width:0;}
+  .bk-list .bk-k{flex:none;min-width:4.2em;color:var(--ink-soft);font-weight:800;font-size:.82rem;}
+  .bk-list .bk-v{min-width:0;overflow-wrap:anywhere;}
+  .bk-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .day-caregiver{
+    margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:7px 12px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .cg-actions{margin-left:auto;display:inline-flex;gap:6px;flex:none;}
+  .cg-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:800;min-height:1.9rem;
+  }
+  .cg-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .cg-btn.danger{background:transparent;color:var(--danger);}
+  .cg-btn.danger:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .roster-del-confirm{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;margin:0 0 10px;
+  }
+  .roster-del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .roster-del-msg{display:block;margin:0 0 10px;flex-basis:auto;}
+  .status-pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:auto;}
+  .st-pending{background:var(--orange-soft);color:var(--orange-deep);}
+  .st-ok{background:var(--green-soft);color:var(--green-deep);}
+  .st-other{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
+  .empty-note{color:var(--ink-soft);font-size:.9rem;padding:6px 2px;}
+
+  /* ---------- actual times (per booking) ---------- */
+  .actual-tag{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--green-soft);color:var(--green-deep);
+  }
+  .actual-tag.out{background:var(--orange-soft);color:var(--orange-deep);}
+  .edit-times-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .edit-times-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .times-editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .te-price{margin:0 0 10px;font-size:.92rem;font-weight:800;color:var(--brown);}
+  .te-price .settle{color:var(--green-deep);}
+  .te-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.te-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.te-grid{grid-template-columns:1fr;}}
+  .te-waive{
+    display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:2.25rem;
+    font-size:.9rem;font-weight:800;color:var(--brown);cursor:pointer;
+  }
+  .te-waive input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--orange);cursor:pointer;}
+  .te-deal{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px;}
+  .te-deal .field{flex:1 1 180px;max-width:280px;}
+  .te-deal-save{padding:8px 18px;font-size:.9rem;}
+  .times-editor .save-status{margin-top:10px;}
+
+  /* ---------- edit booking form (per booking) ---------- */
+  .edit-booking-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .edit-booking-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .booking-editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .be-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.be-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.be-grid{grid-template-columns:1fr;}}
+  .be-actions{margin-top:10px;}
+  .booking-editor .save-status{margin-top:10px;}
+
+  /* ---------- care diary (per booking) ---------- */
+  .diary-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .diary-btn:hover{border-color:var(--green);color:var(--green-deep);}
+  .diary-form{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .diary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.diary-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.diary-grid{grid-template-columns:1fr;}}
+  .field textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;line-height:1.5;resize:vertical;
+  }
+  .field textarea:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .diary-actions{margin-top:10px;}
+  .diary-form .save-status{margin-top:10px;}
+
+  /* ---------- check-in / check-out (per booking) ---------- */
+  .ci-btn{
+    border:1px solid var(--green);background:var(--green-soft);color:var(--green-deep);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .ci-btn:hover{background:var(--green);color:#fff;}
+  .ci-btn.go{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .ci-btn.go:hover{background:var(--orange-deep);}
+  .ci-tag{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--green-soft);color:var(--green-deep);
+  }
+  .ci-tag.done{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
+  .ci-pin{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .ci-pin input{
+    border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);
+    color:var(--ink);padding:4px 12px;font-size:.85rem;font-family:inherit;width:9.5em;min-height:2rem;
+  }
+  .ci-pin input:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .ci-msg{flex-basis:100%;font-size:.85rem;font-weight:700;}
+  .ci-msg.ok{color:var(--green-deep);}
+  .ci-msg.err{color:var(--danger);}
+  .ci-msg.info{color:var(--ink-soft);}
+
+  /* ---------- delete booking (per booking) ---------- */
+  .del-btn{
+    border:1px solid var(--line);background:transparent;color:var(--danger);
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;min-height:2rem;
+  }
+  .del-btn:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .del-confirm{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .del-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .del-do{
+    border:1px solid var(--danger);background:var(--danger);color:#fff;
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-do:hover{background:#A5382E;}
+  .del-do:disabled{opacity:.55;cursor:wait;}
+  .del-cancel{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-cancel:hover{border-color:var(--orange);color:var(--orange-deep);}
+
+  /* ---------- roster editor ---------- */
+  .roster-editor{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:16px 18px;
+  }
+  .roster-editor h4{margin:0 0 4px;font-size:1.1rem;font-weight:900;color:var(--brown);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .roster-editor .lock-tag{
+    font-size:.75rem;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);
+    border-radius:999px;padding:2px 10px;
+  }
+  .roster-editor p.desc{margin:0 0 12px;color:var(--ink-soft);font-size:.88rem;}
+  .editor-grid{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:end;
+  }
+  @media (max-width:900px){.editor-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.editor-grid{grid-template-columns:1fr;}}
+  .field label{display:block;font-size:.82rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;}
+  .field input,.field select{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .save-btn{
+    background:var(--orange);color:#fff;border:none;border-radius:999px;
+    padding:10px 22px;font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .save-btn:hover{background:var(--orange-deep);}
+  .save-btn:disabled{opacity:.55;cursor:wait;}
+  .quick-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  .quick-names .qn-label{font-size:.82rem;color:var(--ink-soft);font-weight:700;}
+  .qn-chip{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;min-height:2rem;
+  }
+  .qn-chip:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .qn-chip.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .save-status{margin:12px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .save-status.show{display:block;}
+  .save-status.ok{color:var(--green-deep);}
+  .save-status.err{color:var(--danger);}
+
+  /* ---------- multi-select panel ---------- */
+  .multi-panel{
+    display:none;border:1px dashed var(--orange);border-radius:12px;
+    background:var(--surface-soft);padding:12px 14px;margin-bottom:14px;
+  }
+  .multi-panel.show{display:block;}
+  .multi-panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .multi-panel-head .mp-title{font-weight:900;color:var(--brown);font-size:.95rem;}
+  .clear-all-btn{
+    margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--danger);
+    border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .clear-all-btn:hover{border-color:var(--danger);}
+  .date-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .date-chip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;
+    border-radius:999px;padding:3px 6px 3px 12px;font-size:.85rem;font-weight:800;
+  }
+  .date-chip button{
+    border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;
+    width:20px;height:20px;min-height:20px;line-height:1;font-size:.85rem;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;
+  }
+  .date-chip button:hover{background:rgba(255,255,255,.45);}
+  .multi-empty{color:var(--ink-soft);font-size:.88rem;}
+  .roster-editor.multi-on #dateField{display:none;}
+  .roster-editor.multi-on .editor-grid{grid-template-columns:repeat(5,minmax(0,1fr)) auto;}
+  @media (max-width:900px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr;}}
+
+  /* ---------- work-hours stats ---------- */
+  .stats-panel{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .stats-panel h3{margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--brown);}
+  .stats-panel .hint{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.stats-grid{grid-template-columns:1fr;}}
+  .stats-result{margin-top:16px;}
+  .stats-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .stats-total .big{font-size:2.2rem;font-weight:900;color:var(--orange-deep);line-height:1.1;}
+  .stats-total .unit{font-size:1rem;font-weight:800;color:var(--ink-soft);}
+  .stats-total .meta{font-size:.9rem;color:var(--ink-soft);font-weight:700;}
+  .stats-row{
+    display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    padding:9px 12px;margin-bottom:6px;
+  }
+  .stats-row .cg-name{font-weight:900;font-size:1rem;}
+  .stats-row .cg-branch{font-size:.82rem;font-weight:700;color:var(--ink-soft);}
+  .stats-row .cg-figures{margin-left:auto;font-weight:800;white-space:nowrap;}
+  .stats-row .cg-figures b{color:var(--orange-deep);font-size:1.05rem;}
+  .stats-note{margin:10px 0 0;font-size:.9rem;font-weight:700;color:var(--orange-deep);}
+  .stats-err{margin:0;font-size:.92rem;font-weight:700;color:var(--danger);}
+  .stats-empty{margin:0;color:var(--ink-soft);font-size:.92rem;}
+
+  /* ---------- fee stats ---------- */
+  .fee-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.fee-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.fee-grid{grid-template-columns:1fr;}}
+  .fee-note{margin:14px 0 0;font-size:.8rem;color:var(--ink-soft);line-height:1.6;}
+
+  /* ---------- stats unlock bar ---------- */
+  .unlock-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;}
+  .unlock-row .field{flex:1 1 220px;}
+  .unlock-msg{margin:10px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .unlock-msg.show{display:block;}
+  .unlock-msg.err{color:var(--danger);}
+  .unlock-msg.info{color:var(--ink-soft);}
+
+  /* ---------- today overview（併入日明細頂部） ---------- */
+  .today-overview{
+    margin:0 0 16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface-soft);padding:14px 16px;
+  }
+  .today-overview h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;color:var(--brown);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .today-overview h4 .today-date{font-size:.88rem;font-weight:700;color:var(--ink-soft);}
+  .today-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:900px){.today-cols{grid-template-columns:1fr;}}
+  .today-branch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);}
+  .today-branch h5{margin:0 0 8px;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .today-group{margin-bottom:10px;}
+  .today-group:last-child{margin-bottom:0;}
+  .today-group-title{font-size:.85rem;font-weight:900;margin:0 0 4px;color:var(--brown);}
+  .today-list{list-style:none;margin:0;padding:0;}
+  .today-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:1px 0;}
+  .today-name{
+    border:none;background:none;padding:2px 2px;margin:0 -2px;font:inherit;font-weight:900;
+    color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px;min-height:2rem;
+  }
+  .today-name:hover{color:var(--brown);}
+  .today-meta{color:var(--ink-soft);font-size:.86rem;}
+  .today-empty{color:var(--ink-soft);font-size:.9rem;margin:0;padding:2px 2px 4px;}
+
+  /* ---------- roster lock row ---------- */
+  .roster-lock{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:12px 16px;
+  }
+  .roster-lock-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    background:none;border:none;padding:6px 2px;text-align:left;
+    font-size:1.05rem;font-weight:900;color:var(--brown);
+  }
+  .roster-lock-btn span{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
+  .roster-lock-btn:hover{color:var(--orange-deep);}
+  .roster-lock-head{font-size:1.05rem;font-weight:900;color:var(--brown);margin-bottom:10px;}
+  .ci-msg{display:block;margin-top:8px;}
+
+  /* ---------- no-show ---------- */
+  .noshow-tag{
+    font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;
+    background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);
+  }
+  .noshow-tag.warn{background:var(--orange-soft);color:var(--danger);border-color:var(--danger);}
+  .noshow-btn{
+    border:1px dashed var(--line);background:transparent;color:var(--ink-soft);
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;min-height:2rem;
+  }
+  .noshow-btn:hover{border-color:var(--ink-soft);color:var(--ink);}
+
+  /* ---------- CSV download ---------- */
+  .csv-row{margin-top:12px;}
+  .csv-btn{
+    border:1px solid var(--orange);background:var(--surface);color:var(--orange-deep);
+    border-radius:999px;padding:8px 20px;font-size:.9rem;font-weight:800;min-height:2.4rem;
+  }
+  .csv-btn:hover:not(:disabled){background:var(--orange-soft);}
+  .csv-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:var(--ink-soft);}
+
+  footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
+</style>
+</head>
+<body>
+<div id="pageLock" style="position:fixed;inset:0;background:#f7f1e5;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fffdf7;border:1px solid #e5d9c3;border-radius:16px;padding:36px 28px;text-align:center;max-width:360px;width:100%">
+    <div style="font-size:40px">🔒</div>
+    <h2 style="margin:8px 0 4px;color:#4a3428">汪喵寵物旅館 ・ 店家統計</h2>
+    <p style="color:#8a7a6a;font-size:14px;margin:0">管理者專用，請輸入管理者 PIN</p>
+    <input id="pagePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="font-size:20px;text-align:center;letter-spacing:8px;width:180px;padding:10px;border:2px solid #e5d9c3;border-radius:10px;margin:16px 0 8px">
+    <div id="pagePinErr" style="color:#b0433a;font-size:14px;min-height:20px"></div>
+    <button id="pageUnlockBtn" type="button" style="background:#e8722a;color:#fff;border:0;border-radius:10px;padding:11px 28px;font-size:16px;cursor:pointer;margin-top:6px">解鎖</button>
+    <div style="margin-top:16px"><a href="calendar.html" style="color:#c85a17;font-size:14px;text-decoration:none">← 雙館行事曆</a></div>
+  </div>
+</div>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>店家統計</h1>
+      <p>工時統計與費用統計，管理者專用。</p>
+    </div>
+    <div class="top-actions">
+      <a class="nav-btn" href="calendar.html" style="text-decoration:none">← 雙館行事曆</a>
+      <button class="nav-btn" id="reloadBtn" type="button">重新讀取</button>
+    </div>
+  </header>
+  <div class="status-row">
+    <span class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">尚未解鎖</span></span>
+  </div>
+
+  <section class="stats-panel" id="statsPanel">
+    <h3>工時統計</h3>
+    <p class="hint">選一段日期區間（開始與結束日期都算在內），可再依照顧者與分店篩選，按「計算」就會用目前已載入的排班資料算出總時數與每位照顧者的明細；不會寫入試算表。</p>
+    <div class="stats-grid">
+      <div class="field">
+        <label for="whStart">開始日期</label>
+        <input type="date" id="whStart" />
+      </div>
+      <div class="field">
+        <label for="whEnd">結束日期</label>
+        <input type="date" id="whEnd" />
+      </div>
+      <div class="field">
+        <label for="whCaregiver">照顧者</label>
+        <select id="whCaregiver">
+          <option value="">全部照顧者</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="whBranch">分店</label>
+        <select id="whBranch">
+          <option value="">全部分店</option>
+          <option value="xindian">新店店</option>
+          <option value="yonghe">永和店</option>
+        </select>
+      </div>
+      <button type="button" class="save-btn" id="whCalcBtn">計算</button>
+    </div>
+    <div class="stats-result" id="whResult" aria-live="polite"></div>
+    <div class="csv-row"><button type="button" class="csv-btn" id="whCsvBtn" disabled>下載 CSV（先按「計算」產生結果）</button></div>
+  </section>
+
+  <section class="stats-panel" id="feePanel" style="display:none">
+    <h3>費用統計</h3>
+    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不會寫入試算表。</p>
+    <div class="fee-grid">
+      <div class="field">
+        <label for="feeStart">開始日期</label>
+        <input type="date" id="feeStart" />
+      </div>
+      <div class="field">
+        <label for="feeEnd">結束日期</label>
+        <input type="date" id="feeEnd" />
+      </div>
+      <div class="field">
+        <label for="feeBranch">分店</label>
+        <select id="feeBranch">
+          <option value="">全部分店</option>
+          <option value="xindian">新店店</option>
+          <option value="yonghe">永和店</option>
+        </select>
+      </div>
+      <button type="button" class="save-btn" id="feeCalcBtn">計算</button>
+    </div>
+    <div class="stats-result" id="feeResult" aria-live="polite"></div>
+    <div class="csv-row"><button type="button" class="csv-btn" id="feeCsvBtn" disabled>下載 CSV（先按「計算」產生結果）</button></div>
+    <p class="fee-note">計算方式：住宿晚費逐晚計入該晚日期，零頭安親費與加購計入退房日，不需等退住；沒有分攤明細的舊資料照晚數比例分攤。安親以當日整筆計入。有設定優惠價的預約以優惠價（實際收入）計入；其餘金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
+  </section>
+  <footer>汪喵寵物旅館 ・ 店家統計（管理者專用）</footer>
+</div>
+<script>
+(function(){
+  "use strict";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzVoXD_E852d0L6qVxcE1NK1AXk19Ij9eyq-JlUWX5tDnQKvLVOVmEyErc4rBWZoptl/exec";
+  var BRANCHES = [
+    { key:"xindian", name:"新店店", match:["新店"], tagClass:"tag-xindian" },
+    { key:"yonghe",  name:"永和店", match:["永和"], tagClass:"tag-yonghe" }
+  ];
+  var EXCLUDED = ["已取消","取消","已拒絕","拒絕","未到","未出席","no-show","noshow","cancelled","canceled","rejected"];
+
+  var today = new Date(); today.setHours(0,0,0,0);
+  var bookings = [];
+  var roster = {};
+  var managerPin = "";
+  var whCsvData = null;
+  var feeCsvData = null;
+  function pad(n){ return (n<10?"0":"")+n; }
+  function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseDateVal(v){
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+    var s = String(v).trim();
+    // ISO / yyyy-mm-dd / yyyy/mm/dd, optionally with time
+    var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    if (m){
+      var d = new Date(+m[1], +m[2]-1, +m[3]);
+      var time = m[4] !== undefined ? pad(+m[4])+":"+m[5] : "";
+      return { date:d, time:time, raw:s };
+    }
+    var t = Date.parse(s);
+    if (!isNaN(t)){ var d2 = new Date(t); return { date:new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()), time:"", raw:s }; }
+    return null;
+  }
+  // Normalize an actual in/out value (backend may return "14:30", an ISO datetime,
+  // or a full date-time string) down to "HH:MM" for <input type="time"> and display.
+  function timeHM(v){
+    if (v === null || v === undefined || v === "") return "";
+    if (v instanceof Date) return isNaN(v.getTime()) ? "" : pad(v.getHours())+":"+pad(v.getMinutes());
+    var s = String(v).trim();
+    var m = s.match(/T(\d{1,2}):(\d{2})/) || s.match(/(\d{1,2}):(\d{2})/);
+    if (m) return pad(+m[1])+":"+m[2];
+    return s.length <= 8 ? s : "";
+  }
+  function fmtRange(b){
+    // human readable stay / session text
+    var s = b.startInfo, e = b.endInfo;
+    function md(info){ if(!info) return ""; var d=info.date; return (d.getMonth()+1)+"/"+d.getDate(); }
+    if (b.type === "lodge"){
+      var txt = md(s) + " 入住 → " + md(e) + " 離開";
+      if (s && s.time) txt += "（" + s.time + " 入館）";
+      return txt;
+    }
+    var t = md(s);
+    if (s && s.time) t += " " + s.time;
+    if (e && e.time && e.time !== (s && s.time)) t += "–" + e.time;
+    return t;
+  }
+
+  /* ---------- normalize ---------- */
+  function branchKeyOf(name){
+    var s = String(name || "");
+    for (var i=0;i<BRANCHES.length;i++){
+      for (var j=0;j<BRANCHES[i].match.length;j++){
+        if (s.indexOf(BRANCHES[i].match[j]) >= 0) return BRANCHES[i].key;
+      }
+    }
+    return null;
+  }
+  function isLodging(service){
+    var s = String(service || "");
+    return s.indexOf("住宿") >= 0 || /lodg|stay|night/i.test(s);
+  }
+  function isExcluded(status){
+    var s = String(status || "").trim().toLowerCase();
+    if (!s) return false;
+    for (var i=0;i<EXCLUDED.length;i++){ if (s.indexOf(EXCLUDED[i].toLowerCase()) >= 0) return true; }
+    return false;
+  }
+  // First defined, non-null value among alias keys (same alias-tolerant style as petNo).
+  function pickVal(r, keys){
+    for (var i=0;i<keys.length;i++){
+      if (r[keys[i]] !== undefined && r[keys[i]] !== null) return r[keys[i]];
+    }
+    return "";
+  }
+  // Coerce a money value (number or "1,150 元"-style string) to a number, or null.
+  function toNum(v){
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number") return isNaN(v) ? null : v;
+    var n = Number(String(v).replace(/[^0-9.\-]/g, ""));
+    return isNaN(n) ? null : n;
+  }
+  function fmtMoney(n){ return Math.round(n).toLocaleString("zh-TW"); }
+  function normalize(raw){
+    var list = [];
+    if (!raw) return list;
+    var arr = Array.isArray(raw) ? raw : (raw.bookings || raw.data || raw.rows || []);
+    if (!Array.isArray(arr)) return list;
+    arr.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var pet = r.pet || r.petName || r.name || r["毛孩"] || "";
+      var branchRaw = r.branch || r["分店"] || "";
+      var service = r.service || r["服務"] || "";
+      var startRaw = (r.start !== undefined ? r.start : r["開始"]);
+      var endRaw = (r.end !== undefined ? r.end : r["結束"]);
+      var status = r.status || r["狀態"] || "";
+      var caregiver = r.caregiver || r.caregiverName || r.caregiver_name || r["照顧者"] || "";
+      var petNo = r.petNo || r.petNumber || r.pet_no || r["毛孩編號"] || "";
+      var bookingId = pickVal(r, ["bookingId","booking_id","id","預約編號"]);
+      var actualIn = pickVal(r, ["actualIn","actualCheckIn","actualInTime","actual_in","實際到館時間","實際到館"]);
+      var actualOut = pickVal(r, ["actualOut","actualCheckOut","actualOutTime","actual_out","實際離館時間","實際離館"]);
+      var timeIn = pickVal(r, ["timeIn","inTime","bookedIn","預定入館時間","入館時間"]);
+      var timeOut = pickVal(r, ["timeOut","outTime","bookedOut","預定離館時間","離館時間"]);
+      var weight = toNum(pickVal(r, ["weight","petWeight","體重"]));
+      var notes = pickVal(r, ["notes","note","備註"]);
+      var noShowCount = toNum(pickVal(r, ["noShowCount","no_show_count","noshowCount","noShow","未到次數"]));
+      var total = toNum(pickVal(r, ["total","quotedTotal","quoteTotal","quote","originalTotal","原報價","報價","金額"]));
+      var finalTotal = toNum(pickVal(r, ["finalTotal","settledTotal","actualTotal","final_total","實際結算","實際結算金額","結算金額"]));
+      var waiveRaw = pickVal(r, ["waive","逾時安親"]);
+      var waive = waiveRaw === true || waiveRaw === 1 || /^(true|1|yes|y|是)$/i.test(String(waiveRaw).trim());
+      // 優惠價（實際收入）：後端回傳數字或空字串；空字串經 toNum 轉為 null＝未設定（0 視為有設定）
+      var dealPrice = toNum(pickVal(r, ["dealPrice","優惠價"]));
+      // 費用分攤明細（後端 getCalendar）：feeNights 為晚數日期陣列；null／缺漏＝舊資料，費用統計才沿用比例分攤
+      var feeNights = null;
+      if (Array.isArray(r.feeNights)){
+        feeNights = [];
+        r.feeNights.forEach(function(v){
+          var info = parseDateVal(v);
+          if (info) feeNights.push(dateKey(info.date));
+        });
+      }
+      var feePerNight = toNum(r.feePerNight);
+      var feeRem = toNum(r.feeRem);
+      var feeRemInfo = parseDateVal(r.feeRemDate);
+      var feeRemDate = feeRemInfo ? dateKey(feeRemInfo.date) : "";
+      var bk = branchKeyOf(branchRaw);
+      if (!bk || !pet) return;
+      if (isExcluded(status)) return;
+      var sInfo = parseDateVal(startRaw);
+      if (!sInfo) return;
+      var eInfo = parseDateVal(endRaw) || sInfo;
+      var type = isLodging(service) ? "lodge" : "day";
+      var bid = String(bookingId || "").trim();
+      list.push({
+        branch: bk, pet: String(pet), service: String(service),
+        status: String(status || "待確認"), type: type,
+        caregiver: String(caregiver || "").trim(),
+        petNo: String(petNo || "").trim(),
+        bookingId: bid,
+        key: bid ? "id:"+bid : "k:"+bk+"|"+String(pet)+"|"+dateKey(sInfo.date),
+        actualIn: actualIn, actualOut: actualOut,
+        timeIn: timeIn, timeOut: timeOut,
+        weight: weight, notes: String(notes || ""),
+        noShowCount: (noShowCount === null ? 0 : noShowCount),
+        total: total, finalTotal: finalTotal,
+        waive: waive, dealPrice: dealPrice,
+        feeNights: feeNights, feePerNight: feePerNight, feeRem: feeRem, feeRemDate: feeRemDate,
+        startInfo: sInfo, endInfo: eInfo
+      });
+    });
+    return list;
+  }
+
+  // 照顧者排班：對「日期＋分店」，不對單隻寵物。
+  // 端點回傳 roster: [{ date:'yyyy-MM-dd', branch:'新店店'|'永和店', caregiver:'名字',
+  //   startTime:'HH:MM', endTime:'HH:MM', hours:數字 }]（時間欄位可有可無，別名相容）
+  // 本頁內部存成 roster[branchKey][dateKey] = [{ name, start:'HH:MM', end:'HH:MM' }]
+  function normalizeRoster(raw){
+    var map = { xindian:{}, yonghe:{} };
+    if (!raw || !Array.isArray(raw.roster)) return map;
+    raw.roster.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var bk = branchKeyOf(r.branch || r["分店"] || "");
+      var name = String(r.caregiver || r["照顧者"] || "").trim();
+      var dInfo = parseDateVal(r.date !== undefined ? r.date : r["日期"]);
+      if (!bk || !name || !dInfo) return;
+      var k = dateKey(dInfo.date);
+      var start = timeHM(pickVal(r, ["startTime","start_time","shiftStart","開始時間","上班時間"]));
+      var end = timeHM(pickVal(r, ["endTime","end_time","shiftEnd","結束時間","下班時間"]));
+      var hrs = toNum(pickVal(r, ["hours","hour","工時","時數"]));
+      if (!map[bk][k]) map[bk][k] = [];
+      var dup = false;
+      map[bk][k].forEach(function(e){ if (e.name === name) dup = true; });
+      if (!dup) map[bk][k].push({ name:name, start:start, end:end, hours:hrs });
+    });
+    return map;
+  }
+  function rosterEntries(branchKey, k){
+    return (roster[branchKey] && roster[branchKey][k]) || [];
+  }
+  function rosterNames(branchKey, k){
+    return rosterEntries(branchKey, k).map(function(e){ return e.name; });
+  }
+  // 班別時數：由起訖時間計算；結束早於開始視為跨夜（加 24 小時）。缺任一時間回傳 null。
+  function shiftHours(start, end){
+    if (!start || !end) return null;
+    var sp = String(start).split(":"), ep = String(end).split(":");
+    var s = (+sp[0])*60 + (+sp[1] || 0);
+    var e = (+ep[0])*60 + (+ep[1] || 0);
+    var diff = e - s;
+    if (diff < 0) diff += 24*60;
+    return diff/60;
+  }
+  function fmtHours(h){
+    var r = Math.round(h*10)/10;
+    return (r % 1 === 0) ? String(r) : r.toFixed(1);
+  }
+  // 單筆排班的時數：後端有給 hours 就優先用，否則由起訖時間計算（跨夜自動 +24）。
+  function entryHours(e){
+    if (e.hours !== null && e.hours !== undefined && !isNaN(e.hours)) return e.hours;
+    return shiftHours(e.start, e.end);
+  }
+
+  /* ---------- day index ---------- */
+  // map: branchKey -> dateKey -> [bookings]
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  /* ---------- CSV download（工時／費用統計共用） ---------- */
+  function setCsvBtn(id, enabled){
+    var btn = document.getElementById(id);
+    if (!btn) return;
+    btn.disabled = !enabled;
+    btn.textContent = enabled ? "下載 CSV" : "下載 CSV（先按「計算」產生結果）";
+  }
+  function csvCell(v){
+    var s = (v === null || v === undefined) ? "" : String(v);
+    return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  }
+  // UTF-8 BOM 開頭，讓 Excel 直接開啟不亂碼；檔名由呼叫端帶入統計區間日期。
+  function downloadCsv(filename, lines){
+    var text = "\uFEFF" + lines.map(function(row){ return row.map(csvCell).join(","); }).join("\r\n");
+    var blob = new Blob([text], { type:"text/csv;charset=utf-8" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(url); }, 1000);
+  }
+  function downloadWhCsv(){
+    if (!whCsvData || !whCsvData.rows.length) return;
+    var lines = [];
+    lines.push(["工時統計區間", fmtDateFull(whCsvData.start) + " ～ " + fmtDateFull(whCsvData.end)]);
+    lines.push(["照顧者", "分店", "班次數", "總時數"]);
+    whCsvData.rows.forEach(function(r){ lines.push([r.caregiver, r.branch, r.shifts, fmtHours(r.hours)]); });
+    lines.push(["合計", "", whCsvData.totalShifts, fmtHours(whCsvData.totalHours)]);
+    downloadCsv("工時統計_" + whCsvData.start + "_" + whCsvData.end + ".csv", lines);
+  }
+  function downloadFeeCsv(){
+    if (!feeCsvData) return;
+    var hasOther = feeCsvData.hasOther;
+    var header = ["分店", "住宿筆數", "住宿金額", "安親筆數", "安親金額"];
+    if (hasOther){ header.push("其他筆數", "其他金額"); }
+    header.push("總計");
+    function feeRow(name, r){
+      var arr = [name, r.lodgeCount, Math.round(r.lodgeAmt), r.dayCount, Math.round(r.dayAmt)];
+      if (hasOther){ arr.push(r.otherCount, Math.round(r.otherAmt)); }
+      arr.push(Math.round(r.amount));
+      return arr;
+    }
+    var lines = [];
+    lines.push(["費用統計區間", fmtDateFull(feeCsvData.start) + " ～ " + fmtDateFull(feeCsvData.end)]);
+    lines.push(header);
+    feeCsvData.rows.forEach(function(r){ lines.push(feeRow(r.branch, r)); });
+    lines.push(feeRow("總計", feeCsvData.totals));
+    downloadCsv("費用統計_" + feeCsvData.start + "_" + feeCsvData.end + ".csv", lines);
+  }
+
+  /* ---------- work-hours stats (front-end only, from the loaded roster) ---------- */
+  var statsCgCache = "";
+  // 照顧者下拉選項來自已載入的排班名單；名單沒變就不重建，避免蓋掉使用者已選的值。
+  function refreshStatsCaregivers(){
+    var sel = document.getElementById("whCaregiver");
+    if (!sel) return;
+    var names = allCaregiverNames();
+    var sig = names.join("\n");
+    if (sig === statsCgCache) return;
+    statsCgCache = sig;
+    var cur = sel.value;
+    var html = '<option value="">全部照顧者</option>';
+    names.forEach(function(n){ html += '<option value="'+esc(n)+'">'+esc(n)+'</option>'; });
+    sel.innerHTML = html;
+    sel.value = cur;
+    if (sel.value !== cur) sel.value = "";
+  }
+  function fmtDateFull(k){
+    var d = new Date(k+"T00:00:00");
+    return d.getFullYear()+"/"+(d.getMonth()+1)+"/"+d.getDate();
+  }
+  function calcWorkHours(){
+    var start = document.getElementById("whStart").value;
+    var end = document.getElementById("whEnd").value;
+    var cgFilter = document.getElementById("whCaregiver").value;
+    var branchFilter = document.getElementById("whBranch").value;
+    var out = document.getElementById("whResult");
+    whCsvData = null; setCsvBtn("whCsvBtn", false);
+    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
+    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
+    var branchKeys = branchFilter ? [branchFilter] : BRANCHES.map(function(b){ return b.key; });
+    var perCg = {}; // name -> { shifts, hours, byBranch: { bk: { shifts, hours } } }
+    var totalHours = 0, totalShifts = 0, untimed = 0;
+    branchKeys.forEach(function(bk){
+      var days = roster[bk] || {};
+      Object.keys(days).forEach(function(k){
+        if (k < start || k > end) return; // 區間含頭尾
+        days[k].forEach(function(e){
+          if (cgFilter && e.name !== cgFilter) return;
+          var h = entryHours(e);
+          if (h === null){ untimed++; return; } // 有排班但沒登記時間，不計入時數
+          if (!perCg[e.name]) perCg[e.name] = { shifts:0, hours:0, byBranch:{} };
+          var rec = perCg[e.name];
+          rec.shifts++; rec.hours += h;
+          if (!rec.byBranch[bk]) rec.byBranch[bk] = { shifts:0, hours:0 };
+          rec.byBranch[bk].shifts++; rec.byBranch[bk].hours += h;
+          totalShifts++; totalHours += h;
+        });
+      });
+    });
+    var names = Object.keys(perCg).sort(function(a,b){ return perCg[b].hours - perCg[a].hours; });
+    if (!names.length && !untimed){
+      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的排班紀錄。</p>';
+      return;
+    }
+    var csvRows = [];
+    names.forEach(function(n){
+      var rec = perCg[n];
+      BRANCHES.forEach(function(br){
+        var bb = rec.byBranch[br.key];
+        if (bb) csvRows.push({ caregiver:n, branch:br.name, shifts:bb.shifts, hours:bb.hours });
+      });
+    });
+    whCsvData = csvRows.length ? { start:start, end:end, rows:csvRows, totalShifts:totalShifts, totalHours:totalHours } : null;
+    setCsvBtn("whCsvBtn", !!whCsvData);
+    var html = '<div class="stats-total"><span class="big">'+fmtHours(totalHours)+'</span><span class="unit">小時總計</span>'
+      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalShifts+' 班</span></div>';
+    names.forEach(function(n){
+      var rec = perCg[n];
+      html += '<div class="stats-row"><span class="cg-name">'+esc(n)+'</span>';
+      if (!branchFilter){
+        var parts = [];
+        BRANCHES.forEach(function(br){
+          var bb = rec.byBranch[br.key];
+          if (bb) parts.push(br.name+" "+bb.shifts+" 班・"+fmtHours(bb.hours)+" 小時");
+        });
+        if (parts.length) html += '<span class="cg-branch">'+esc(parts.join("　｜　"))+'</span>';
+      }
+      html += '<span class="cg-figures">'+rec.shifts+' 班　共 <b>'+fmtHours(rec.hours)+'</b> 小時</span></div>';
+    });
+    if (untimed) html += '<p class="stats-note">另有 '+untimed+' 筆排班未登記時間，未計入時數。</p>';
+    out.innerHTML = html;
+  }
+
+  /* ---------- fee stats (front-end only, from the loaded bookings) ---------- */
+  // 計算規則：住宿類預約優先用後端分攤明細——feeNights 裡落在區間（含頭尾）內的
+  // 每個日期各加 feePerNight，feeRemDate（退房日）落在區間時加 feeRem（零頭安親費＋加購）；
+  // 區間內有任何金額就算 1 筆，不需等退住即可即時計算。
+  // feeNights 為 null（舊資料／非住宿）時才沿用舊法：總金額依晚數比例分攤——
+  // 總晚數 N＝結束日期減開始日期的天數（小於 1 以 1 計），計入金額＝總金額 × 區間內晚數 ÷ N
+  // （四捨五入到整數元）；區間內晚數大於 0 才計入筆數（算 1 筆）。
+  // 安親與其他服務維持原本規則：開始日期落在區間內才整筆計入。
+  // 安親有 dealPrice（優惠價＝實際收入）時改用 dealPrice；住宿的 feeNights／
+  // feePerNight／feeRem 後端已內含優惠價計算，前端照舊使用，不再另外套 dealPrice。
+  // 其餘金額優先用 finalTotal（確認金額／實際結算），沒有才用 total（原報價）；
+  // 狀態含「取消」「拒絕」「未到」不計入（normalize 已先排除，這裡再保險檢查一次）；
+  // 服務文字含「住宿」歸住宿、含「安親」歸安親，其餘歸「其他」（有金額時才顯示）。
+  function feeCategory(service){
+    var s = String(service || "");
+    if (s.indexOf("住宿") >= 0) return "lodge";
+    if (s.indexOf("安親") >= 0) return "day";
+    return "other";
+  }
+  function feeAmount(b){
+    if (b.finalTotal !== null && b.finalTotal !== undefined) return b.finalTotal;
+    if (b.total !== null && b.total !== undefined) return b.total;
+    return null;
+  }
+  function calcFees(){
+    var start = document.getElementById("feeStart").value;
+    var end = document.getElementById("feeEnd").value;
+    var branchFilter = document.getElementById("feeBranch").value;
+    var out = document.getElementById("feeResult");
+    feeCsvData = null; setCsvBtn("feeCsvBtn", false);
+    if (!start || !end){ out.innerHTML = '<p class="stats-err">請先選好開始日期與結束日期。</p>'; return; }
+    if (end < start){ out.innerHTML = '<p class="stats-err">結束日期不能早於開始日期，請重新選取。</p>'; return; }
+    var cats = {
+      lodge:{ label:"住宿", count:0, amount:0 },
+      day:{ label:"安親", count:0, amount:0 },
+      other:{ label:"其他", count:0, amount:0, hasAmount:false }
+    };
+    var perBranch = {}; // bk -> { count, amount }
+    var totalCount = 0, totalAmount = 0;
+    bookings.forEach(function(b){
+      if (branchFilter && b.branch !== branchFilter) return;
+      var st = String(b.status || "");
+      if (st.indexOf("取消") >= 0 || st.indexOf("拒絕") >= 0 || st.indexOf("未到") >= 0) return;
+      var amt = feeAmount(b);
+      var catKey = feeCategory(b.service);
+      var counted = false, addAmt = null; // addAmt: 本筆計入的金額（住宿為按晚數比例分攤後的金額）
+      if (catKey === "lodge" && Array.isArray(b.feeNights)){
+        // 住宿（新分攤）：晚費逐晚歸該晚日期，零頭＋加購歸退房日；區間內有任何金額就算 1 筆
+        var feeSum = 0;
+        var perNight = (b.feePerNight !== null && b.feePerNight !== undefined) ? b.feePerNight : 0;
+        b.feeNights.forEach(function(kk){
+          if (kk >= start && kk <= end) feeSum += perNight;
+        });
+        if (b.feeRemDate && b.feeRemDate >= start && b.feeRemDate <= end){
+          feeSum += (b.feeRem !== null && b.feeRem !== undefined) ? b.feeRem : 0;
+        }
+        if (feeSum !== 0){
+          counted = true;
+          addAmt = feeSum;
+        }
+      } else if (catKey === "lodge"){
+        // 住宿（舊資料，feeNights 為 null）：照晚數比例分攤，即時計算，不需等退住
+        var sDay = new Date(b.startInfo.date.getFullYear(), b.startInfo.date.getMonth(), b.startInfo.date.getDate());
+        var eDay = new Date(b.endInfo.date.getFullYear(), b.endInfo.date.getMonth(), b.endInfo.date.getDate());
+        var totalNights = Math.round((eDay.getTime() - sDay.getTime()) / 86400000);
+        if (totalNights < 1) totalNights = 1;
+        // 晚的日期範圍：start ≤ 晚日期 < end；結束日不晚於開始日時，以開始日當作唯一一晚
+        var nightEnd = eDay > sDay ? eDay
+          : new Date(sDay.getFullYear(), sDay.getMonth(), sDay.getDate()+1);
+        var inRange = 0, guard = 0;
+        var cur = new Date(sDay);
+        while (cur < nightEnd && guard < 370){
+          var kk = dateKey(cur);
+          if (kk >= start && kk <= end) inRange++;
+          cur.setDate(cur.getDate()+1);
+          guard++;
+        }
+        if (inRange > 0){
+          counted = true;
+          if (amt !== null) addAmt = Math.round(amt * inRange / totalNights);
+        }
+      } else {
+        // 安親與其他：開始日期落在區間內才整筆計入
+        // 安親有優惠價時以優惠價（實際收入）計，否則照舊用確認金額／原報價
+        var sk = dateKey(b.startInfo.date);
+        if (sk >= start && sk <= end){
+          counted = true;
+          addAmt = (catKey === "day" && b.dealPrice !== null && b.dealPrice !== undefined) ? b.dealPrice : amt;
+        }
+      }
+      if (!counted) return;
+      var cat = cats[catKey];
+      cat.count++;
+      if (addAmt !== null){
+        cat.amount += addAmt;
+        if (catKey === "other") cat.hasAmount = true;
+        totalAmount += addAmt;
+      }
+      totalCount++;
+      if (!perBranch[b.branch]) perBranch[b.branch] = { count:0, amount:0, lodgeCount:0, lodgeAmt:0, dayCount:0, dayAmt:0, otherCount:0, otherAmt:0 };
+      var pb = perBranch[b.branch];
+      pb.count++;
+      pb[catKey + "Count"]++;
+      if (addAmt !== null){
+        pb.amount += addAmt;
+        pb[catKey + "Amt"] += addAmt;
+      }
+    });
+    if (!totalCount){
+      out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的預約。</p>';
+      return;
+    }
+    var feeBranchRows = [];
+    BRANCHES.forEach(function(br){
+      var pb2 = perBranch[br.key];
+      if (pb2) feeBranchRows.push({ branch:br.name, lodgeCount:pb2.lodgeCount, lodgeAmt:pb2.lodgeAmt, dayCount:pb2.dayCount, dayAmt:pb2.dayAmt, otherCount:pb2.otherCount, otherAmt:pb2.otherAmt, amount:pb2.amount });
+    });
+    feeCsvData = { start:start, end:end, rows:feeBranchRows,
+      totals:{ lodgeCount:cats.lodge.count, lodgeAmt:cats.lodge.amount, dayCount:cats.day.count, dayAmt:cats.day.amount, otherCount:cats.other.count, otherAmt:cats.other.amount, amount:totalAmount },
+      hasOther: cats.other.hasAmount };
+    setCsvBtn("feeCsvBtn", true);
+    var html = '<div class="stats-total"><span class="big">'+fmtMoney(totalAmount)+'</span><span class="unit">元總計</span>'
+      + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalCount+' 筆</span></div>';
+    ["lodge","day"].forEach(function(key){
+      var c = cats[key];
+      html += '<div class="stats-row"><span class="cg-name">'+c.label+'</span>'
+        + '<span class="cg-figures">'+c.count+' 筆　共 <b>'+fmtMoney(c.amount)+'</b> 元</span></div>';
+    });
+    if (cats.other.hasAmount){
+      html += '<div class="stats-row"><span class="cg-name">其他</span>'
+        + '<span class="cg-figures">'+cats.other.count+' 筆　共 <b>'+fmtMoney(cats.other.amount)+'</b> 元</span></div>';
+    }
+    if (!branchFilter){
+      BRANCHES.forEach(function(br){
+        var pb = perBranch[br.key];
+        if (!pb) return;
+        html += '<div class="stats-row"><span class="cg-name">'+esc(br.name)+'小計</span>'
+          + '<span class="cg-figures">'+pb.count+' 筆　共 <b>'+fmtMoney(pb.amount)+'</b> 元</span></div>';
+      });
+    }
+    out.innerHTML = html;
+  }
+
+  function setStatus(mode, text){
+    var badge = document.getElementById("statusBadge");
+    badge.className = "status-badge" + (mode ? " "+mode : "");
+    document.getElementById("statusText").textContent = text;
+  }
+  function loadData(){
+    setStatus("", "正在讀取預約資料…");
+    var url = ENDPOINT + (ENDPOINT.indexOf("?")>=0 ? "&" : "?") + "action=calendar&pin=" + encodeURIComponent(managerPin);
+    fetch(url, { method:"GET" })
+      .then(function(res){ return res.text(); })
+      .then(function(text){
+        var parsed = null;
+        try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+        if (parsed && (Array.isArray(parsed.bookings) || Array.isArray(parsed))){
+          bookings = normalize(parsed);
+          roster = normalizeRoster(parsed);
+          setStatus("live", "已連線：顯示試算表真實預約");
+          refreshStatsCaregivers();
+          calcWorkHours();
+          calcFees();
+        } else {
+          setStatus("error", "無法載入資料（PIN 可能不正確或後端未更新）");
+        }
+      })
+      .catch(function(){ setStatus("error", "連不上後端，請稍後再試"); });
+  }
+  function unlockPage(){
+    var input = document.getElementById("pagePin");
+    var pin = input ? input.value.trim() : "";
+    var errEl = document.getElementById("pagePinErr");
+    if (!pin){ errEl.textContent = "請輸入 PIN"; return; }
+    errEl.textContent = "驗證中…";
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"checkManagerPin", pin:pin })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        managerPin = pin;
+        document.getElementById("pageLock").style.display = "none";
+        loadData();
+      } else {
+        errEl.textContent = "管理者 PIN 不正確，請再試一次";
+      }
+    })
+    .catch(function(){ errEl.textContent = "連不上後端，請稍後再試"; });
+  }
+  document.getElementById("pageUnlockBtn").addEventListener("click", unlockPage);
+  document.getElementById("pagePin").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") unlockPage();
+  });
+  document.getElementById("reloadBtn").addEventListener("click", loadData);
+  document.getElementById("whStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  document.getElementById("whEnd").value = dateKey(today);
+  document.getElementById("whCalcBtn").addEventListener("click", calcWorkHours);
+  document.getElementById("feeStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
+  document.getElementById("feeEnd").value = dateKey(today);
+  document.getElementById("feeCalcBtn").addEventListener("click", calcFees);
+  document.getElementById("whCsvBtn").addEventListener("click", downloadWhCsv);
+  document.getElementById("feeCsvBtn").addEventListener("click", downloadFeeCsv);
+  document.getElementById("pagePin").focus();
+})();
+</script>
+</body>
+</html>
