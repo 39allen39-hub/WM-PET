@@ -1108,6 +1108,17 @@
     out.innerHTML = html;
   }
 
+  function allCaregiverNames(){
+    var seen = {}, names = [];
+    Object.keys(roster).forEach(function(bk){
+      Object.keys(roster[bk]).forEach(function(k){
+        roster[bk][k].forEach(function(e){ var n = e && e.name; if (n && !seen[n]){ seen[n]=1; names.push(n); } });
+      });
+    });
+    bookings.forEach(function(b){ if (b.caregiver && !seen[b.caregiver]){ seen[b.caregiver]=1; names.push(b.caregiver); } });
+    names.sort();
+    return names;
+  }
   function setStatus(mode, text){
     var badge = document.getElementById("statusBadge");
     badge.className = "status-badge" + (mode ? " "+mode : "");
@@ -1132,7 +1143,7 @@
           setStatus("error", "無法載入資料（PIN 可能不正確或後端未更新）");
         }
       })
-      .catch(function(){ setStatus("error", "連不上後端，請稍後再試"); });
+      .catch(function(err){ setStatus("error", "連不上後端，請稍後再試（" + (err && err.message ? err.message : err) + "）"); });
   }
   function unlockPage(){
     var input = document.getElementById("pagePin");
