@@ -763,7 +763,7 @@
         noShowCount: (noShowCount === null ? 0 : noShowCount),
         total: total, finalTotal: finalTotal,
         waive: waive, dealPrice: dealPrice,
-        feeNights: feeNights, feePerNight: feePerNight, feeRem: feeRem, feeRemDate: feeRemDate,
+        feeNights: feeNights, feePerNight: feePerNight, feeNightAmounts: Array.isArray(r.feeNightAmounts) ? r.feeNightAmounts : null, feeRem: feeRem, feeRemDate: feeRemDate,
         startInfo: sInfo, endInfo: eInfo
       });
     });
@@ -1015,8 +1015,9 @@
         // 住宿（新分攤）：晚費逐晚歸該晚日期，零頭＋加購歸退房日；區間內有任何金額就算 1 筆
         var feeSum = 0;
         var perNight = (b.feePerNight !== null && b.feePerNight !== undefined) ? b.feePerNight : 0;
-        b.feeNights.forEach(function(kk){
-          if (kk >= start && kk <= end) feeSum += perNight;
+        var amounts = Array.isArray(b.feeNightAmounts) ? b.feeNightAmounts : null;
+        b.feeNights.forEach(function(kk, idx){
+          if (kk >= start && kk <= end) feeSum += (amounts && amounts[idx] !== undefined) ? amounts[idx] : perNight;
         });
         if (b.feeRemDate && b.feeRemDate >= start && b.feeRemDate <= end){
           feeSum += (b.feeRem !== null && b.feeRem !== undefined) ? b.feeRem : 0;
