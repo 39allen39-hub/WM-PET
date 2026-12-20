@@ -568,8 +568,9 @@
 
   <section class="detail" id="adminCreatePanel" style="display:none">
     <h3>新增預約（管理者）</h3>
-    <p style="color:#8a7a6a;font-size:14px;margin:4px 0 12px">輸入毛孩編號按「帶入資料」，飼主與狗狗資料會自動填好，只要選分店、服務和期間。沒有編號也可以直接填。</p>
+    <p style="color:#8a7a6a;font-size:14px;margin:4px 0 12px">只有管理者能用：先輸入管理者 PIN，再輸入毛孩編號按「帶入資料」，飼主與狗狗資料會自動填好，只要選分店、服務和期間。沒有編號也可以直接填。</p>
     <div class="be-grid">
+      <div class="field"><label>管理者 PIN</label><input type="password" id="acManagerPin" inputmode="numeric" autocomplete="off" placeholder="輸入管理者 PIN" /></div>
       <div class="field"><label>毛孩編號</label><input type="text" id="acPetNo" placeholder="例：001" /></div>
       <div class="field"><label>&nbsp;</label><button type="button" class="save-btn" id="acLoadBtn">帶入資料</button></div>
       <div class="field"><label>飼主</label><input type="text" id="acOwner" /></div>
@@ -612,7 +613,7 @@
   </section>
 
 
-  <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆（本頁不顯示飼主手機等個資）</footer>
+  <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆</footer>
 </div>
 
 <script>
@@ -2462,12 +2463,12 @@
   document.getElementById("acLoadBtn").addEventListener("click", function(){
     var no = acVal("acPetNo");
     if (!no){ acSetMsg("err", "請先輸入毛孩編號。"); return; }
-    if (!sessionPin){ acSetMsg("err", "請先解鎖行事曆。"); return; }
+    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
     acSetMsg("", "正在帶入資料…");
     fetch(ENDPOINT, {
       method:"POST",
       headers:{ "Content-Type":"text/plain;charset=utf-8" },
-      body: JSON.stringify({ action:"petByNo", pin:sessionPin, petNo:no })
+      body: JSON.stringify({ action:"petByNo", pin:acVal("acManagerPin"), petNo:no })
     })
     .then(function(res){ return res.text(); })
     .then(function(text){
@@ -2483,16 +2484,21 @@
          .forEach(function(k){ acDetail[k] = parsed[k] || ""; });
         acSetMsg("ok", "已帶入 " + (parsed.petName || "") + " 的資料，選好分店、服務和期間就可以建立預約。");
       } else {
+        acDetail = {};
         acSetMsg("err", "帶入失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
       }
     })
-    .catch(function(){ acSetMsg("err", "連不上後端，請稍後再試。"); });
+    .catch(function(){ acDetail = {}; acSetMsg("err", "連不上後端，請稍後再試。"); });
+  });
+  // 帶入後若手改編號或狗狗名字，舊詳情（疫苗、個性等）不再保證是這隻狗的，清掉避免串到別人
+  ["acPetNo", "acPet"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){ acDetail = {}; });
   });
   document.getElementById("acSubmit").addEventListener("click", function(){
-    if (!sessionPin){ acSetMsg("err", "請先解鎖行事曆。"); return; }
+    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
     var btn = this;
     var payload = {
-      action:"adminCreateBooking", pin:sessionPin,
+      action:"adminCreateBooking", pin:acVal("acManagerPin"),
       petNo:acVal("acPetNo"), owner:acVal("acOwner"), phone:acVal("acPhone"),
       petName:acVal("acPet"), species:acVal("acSpecies"), breed:acVal("acBreed"),
       weight:acVal("acWeight"), branch:acVal("acBranch"), service:acVal("acService"),
@@ -2517,6 +2523,12 @@
       btn.disabled = false;
       if (parsed && parsed.ok){
         acSetMsg("ok", "預約已建立，總價 " + fmtMoney(parsed.total) + " 元（編號 " + parsed.bookingId + "）。");
+        // 清空客人資料與加購，避免誤按第二次建立重複預約、或下一筆串到這隻狗的詳情
+        acDetail = {};
+        ["acPetNo","acOwner","acPhone","acPet","acSpecies","acBreed","acWeight","acNotes"]
+          .forEach(function(id){ acSet(id, ""); });
+        ["acWalk","acCooked","acBrush","acMedQty","acChS","acChL","acBfS","acBfL"]
+          .forEach(function(id){ acSet(id, "0"); });
         loadData();
       } else {
         acSetMsg("err", "建立失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
