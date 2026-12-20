@@ -1,0 +1,2575 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>汪喵寵物旅館 雙館行事曆</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#FFF8EE;
+    --surface:#FFFFFF;
+    --surface-soft:#FFF3E2;
+    --ink:#43302A;
+    --ink-soft:#7A6259;
+    --line:#F0DFC9;
+    --orange:#E8862E;
+    --orange-deep:#C96A14;
+    --orange-soft:#FDEBD3;
+    --green:#7FA832;
+    --green-deep:#5E8220;
+    --green-soft:#EDF4DC;
+    --brown:#5B4232;
+    --danger:#C0453A;
+    --shadow:0 6px 22px rgba(120,72,20,.10);
+    --radius:18px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#241B16;
+      --surface:#322620;
+      --surface-soft:#3A2C22;
+      --ink:#F5E9DC;
+      --ink-soft:#C9AE9C;
+      --line:#4E3B2E;
+      --orange:#F09A4A;
+      --orange-deep:#F5AC63;
+      --orange-soft:#4A3420;
+      --green:#A5C765;
+      --green-deep:#B9D684;
+      --green-soft:#39432A;
+      --brown:#E8CDB4;
+      --shadow:0 6px 22px rgba(0,0,0,.35);
+    }
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Noto Sans TC","PingFang TC","Microsoft JhengHei",system-ui,sans-serif;
+    line-height:1.55;
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem;}
+  button{font-family:inherit;cursor:pointer;}
+
+  .wrap{max-width:1280px;margin:0 auto;padding:20px 16px 56px;}
+
+  /* ---------- header ---------- */
+  header.top{
+    display:flex;align-items:center;gap:16px;flex-wrap:wrap;
+    background:var(--surface);border:1px solid var(--line);border-radius:22px;
+    padding:14px 20px;box-shadow:var(--shadow);
+  }
+  header.top img.logo{width:74px;height:60px;object-fit:contain;border-radius:12px;background:#fff;}
+  .title-block h1{margin:0;font-size:1.55rem;font-weight:900;letter-spacing:.02em;color:var(--brown);}
+  .title-block p{margin:2px 0 0;color:var(--ink-soft);font-size:.92rem;}
+  .home-link{
+    display:inline-flex;align-items:center;justify-content:center;flex:none;
+    min-height:2.5rem;padding:8px 18px;border-radius:999px;
+    background:var(--orange);color:#fff;text-decoration:none;
+    font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .home-link:hover{background:var(--orange-deep);color:#fff;}
+  .status-badge{
+    margin-left:auto;display:inline-flex;align-items:center;gap:8px;
+    font-size:.88rem;font-weight:700;padding:8px 14px;border-radius:999px;
+    background:var(--surface-soft);border:1px solid var(--line);color:var(--ink-soft);
+  }
+  .status-badge .dot{width:10px;height:10px;border-radius:50%;background:#B9A08D;flex:none;}
+  .status-badge.live{color:var(--green-deep);background:var(--green-soft);border-color:transparent;}
+  .status-badge.live .dot{background:var(--green);}
+  .status-badge.error{color:var(--danger);background:var(--orange-soft);border-color:transparent;}
+  .status-badge.error .dot{background:var(--danger);}
+
+  .error-banner{
+    display:none;margin-top:14px;background:var(--orange-soft);color:var(--orange-deep);
+    border-radius:14px;padding:12px 16px;font-size:.95rem;font-weight:700;
+  }
+  .error-banner.show{display:block;}
+
+  /* ---------- month nav ---------- */
+  .month-nav{
+    display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+    margin:18px 0 16px;
+  }
+  .month-nav h2{margin:0;font-size:1.5rem;font-weight:900;color:var(--brown);min-width:9.5em;}
+  .nav-btn{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:8px 18px;font-size:.95rem;font-weight:700;
+  }
+  .nav-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .nav-btn.primary{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .nav-btn.primary:hover{background:var(--orange-deep);color:#fff;}
+  .nav-btn.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .nav-btn.active:hover{background:var(--orange-deep);color:#fff;}
+  .legend{margin-left:auto;display:flex;gap:14px;flex-wrap:wrap;font-size:.85rem;color:var(--ink-soft);align-items:center;}
+  .legend span{display:inline-flex;align-items:center;gap:6px;}
+  .swatch{width:12px;height:12px;border-radius:4px;display:inline-block;}
+  .swatch.lodge{background:var(--orange);}
+  .swatch.day{background:var(--green);}
+
+  /* ---------- calendars ---------- */
+  .calendars{display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start;}
+  @media (max-width:900px){.calendars{grid-template-columns:1fr;}}
+
+  .cal-card{
+    background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .cal-head{
+    display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;
+    padding:16px 18px 10px;
+  }
+  .cal-head h3{margin:0;font-size:1.25rem;font-weight:900;}
+  .cal-head .branch-tag{
+    font-size:.8rem;font-weight:700;padding:3px 10px;border-radius:999px;color:#fff;
+  }
+  .tag-xindian{background:var(--orange);}
+  .tag-yonghe{background:var(--green);}
+  .cal-head .month-total{margin-left:auto;font-size:.88rem;color:var(--ink-soft);font-weight:700;}
+  .cal-head .month-total b{color:var(--ink);font-size:1.05rem;}
+
+  .weekday-row,.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+  .weekday-row{padding:4px 8px 6px;}
+  .weekday-row div{text-align:center;font-size:.82rem;font-weight:700;color:var(--ink-soft);padding:2px 0;}
+  .weekday-row div.sun{color:var(--danger);}
+  .weekday-row div.sat{color:var(--green-deep);}
+  .cal-grid{padding:0 8px 12px;gap:4px;}
+
+  .day-cell{
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);
+    min-height:96px;padding:6px 7px;text-align:left;width:100%;min-width:0;
+    display:flex;flex-direction:column;gap:3px;color:var(--ink);
+    font-family:inherit;
+  }
+  .day-cell:hover{border-color:var(--orange);}
+  .day-cell.other-month{opacity:.42;background:var(--surface-soft);}
+  .day-cell.today{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange);}
+  .day-cell.selected{border-color:var(--green);box-shadow:inset 0 0 0 2px var(--green);background:var(--green-soft);}
+  .day-cell.multi-picked{border-color:var(--orange);box-shadow:inset 0 0 0 2px var(--orange);background:var(--orange-soft);}
+  .day-cell.multi-picked .day-num{color:var(--orange-deep);}
+  .day-top-right{display:inline-flex;align-items:center;gap:4px;}
+  .pick-badge{
+    font-size:.72rem;font-weight:900;background:var(--orange);color:#fff;
+    border-radius:999px;padding:1px 7px;white-space:nowrap;line-height:1.5;
+  }
+  .day-top{display:flex;align-items:center;justify-content:space-between;gap:4px;}
+  .day-num{font-weight:900;font-size:.95rem;}
+  .day-cell.today .day-num{color:var(--orange-deep);}
+  .count-badge{
+    font-size:.72rem;font-weight:900;background:var(--brown);color:#fff;
+    border-radius:999px;padding:1px 8px;white-space:nowrap;
+  }
+  .pet-names{display:flex;flex-direction:column;gap:2px;overflow:hidden;min-width:0;width:100%;}
+  .pet-chip{
+    font-size:.78rem;font-weight:700;border-radius:6px;padding:1px 6px;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.5;
+  }
+  .pet-chip.lodge{background:var(--orange-soft);color:var(--orange-deep);}
+  .pet-chip.day{background:var(--green-soft);color:var(--green-deep);}
+  .more-line{font-size:.75rem;color:var(--ink-soft);font-weight:700;padding-left:2px;}
+  .caregiver-line{
+    display:block;max-width:100%;
+    font-size:.68rem;font-weight:700;color:var(--brown);line-height:1.45;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    padding:1px 2px 0;
+  }
+  @media (max-width:560px){
+    .day-cell{min-height:82px;padding:5px 5px;}
+    .pet-chip{font-size:.7rem;padding:0 4px;}
+    .count-badge{font-size:.66rem;padding:1px 6px;}
+    .caregiver-line{font-size:.62rem;}
+  }
+
+  /* ---------- detail ---------- */
+  .detail{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .detail h3{margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--brown);}
+  .detail .hint{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+  .detail-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:900px){.detail-cols{grid-template-columns:1fr;}}
+  .detail-branch{border:1px solid var(--line);border-radius:14px;padding:14px 16px;background:var(--surface-soft);}
+  .detail-branch h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .detail-branch h4 .n{margin-left:auto;font-size:.85rem;color:var(--ink-soft);font-weight:700;}
+  .group-title{font-size:.85rem;font-weight:900;margin:12px 0 6px;display:flex;align-items:center;gap:6px;}
+  .group-title:first-of-type{margin-top:0;}
+  .booking-row{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:12px 14px;margin-bottom:8px;
+    transition:border-color .3s,box-shadow .3s;
+  }
+  .booking-row.highlight{border-color:var(--orange);box-shadow:0 0 0 3px var(--orange-soft);}
+  @media (prefers-reduced-motion: reduce){.booking-row{transition:none;}}
+  .bk-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;}
+  .waive-tag{
+    font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;
+    background:var(--orange-soft);color:var(--orange-deep);
+  }
+  .booking-row .pet-name{font-weight:900;font-size:1.05rem;}
+  .bk-list{list-style:none;margin:6px 0 0;padding:0;font-size:.9rem;}
+  .bk-list li{display:flex;gap:8px;align-items:baseline;padding:1px 0;min-width:0;}
+  .bk-list .bk-k{flex:none;min-width:4.2em;color:var(--ink-soft);font-weight:800;font-size:.82rem;}
+  .bk-list .bk-v{min-width:0;overflow-wrap:anywhere;}
+  .bk-actions{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;}
+  .day-caregiver{
+    margin:0 0 10px;font-size:.95rem;font-weight:800;color:var(--brown);
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:7px 12px;
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .cg-actions{margin-left:auto;display:inline-flex;gap:6px;flex:none;}
+  .cg-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:2px 12px;font-size:.8rem;font-weight:800;min-height:1.9rem;
+  }
+  .cg-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .cg-btn.danger{background:transparent;color:var(--danger);}
+  .cg-btn.danger:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .roster-del-confirm{
+    background:var(--surface);border:1px solid var(--line);border-radius:10px;
+    padding:10px 12px;margin:0 0 10px;
+  }
+  .roster-del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .roster-del-msg{display:block;margin:0 0 10px;flex-basis:auto;}
+  .status-pill{font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;margin-left:auto;}
+  .st-pending{background:var(--orange-soft);color:var(--orange-deep);}
+  .st-ok{background:var(--green-soft);color:var(--green-deep);}
+  .st-other{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
+  .empty-note{color:var(--ink-soft);font-size:.9rem;padding:6px 2px;}
+
+  /* ---------- actual times (per booking) ---------- */
+  .actual-tag{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--green-soft);color:var(--green-deep);
+  }
+  .actual-tag.out{background:var(--orange-soft);color:var(--orange-deep);}
+  .edit-times-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .edit-times-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .times-editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .te-price{margin:0 0 10px;font-size:.92rem;font-weight:800;color:var(--brown);}
+  .te-price .settle{color:var(--green-deep);}
+  .te-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.te-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.te-grid{grid-template-columns:1fr;}}
+  .te-waive{
+    display:inline-flex;align-items:center;gap:8px;margin-top:10px;min-height:2.25rem;
+    font-size:.9rem;font-weight:800;color:var(--brown);cursor:pointer;
+  }
+  .te-waive input{width:1.15rem;height:1.15rem;flex:none;accent-color:var(--orange);cursor:pointer;}
+  .te-deal{display:flex;gap:10px;align-items:end;flex-wrap:wrap;margin-top:10px;}
+  .te-deal .field{flex:1 1 180px;max-width:280px;}
+  .te-deal-save{padding:8px 18px;font-size:.9rem;}
+  .times-editor .save-status{margin-top:10px;}
+
+  /* ---------- edit booking form (per booking) ---------- */
+  .edit-booking-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .edit-booking-btn:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .booking-editor{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .be-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.be-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.be-grid{grid-template-columns:1fr;}}
+  .be-actions{margin-top:10px;}
+  .booking-editor .save-status{margin-top:10px;}
+
+  /* ---------- care diary (per booking) ---------- */
+  .diary-btn{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .diary-btn:hover{border-color:var(--green);color:var(--green-deep);}
+  .diary-form{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .diary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
+  @media (max-width:900px){.diary-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.diary-grid{grid-template-columns:1fr;}}
+  .field textarea{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;line-height:1.5;resize:vertical;
+  }
+  .field textarea:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .diary-actions{margin-top:10px;}
+  .diary-form .save-status{margin-top:10px;}
+
+  /* ---------- check-in / check-out (per booking) ---------- */
+  .ci-btn{
+    border:1px solid var(--green);background:var(--green-soft);color:var(--green-deep);
+    border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
+  }
+  .ci-btn:hover{background:var(--green);color:#fff;}
+  .ci-btn.go{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .ci-btn.go:hover{background:var(--orange-deep);}
+  .ci-tag{
+    font-size:.78rem;font-weight:800;border-radius:999px;padding:2px 10px;white-space:nowrap;
+    background:var(--green-soft);color:var(--green-deep);
+  }
+  .ci-tag.done{background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);}
+  .ci-pin{display:inline-flex;gap:6px;align-items:center;flex-wrap:wrap;}
+  .ci-pin input{
+    border:1px solid var(--line);border-radius:999px;background:var(--surface-soft);
+    color:var(--ink);padding:4px 12px;font-size:.85rem;font-family:inherit;width:9.5em;min-height:2rem;
+  }
+  .ci-pin input:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .ci-msg{flex-basis:100%;font-size:.85rem;font-weight:700;}
+  .ci-msg.ok{color:var(--green-deep);}
+  .ci-msg.err{color:var(--danger);}
+  .ci-msg.info{color:var(--ink-soft);}
+
+  /* ---------- delete booking (per booking) ---------- */
+  .del-btn{
+    border:1px solid var(--line);background:transparent;color:var(--danger);
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;min-height:2rem;
+  }
+  .del-btn:hover{border-color:var(--danger);background:var(--orange-soft);}
+  .del-confirm{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
+  .del-confirm p{margin:0 0 8px;font-size:.88rem;font-weight:700;color:var(--danger);}
+  .del-btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .del-do{
+    border:1px solid var(--danger);background:var(--danger);color:#fff;
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-do:hover{background:#A5382E;}
+  .del-do:disabled{opacity:.55;cursor:wait;}
+  .del-cancel{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:999px;padding:4px 16px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .del-cancel:hover{border-color:var(--orange);color:var(--orange-deep);}
+
+  /* ---------- roster editor ---------- */
+  .roster-editor{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:16px 18px;
+  }
+  .roster-editor h4{margin:0 0 4px;font-size:1.1rem;font-weight:900;color:var(--brown);display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+  .roster-editor .lock-tag{
+    font-size:.75rem;font-weight:800;color:var(--orange-deep);background:var(--orange-soft);
+    border-radius:999px;padding:2px 10px;
+  }
+  .roster-editor p.desc{margin:0 0 12px;color:var(--ink-soft);font-size:.88rem;}
+  .editor-grid{
+    display:grid;grid-template-columns:repeat(6,minmax(0,1fr)) auto;gap:10px;align-items:end;
+  }
+  @media (max-width:900px){.editor-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.editor-grid{grid-template-columns:1fr;}}
+  .field label{display:block;font-size:.82rem;font-weight:800;color:var(--ink-soft);margin-bottom:4px;}
+  .field input,.field select{
+    width:100%;border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    color:var(--ink);padding:8px 10px;font-size:.95rem;font-family:inherit;
+  }
+  .field input:focus,.field select:focus{outline:2px solid var(--orange);outline-offset:1px;}
+  .save-btn{
+    background:var(--orange);color:#fff;border:none;border-radius:999px;
+    padding:10px 22px;font-size:.95rem;font-weight:800;white-space:nowrap;
+    box-shadow:0 3px 10px rgba(201,106,20,.25);
+  }
+  .save-btn:hover{background:var(--orange-deep);}
+  .save-btn:disabled{opacity:.55;cursor:wait;}
+  .quick-names{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;align-items:center;}
+  .quick-names .qn-label{font-size:.82rem;color:var(--ink-soft);font-weight:700;}
+  .qn-chip{
+    border:1px solid var(--line);background:var(--surface-soft);color:var(--ink);
+    border-radius:999px;padding:4px 12px;font-size:.85rem;font-weight:700;min-height:2rem;
+  }
+  .qn-chip:hover{border-color:var(--orange);color:var(--orange-deep);}
+  .qn-chip.active{background:var(--orange);border-color:var(--orange);color:#fff;}
+  .save-status{margin:12px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .save-status.show{display:block;}
+  .save-status.ok{color:var(--green-deep);}
+  .save-status.err{color:var(--danger);}
+
+  /* ---------- multi-select panel ---------- */
+  .multi-panel{
+    display:none;border:1px dashed var(--orange);border-radius:12px;
+    background:var(--surface-soft);padding:12px 14px;margin-bottom:14px;
+  }
+  .multi-panel.show{display:block;}
+  .multi-panel-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px;}
+  .multi-panel-head .mp-title{font-weight:900;color:var(--brown);font-size:.95rem;}
+  .clear-all-btn{
+    margin-left:auto;border:1px solid var(--line);background:var(--surface);color:var(--danger);
+    border-radius:999px;padding:4px 14px;font-size:.85rem;font-weight:800;min-height:2rem;
+  }
+  .clear-all-btn:hover{border-color:var(--danger);}
+  .date-chips{display:flex;flex-wrap:wrap;gap:6px;align-items:center;}
+  .date-chip{
+    display:inline-flex;align-items:center;gap:6px;background:var(--orange);color:#fff;
+    border-radius:999px;padding:3px 6px 3px 12px;font-size:.85rem;font-weight:800;
+  }
+  .date-chip button{
+    border:none;background:rgba(255,255,255,.25);color:#fff;border-radius:50%;
+    width:20px;height:20px;min-height:20px;line-height:1;font-size:.85rem;font-weight:900;
+    display:inline-flex;align-items:center;justify-content:center;padding:0;
+  }
+  .date-chip button:hover{background:rgba(255,255,255,.45);}
+  .multi-empty{color:var(--ink-soft);font-size:.88rem;}
+  .roster-editor.multi-on #dateField{display:none;}
+  .roster-editor.multi-on .editor-grid{grid-template-columns:repeat(5,minmax(0,1fr)) auto;}
+  @media (max-width:900px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.roster-editor.multi-on .editor-grid{grid-template-columns:1fr;}}
+
+  /* ---------- work-hours stats ---------- */
+  .stats-panel{
+    margin-top:22px;background:var(--surface);border:1px solid var(--line);
+    border-radius:var(--radius);box-shadow:var(--shadow);padding:20px;
+  }
+  .stats-panel h3{margin:0 0 4px;font-size:1.3rem;font-weight:900;color:var(--brown);}
+  .stats-panel .hint{margin:0 0 14px;color:var(--ink-soft);font-size:.9rem;}
+  .stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.stats-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.stats-grid{grid-template-columns:1fr;}}
+  .stats-result{margin-top:16px;}
+  .stats-total{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+  .stats-total .big{font-size:2.2rem;font-weight:900;color:var(--orange-deep);line-height:1.1;}
+  .stats-total .unit{font-size:1rem;font-weight:800;color:var(--ink-soft);}
+  .stats-total .meta{font-size:.9rem;color:var(--ink-soft);font-weight:700;}
+  .stats-row{
+    display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;
+    border:1px solid var(--line);border-radius:10px;background:var(--surface-soft);
+    padding:9px 12px;margin-bottom:6px;
+  }
+  .stats-row .cg-name{font-weight:900;font-size:1rem;}
+  .stats-row .cg-branch{font-size:.82rem;font-weight:700;color:var(--ink-soft);}
+  .stats-row .cg-figures{margin-left:auto;font-weight:800;white-space:nowrap;}
+  .stats-row .cg-figures b{color:var(--orange-deep);font-size:1.05rem;}
+  .stats-note{margin:10px 0 0;font-size:.9rem;font-weight:700;color:var(--orange-deep);}
+  .stats-err{margin:0;font-size:.92rem;font-weight:700;color:var(--danger);}
+  .stats-empty{margin:0;color:var(--ink-soft);font-size:.92rem;}
+
+  /* ---------- fee stats ---------- */
+  .fee-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px;align-items:end;}
+  @media (max-width:900px){.fee-grid{grid-template-columns:1fr 1fr;}}
+  @media (max-width:480px){.fee-grid{grid-template-columns:1fr;}}
+  .fee-note{margin:14px 0 0;font-size:.8rem;color:var(--ink-soft);line-height:1.6;}
+
+  /* ---------- stats unlock bar ---------- */
+  .unlock-row{display:flex;gap:10px;align-items:end;flex-wrap:wrap;}
+  .unlock-row .field{flex:1 1 220px;}
+  .unlock-msg{margin:10px 0 0;font-size:.9rem;font-weight:700;display:none;}
+  .unlock-msg.show{display:block;}
+  .unlock-msg.err{color:var(--danger);}
+  .unlock-msg.info{color:var(--ink-soft);}
+
+  /* ---------- today overview（併入日明細頂部） ---------- */
+  .today-overview{
+    margin:0 0 16px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface-soft);padding:14px 16px;
+  }
+  .today-overview h4{margin:0 0 10px;font-size:1.08rem;font-weight:900;color:var(--brown);display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;}
+  .today-overview h4 .today-date{font-size:.88rem;font-weight:700;color:var(--ink-soft);}
+  .today-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px;}
+  @media (max-width:900px){.today-cols{grid-template-columns:1fr;}}
+  .today-branch{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--surface);}
+  .today-branch h5{margin:0 0 8px;font-size:1rem;font-weight:900;display:flex;align-items:center;gap:8px;}
+  .today-group{margin-bottom:10px;}
+  .today-group:last-child{margin-bottom:0;}
+  .today-group-title{font-size:.85rem;font-weight:900;margin:0 0 4px;color:var(--brown);}
+  .today-list{list-style:none;margin:0;padding:0;}
+  .today-list li{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;padding:1px 0;}
+  .today-name{
+    border:none;background:none;padding:2px 2px;margin:0 -2px;font:inherit;font-weight:900;
+    color:var(--orange-deep);text-decoration:underline;text-underline-offset:3px;min-height:2rem;
+  }
+  .today-name:hover{color:var(--brown);}
+  .today-meta{color:var(--ink-soft);font-size:.86rem;}
+  .today-empty{color:var(--ink-soft);font-size:.9rem;margin:0;padding:2px 2px 4px;}
+
+  /* ---------- roster lock row ---------- */
+  .roster-lock{
+    margin-top:20px;border:1px solid var(--line);border-radius:14px;
+    background:var(--surface);padding:12px 16px;
+  }
+  .roster-lock-btn{
+    width:100%;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+    background:none;border:none;padding:6px 2px;text-align:left;
+    font-size:1.05rem;font-weight:900;color:var(--brown);
+  }
+  .roster-lock-btn span{font-size:.85rem;font-weight:700;color:var(--ink-soft);}
+  .roster-lock-btn:hover{color:var(--orange-deep);}
+  .roster-lock-head{font-size:1.05rem;font-weight:900;color:var(--brown);margin-bottom:10px;}
+  .ci-msg{display:block;margin-top:8px;}
+
+  /* ---------- no-show ---------- */
+  .noshow-tag{
+    font-size:.75rem;font-weight:800;border-radius:999px;padding:2px 9px;white-space:nowrap;
+    background:var(--surface-soft);color:var(--ink-soft);border:1px solid var(--line);
+  }
+  .noshow-tag.warn{background:var(--orange-soft);color:var(--danger);border-color:var(--danger);}
+  .noshow-btn{
+    border:1px dashed var(--line);background:transparent;color:var(--ink-soft);
+    border-radius:999px;padding:3px 12px;font-size:.8rem;font-weight:700;min-height:2rem;
+  }
+  .noshow-btn:hover{border-color:var(--ink-soft);color:var(--ink);}
+
+  /* ---------- CSV download ---------- */
+  .csv-row{margin-top:12px;}
+  .csv-btn{
+    border:1px solid var(--orange);background:var(--surface);color:var(--orange-deep);
+    border-radius:999px;padding:8px 20px;font-size:.9rem;font-weight:800;min-height:2.4rem;
+  }
+  .csv-btn:hover:not(:disabled){background:var(--orange-soft);}
+  .csv-btn:disabled{opacity:.45;cursor:not-allowed;border-color:var(--line);color:var(--ink-soft);}
+
+  footer{margin-top:28px;text-align:center;color:var(--ink-soft);font-size:.85rem;}
+</style>
+</head>
+<body>
+<div id="pageLock" style="position:fixed;inset:0;background:#f7f1e5;z-index:9999;display:flex;align-items:center;justify-content:center;padding:20px">
+  <div style="background:#fffdf7;border:1px solid #e5d9c3;border-radius:16px;padding:36px 28px;text-align:center;max-width:360px;width:100%">
+    <div style="font-size:40px">🔒</div>
+    <h2 style="margin:8px 0 4px;color:#4a3428">汪喵寵物旅館 ・ 雙館行事曆</h2>
+    <p style="color:#8a7a6a;font-size:14px;margin:0">店家專用，請輸入管理者 PIN</p>
+    <input id="pagePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" style="font-size:20px;text-align:center;letter-spacing:8px;width:180px;padding:10px;border:2px solid #e5d9c3;border-radius:10px;margin:16px 0 8px">
+    <div id="pagePinErr" style="color:#b0433a;font-size:14px;min-height:20px"></div>
+    <button id="pageUnlockBtn" type="button" style="background:#e8722a;color:#fff;border:0;border-radius:10px;padding:11px 28px;font-size:16px;cursor:pointer;margin-top:6px">解鎖</button>
+    <div style="margin-top:16px"><a href="index.html" style="color:#c85a17;font-size:14px;text-decoration:none">← 回首頁</a></div>
+  </div>
+</div>
+<div class="wrap">
+
+  <header class="top">
+    <img class="logo" src="data:image/jpeg;base64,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xAC1EAACAQMDAgQDBQUEBAAAAX0BAgMABBEFEiExQQYTUWEHInEUMoGRoQgjQrHBFVLR8CQzYnKCCQoWFxgZGiUmJygpKjQ1Njc4OTpDREVGR0hJSlNUVVZXWFlaY2RlZmdoaWpzdHV2d3h5eoOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4eLj5OXm5+jp6vHy8/T19vf4+fr/xAAfAQADAQEBAQEBAQEBAAAAAAAAAQIDBAUGBwgJCgv/xAC1EQACAQIEBAMEBwUEBAABAncAAQIDEQQFITEGEkFRB2FxEyIygQgUQpGhscEJIzNS8BVictEKFiQ04SXxFxgZGiYnKCkqNTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqCg4SFhoeIiYqSk5SVlpeYmZqio6Slpqeoqaqys7S1tre4ubrCw8TFxsfIycrS09TV1tfY2dri4+Tl5ufo6ery8/T19vf4+fr/2wBDAAICAgICAgMCAgMFAwMDBQYFBQUFBggGBgYGBggKCAgICAgICgoKCgoKCgoMDAwMDAwODg4ODg8PDw8PDw8PDw//2wBDAQICAgQEBAcEBAcQCwkLEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBD/3QAEAEj/2gAMAwEAAhEDEQA/AP34ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKjooAkqOiigAooooAKKKKAPOvGn3bT/el/klcJXqfiL/XQ/wC6a5ygD//Q/fiiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjooooAKKKKACiiigDmNW/4+BWVWp4j/ANbB/umuboA//9H9+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6KkoAjooooAKKKKACiiigDl/Ef8ArYP901zdb+vf6yH/AHTWBQB//9L9+KKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjqSiigAooooAKKKKACiiigAooooAKjqSo6AJKKKKACiiigAooooMwooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCOpKKKAI6KKKACiiigAooqSgDk/Ef+tg/3TXN1v69/rIf901gUAf/0/34ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooMwooooAKKKKACiiig0CiiigzCiiigAooooAKKKKDQKKKKACiiigzCiiigAooooAKKKKACiiig0CiiigzCiiigAooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigzCiiig0CiiigAooooAKKKKACiiigzCiiig0CiiigAooooAKKKKDMKKKKACiiig0CiiigAooooAKKKKACiiigzCiiigAooooNAooooAKKKKACiiigAooooAKjoooAKKKKACpKjqSgDlPEH+sh/3TXPVp+K/v2/1k/mK5CgD//U/fiiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigzCiiig0CiiigAooooAKKKKDMKKKKACiiig0CiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoqOpKAI6KKKACiiigDkte/1kP+6awK2vE3W3+sn8xXK1oB//1f34ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOpKjoAKKKkoA5TxB/rIf901z1a3ibrb/WT+YrlaAP/W/fSpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjqSo6ACiipKAPNvGn3bT/el/klcJXfeOP+XT/el/klcDQB//1/34ooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooMwooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAooooAKKKKACiiigAooooAKKKjoAKKKkoAKKKKACiiigAooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kqOgAqSo6koA4bxP1t/rJ/MVyldx4j/ANbB/umuboA//9D99KkqOpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCOpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kqOgAqSo6koA4bxP1t/rJ/MVyldz4g/1kP+6a56gD/9H99KkqOpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKjooAkoqOpKACio6KAJKKjooAkoqOigCSiiigAooooAKKKKACiiigAooooAKKKjoAkooooAKKKKACiiigCOiivIPH3xM0bwSB9tOT/zyrxM1zilg6XPM6cJg51p8kD135TRuAr87r79oTxnc3uLT/RxW7of7SWs2v/IX/wBIr87o+LuB5+Q+nrcE47kPvapK8z8HeONG8WWf2yzuK9Ir9KyrNaWKhz0j5Wthp0Z8kySio6kr1TEKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjqSo6ACpKjqSgDlPEH+sh/3TXPV0PiD/AFkP+6a56gD/0v30qSo6koAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAI6koooAKjqSigAqOpKKACo6kooAjooooAKKKKACiipKACiio6AJKKKKACiiigAooooAKKKKACiiigAqOpKKACo6kqOgDg/GXiOy8OaLcavef8u9fmL4j8R3viTWrjWLz/l5/8g19N/tM+Ks/Z/CFn/13mr5Gr+PPGPi2cqv1SB+4+HmSctL6zMKKjor8F9sfp50XhzxHrXhK9/tjR/8AvzX6MfDT4jWPjSwJ+7cjrDX5i12PgfxVeeE9Zt7u0r9i8N/EOrg8R7Kt/DPgOLuEoYiHPRP1mGO1LXD+DvEVl4j0aC9tD9oBruK/szLsxhiKXPA/A61H2M+QkooorvMgooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kqOgAqSo6koA47Xv9ZD/umsCul8Qf6yH/dNc9QB/9P99KkqOpKACiiigAoqOigCSio6koAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqOgCSio6KAJKKjqSgAooooAKjqSigAqOpKKAI6KKKACiipKACiiigAooooAKKKKACiiigAooooAjqpPwKt15z8Rr7+zvDWoXn/TCvEzrF+xw9SR04Ol7SfIfm94/1z/hJPE+oXlcdRVev8+uJ8Z9ax1SZ/UuT0fY4SnAKKKK+fPSCiirFAH05+z54+/sXWv+EbvP+Pa4/wBRX3nDg/jX4+wT/Zvs95/z7f6mv01+GfikeJfDFteH/nj+9+tf1/4M8Ye2o/VJn4T4hZH7Gf1iB61RUdSV/QJ+ahRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFR1JUdABUlR1JQByniD/AFkP+6a56uh8Qf6yH/dNc9QB/9T99KkqOpKACiio6ACiiigAqSiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACio6KAJKKjqSgAooooAKKKKACiiigAoqOigCSiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKjoAQnAya8O8Y/GnwZ4S/0O8uP9J/541qfFnxgPCXhe4vR3/c1+ZM032n7Rd3dfiniR4hf2b7kD7vg/hL6978z7P/4amsR/zD567vRP2g/BepjGfs3/AF2r88akr8YwfjZmMZ++foFbw3w8j9bdK8R6LrQ/0O4+0V0+c1+PtjrmtaJ/yB7ie2/64V9H+Cf2irvTx9i8TAEf89oa/VOGPGTD4j3MR7p8Rmvh7iaPvw1PvIDFS4rgfDnjHR/EY+12dxmu6r9swGZUsVDnonwFXCTpe5MkoqOpK9IyCo6kqOgAooooAKkoooAKKKKACiiigAooooAKKKKACiiigCOvBfj3P9n+H1+f8/6wV71Xzd+0l/yIFz/2y/8ARgr43jWvy5dVPX4fpc2Npn54UUUV/n5if4p/U1H4AooorkLJKKKjrsNC5X1j+y94j/02/wDDf/bevk6vZfgTffZviBB/081+ieF2a+xzGB8jxpgPaYGofpfUlQ29TV/dVA/mmsFFFFbAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRUdFAElFV6koAkooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjqSo6ACpKjqSgDhvFf37f6yfzFchXX+K/v2/1k/mK5CgD/1f30qSo6koAKKKKAI6KKkoAjqSiigAooooAKKKjoAkooooAKKKKACiiigAooooAKjoooAKKKKAJKjoqSgCOpKKKACiiigCOiiigAooooAkooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKjoAkoqOigCSo6KkoA+Wv2mYP8Aii/+29fAFfp58ZtCXWfBV+g/hHnflX5l1/Hnjngv9rhM/dfDGv8AuZwCq9XKp1+DH6mFaFZ9FL+Gc5vaVrmtaJe/bLO4+zV9lfDr9oOy1L/iT+I/9Guf+e3avherFfonDHHmOy2fuzPmM74Rw+MgfsPBP9o4rRr81vAPxo1nwULezvP9J02vv7w7rtj4isftloRcCv6x4P48w+ZQPwnO+Hq2Dn751dSVRgq9X6QfOEdSUUUAFFFFABRRRQAUUUUAFFR1JQAUUUUAFFFFAEdfP3x30r+0vh/q+P8Angf/ACFXvNc54j0sano1xaf894cV8zxNg/bYGpA9HK63scRCZ+Q9Pq/faV/Zt7cWf/PtUFf585xhPY4upA/qbLcZ7TD85XoooryzpI6koq5Wh0FOvV/g7/yUDR680r6K/Zz8Of2l4n/tj/n2r73w9wE62Y0+Q+Q4zxns8DM/QarFRDpUtf3ng/gP5mI6KKK7AJKKjqSgAooooAKKKKACiiigAooqOgCSio6KAJKKjooAkooooAKKKrefQAefUtcdrvirR9Esvtl3P9nFfJHi/wDaKu5ht8MgAf8APabivhuIeNsDl/xzPdyrh/EYr4D7OnvrO2/4+7iuMvvib4M03/mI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nTbr/wAhV7DRQB/I5+1d+wJ8T/2d7251eyt5vEXhA/6m9g/5Y/8AXWOvzyr+9a90sakPst6PPtjXzP4x/Yo/Zl8bDd4i8DWRuP8AntBD5J/8h0Afxe19v/szfsQ/Fn9o7WYGsrA6Z4bBzNfT8cf9Mv8AnpX9MHg39ir9mLwFxovgCx3D/lrPF5v/AKMzX0tpmlWemWUFnZW8NtbW/wDyxhi4oA8Y+AX7Pfgv9njwXb+D/B9v/wBdpv8Ant/11r6GoooAKjoooAKKKKACiiigCSiiigAooooMwooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjoqSo6ACiiigAooooAkoqOpKAPNvGn3bT/el/klcJXd+Of8Alz/3pf5JXAUAf//T/fSiiigCSo6kqOgAooooAKKKkoAKKKKACiiigAooooAKKKjoAkooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAooqOgCSo6kooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOpKKACiiigCOipKKAI6koooAKKKKACo6kooAKjqSigCOipKKAI6KkooAKKKjoAKKKKACiipKAI6koooAKKKKACiiigAooooAKjqSigCOpKKKzAKKKK0AKKKKACiiigAqOpKKAI6KkooAjqSiigCOipKKACiiigzCiiigAooooNAooooMwooooAKKKKDQKKKKACiiigAooooAKKKKACiio6AJKKjooAkooooAjoqSigCOiiigAooooAKkqOpKAOH8WfetvrJ/MVx9b/jn/AJc/96X+SVwFAH//1P30qSo6KAJKjqSo6ACiiigAooooAkooooAKKKKACiiigAqOiigAooooAKKKKAJKKKjoAkooqOgCSio6KAJKKKKACiiigAooooMwooooAKKKKDQKKKKDMKKKKACiiig0CiiigAooqOgCSio6Kx9sBJRUdSVsAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFFFFABRRRQAUUUUAFR1JRQBHUlFFABRRRQAUUUUAFFFFABRVD7dUX26uCtjIUwNSio6krrAKKjorQCSisr+1bL/n4qb7dXD9cpfzgX6KjqSu4AooooAKKKKACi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w/4Ut8Tv+gP/AORYq/TekwK/Ps14AwmKq+2A+fPg98JR4IFxe3n/ACErjrX0JUlFfVZVlVHC0uSAEdSUUV6YBUdSUV0AR15V8TPAS+NtGNlnkf6qvWaK8rMsthiockwPzQn+B/xOtv8AmH/aP+20Vej/AA0/Z81lbuC+8ZHAH/LGvuPApa+Jwfh7hKc+cCKGECrNFFfoVH93AAqOpKK6QCiiigAooooAKKKKACiiigzCiiig0CiiigAooooAKKKKAEIzVGa3FxV+iuOtg4VAPAPEnwC8F+Ixzb/Zv+uFeS337KVl/wAul/8A+Qq+1afgV8fmXAeXYj/l2e9g+JMXR+CZ8K/8MpH/AKD5/wC/NdbZfssaIP8Aj+1Ga4r66xR715eD8Msuj/y7NqvFuOl/y8PC9C+BfgrRxlLEMP8AptzXrkFjZW1bFFfZYDh/CYb4KZ4+MzHEVvjmN+z06pKjr3jjJKKKKAI6KKKACiiigAooooAKkoooAKjqSo6ACiiigCSio6koA828c/8ALn/vS/ySuAru/HP/AC5/70v8krgKAP/Q/fiio6koAKKKKACo6kooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAI6KkqOgAqSiigAooooAKKKKDMKKKKACiiigAooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKjoAkooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kqOgAooooAKKKkoAjqSiigAooooAKKKKAI6KKKACpKjqSgDzbxz/wAuf+9L/JK4Cu/8c/8ALn/vS/ySuAoA/9H99KkqOpKACiiigCOpKjqSgAooooMwooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKjqSgAooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAqPOKK+M/jr8TNZttZHhvRZ/sotv9dNXzed53DB0eeYH2N9oo+0V+Vv/CVa1/0GJ/8Av9LWVP4j8T/9BCf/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f2ZwBu8N6h9nH/PGbn/yJX2LUdeJmvCuExXxwA+BJ/2ZfGZ/5eLH/wAi1saV+y/rP/MY1CD/ALYQ19x0V49Hw9wIHjPgj4PeGPBP+mWf+k3X/PaevZhxRRX1uXZVSwvwAFeGfEX4P6J43X7cP+JfqXXzx3/6617nUlGY5VDFQ5KoHwd/wzb4z/6CMH/kWvefhX8JP+EA+0Xl5cfabm5r3iivByrg/CYWfPACOpKjor7MCSio6KAJKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqOgCSiiigDjvEX+uh/3TXOVq+LfvW3/AAL/ANBSuOoA/9f99KKKkoAKKKKACiiigAooooMwooooNAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCOpKKKACo6kooAjqSiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigCOpKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjooooAKkoooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOpKjoAKkqOpKAPOfGnS0/3pf5JXC16P4r+/b/AFk/mK5CgD//0P30qSo6koAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKDMKKKKDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjoooAKkqOpKAOG8V/ft/rJ/MVyFdf4r+/b/WT+YrkKAP/9H99KkqOpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKjqSo6ACpKjqSgDhvFf37f6yfzFchXReOP+XT/el/klcDQB//0v30qSo6koAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOpKjoAKkqOpKAOG8V/ft/rJ/MVyFdf4r+/b/WT+YrkKAP/9P99KkqOpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooMwooooAKKKKDQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kqOgAqSo6koA858adLT/el/klcLXZ+Of+XP8A3pf5JXAUAf/U/fSpKjqSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooqOgCSiiigAooooAKKKKACio6koAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooMwooooNAooooAKKKKACiiigAooooMwooqOg0JKKKKACio6koAKKKKDMKKKKACiiigAooooNAooooAKKKKDMKKKK0AKKKKACiiiszQKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKAI6KKKACpKjqSgDznxp0tP96X+SVwtej+K/v2/wBZP5iuQoA//9X99KkqOpKACiiigCOpKjqSgAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAqOpKKACiiigAooooAKKKjoAkqOiigAooooAKKKkoAjqSiigAooooAKKjooAKKKKAJKKjqSgAooooAKKKjoAkoqOigCSio6koAKKKKAI6koooAKKKKACo6kooAjooooAKKKkoAKKKKACio6koAKKKjoAkooqOgAqSiigAooooAKKKKACiio6AJKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACio6koAKKKKAI6KKKACpKjqSgDhvFf37f6yfzFchXX+K/v2/1k/mK5CgD//W/fSpKjqSgAqOpKjoAKKKKACpKjqSgAooooAKKKjoAKkqOigCSio6koAKKKKACiiigAoqOigAqSo6KAJKKKKACiiigAooooAKKjqSgAoqOigCSio6KACpKjqSgAooooAKKKKACio6KACiipKAI6koqOgCSiio6AJKKKKACiio6AJKKjooAKKKKAJKKKjoAKkqOpKACo6kooAjoqSigAooooAKKKKACiiigAqOipKAI6koooAKKKKACiiigAooooAKKjooAkqOiigAqSo6koAKKKKACiiigCOiiigAooooAkoqOpKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAoqOigCSo6KKACpKjqSgAoqOigAqSo6KACiiigAooooAKKKKACpKKKAPOfHH/Lp/vS/ySuBr0zxZ962+sn8xXH0Af/X/fSpKjqSgAqOpKjoAKKKKACpKKKACiiigCOipKjoAKKkooAKKKKACiiigCOpKKKAI6KkooAjqSiigCOipKKACiiigAooooAKKKKAI6koooAjqSiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjqSiigCOpKKKACo6kooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAjqSiigCOpKKKACiiigAooooAKKKKACo6kooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACo6kooAjqSiigAooooAKKKKACiiigCOpKKKACo6kooAjoqSigAooooAjoqSigCOipKKAI6KkooAjqSiigAooooAKKKKAPNfGnS0/3pf5JXC133jTpaf70v8AJK4WgD//0P30qSiigCOipKKAI6KkooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiiigAooooAKKKKACiipKAPPPFv3rb/gX/oKVx1ei+IP9ZD/ALprnqAP/9k=" alt="汪喵寵物旅館 logo" />
+    <div class="title-block">
+      <h1>汪喵寵物旅館 ・ 雙館行事曆</h1>
+      <p>新店店與永和店同一頁查看，一眼看清哪天有哪些毛孩。</p>
+    </div>
+    <a class="home-link" href="index.html">← 回首頁</a>
+    <a class="home-link" href="rooms.html">房間配置 🔒</a>
+    <div class="status-badge" id="statusBadge"><span class="dot"></span><span id="statusText">正在讀取預約資料…</span></div>
+  </header>
+
+  <div class="error-banner" id="errorBanner" role="alert">目前無法載入行事曆，請稍後再試。你可以按上方「重新讀取」，或重新整理頁面再試一次。</div>
+
+  <div class="month-nav">
+    <button class="nav-btn" id="prevMonth" type="button">‹ 上個月</button>
+    <h2 id="monthTitle">—</h2>
+    <button class="nav-btn" id="nextMonth" type="button">下個月 ›</button>
+    <button class="nav-btn primary" id="todayBtn" type="button">回到本月</button>
+    <button class="nav-btn" id="reloadBtn" type="button">重新讀取</button>
+    <button class="nav-btn primary" id="adminCreateToggle" type="button">＋ 新增預約</button>
+    <button class="nav-btn" id="multiToggle" type="button" style="display:none">多選排班</button>
+    <div class="legend">
+      <span><i class="swatch lodge"></i>住宿</span>
+      <span><i class="swatch day"></i>安親</span>
+      <span id="legendHint">點日期看當日明細</span>
+    </div>
+  </div>
+
+  <section class="detail" id="adminCreatePanel" style="display:none">
+    <h3>新增預約（管理者）</h3>
+    <p style="color:#8a7a6a;font-size:14px;margin:4px 0 12px">只有管理者能用：先輸入管理者 PIN，再輸入毛孩編號按「帶入資料」，飼主與狗狗資料會自動填好，只要選分店、服務和期間。沒有編號也可以直接填。</p>
+    <div class="be-grid">
+      <div class="field"><label>管理者 PIN</label><input type="password" id="acManagerPin" inputmode="numeric" autocomplete="off" placeholder="輸入管理者 PIN" /></div>
+      <div class="field"><label>毛孩編號</label><input type="text" id="acPetNo" placeholder="例：001" /></div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="save-btn" id="acLoadBtn">帶入資料</button></div>
+      <div class="field"><label>飼主</label><input type="text" id="acOwner" /></div>
+      <div class="field"><label>手機</label><input type="tel" id="acPhone" /></div>
+      <div class="field"><label>狗狗名字</label><input type="text" id="acPet" /></div>
+      <div class="field"><label>物種</label><input type="text" id="acSpecies" placeholder="狗／貓" /></div>
+      <div class="field"><label>品種</label><input type="text" id="acBreed" /></div>
+      <div class="field"><label>體重（kg）</label><input type="number" id="acWeight" step="0.1" min="0" /></div>
+      <div class="field"><label>分店</label><select id="acBranch"><option value="新店店">新店店</option><option value="永和店">永和店</option></select></div>
+      <div class="field"><label>服務</label><select id="acService"><option value="住宿">住宿</option><option value="安親">安親</option></select></div>
+      <div class="field"><label>開始日期</label><input type="date" id="acStart" /></div>
+      <div class="field"><label>結束日期</label><input type="date" id="acEnd" /></div>
+      <div class="field"><label>預定入館</label><input type="time" id="acIn" value="10:00" /></div>
+      <div class="field"><label>預定離館</label><input type="time" id="acOut" value="18:00" /></div>
+      <div class="field"><label>額外散步（次）</label><input type="number" id="acWalk" min="0" value="0" /></div>
+      <div class="field"><label>熟食調理（天）</label><input type="number" id="acCooked" min="0" value="0" /></div>
+      <div class="field"><label>刷牙（次）</label><input type="number" id="acBrush" min="0" value="0" /></div>
+      <div class="field"><label>餵／擦／點藥（次）</label><input type="number" id="acMedQty" min="0" value="0" /></div>
+      <div class="field"><label>餵藥單價</label><select id="acMedPrice"><option value="50">50</option><option value="75" selected>75</option><option value="100">100</option></select></div>
+      <div class="field"><label>雞肉鮮食小份</label><input type="number" id="acChS" min="0" value="0" /></div>
+      <div class="field"><label>雞肉鮮食大份</label><input type="number" id="acChL" min="0" value="0" /></div>
+      <div class="field"><label>牛肉鮮食小份</label><input type="number" id="acBfS" min="0" value="0" /></div>
+      <div class="field"><label>牛肉鮮食大份</label><input type="number" id="acBfL" min="0" value="0" /></div>
+      <div class="field"><label>備註</label><input type="text" id="acNotes" /></div>
+    </div>
+    <div class="be-actions"><button type="button" class="save-btn" id="acSubmit">建立預約</button></div>
+    <p class="save-status" id="acMsg" role="status"></p>
+  </section>
+
+  <section class="calendars">
+    <div class="cal-card" id="cal-xindian"></div>
+    <div class="cal-card" id="cal-yonghe"></div>
+  </section>
+
+  <section class="detail" id="detailPanel">
+    <h3 id="detailTitle">當日明細</h3>
+    <div id="todayOverview"></div>
+    <div class="detail-cols" id="detailCols"></div>
+    <div id="rosterArea"></div>
+  </section>
+
+
+  <footer>汪喵寵物旅館 ・ 店家／店員專用行事曆</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+  var ENDPOINT = "https://script.google.com/macros/s/AKfycbzVoXD_E852d0L6qVxcE1NK1AXk19Ij9eyq-JlUWX5tDnQKvLVOVmEyErc4rBWZoptl/exec";
+  var BRANCHES = [
+    { key:"xindian", name:"新店店", match:["新店"], tagClass:"tag-xindian" },
+    { key:"yonghe",  name:"永和店", match:["永和"], tagClass:"tag-yonghe" }
+  ];
+  var EXCLUDED = ["已取消","取消","已拒絕","拒絕","未到","未出席","no-show","noshow","cancelled","canceled","rejected"];
+
+  var today = new Date(); today.setHours(0,0,0,0);
+  var viewYear = today.getFullYear(), viewMonth = today.getMonth();
+  var selectedKey = dateKey(today);
+  var bookings = [];       // normalized bookings
+  var roster = {};         // caregiver schedule: branchKey -> dateKey -> [names]
+  var sessionPin = "";     // PIN kept in memory for this session only (never stored)
+  var diaryPin = "";       // 照護日記專用 PIN 記憶（與其他功能共用的 sessionPin 分開；同樣只存頁面記憶體）
+  var staffUnlocked = false; // 店家功能（排班設定＋工時／費用統計）是否已用 PIN 解鎖，兩處共用；只存頁面記憶體，重新整理即重新上鎖
+  var staffAutoPin = "";     // 已自動嘗試過 checkPin 的 sessionPin 值（同一個 PIN 只自動驗證一次）
+  var staffUnlockBusy = false; // checkPin 驗證進行中，避免重複送出
+  var rosterUnlockOpen = false; // 排班設定鎖定列是否已展開 PIN 輸入
+  var rosterAreaState = "";   // 排班區目前渲染狀態（locked／locked-open／unlocked），狀態沒變就不重建，避免清掉輸入中的內容
+  var multiMode = false;   // multi-select mode: clicking cells toggles dates instead of opening detail
+  var multiDates = {};     // set of dateKeys picked in multi-select mode
+  var expandedTimes = {};  // booking key -> true when its 實際時間 editor is open
+  var timesMsg = {};       // booking key -> {mode, text} last save result for the 實際時間 editor
+  var waiveChecked = {};   // booking key -> boolean override while 「逾時照安親價」 is toggled but not yet saved; absent = use b.waive from backend
+  var checkMsg = {};       // booking key -> {mode, text} last check-in/out result
+  var pinPrompt = {};      // booking key -> 'checkIn' | 'checkOut' while waiting for a PIN entry
+  var ciBusy = {};         // booking key -> true while a check-in/out POST is in flight
+  var delConfirm = {};     // booking key -> true while the delete second-confirmation is shown
+  var delPinPrompt = {};   // booking key -> true while waiting for a PIN entry before deleting
+  var delMsg = {};         // booking key -> {mode, text} last delete result
+  var delBusy = {};        // booking key -> true while a delete POST is in flight
+  var expandedEdit = {};   // booking key -> true when its 編輯預約 form is open
+  var editMsg = {};        // booking key -> {mode, text} last edit-save result
+  var expandedDiary = {};  // booking key -> true when its 寫照護日記 form is open
+  var diaryMsg = {};       // booking key -> {mode, text} last diary-save result
+  var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
+  var rosterDelConfirm = {};   // branchKey -> true while the roster delete confirmation is shown
+  var rosterDelPinPrompt = {}; // branchKey -> true while waiting for a PIN entry before deleting the roster entry
+  var rosterDelMsg = {};       // branchKey -> {mode, text} last roster delete result
+  var rosterDelBusy = {};      // branchKey -> true while a roster delete POST is in flight
+  var nsPinPrompt = {};    // booking key -> true while waiting for a PIN entry before marking no-show
+  var nsMsg = {};          // booking key -> {mode, text} last mark-no-show result
+  var nsBusy = {};         // booking key -> true while a markNoShow POST is in flight
+
+  /* ---------- date helpers ---------- */
+  function pad(n){ return (n<10?"0":"")+n; }
+  function dateKey(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function parseDateVal(v){
+    if (v === null || v === undefined || v === "") return null;
+    if (v instanceof Date) return isNaN(v.getTime()) ? null : v;
+    var s = String(v).trim();
+    // ISO / yyyy-mm-dd / yyyy/mm/dd, optionally with time
+    var m = s.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})(?:[T\s]+(\d{1,2}):(\d{2}))?/);
+    if (m){
+      var d = new Date(+m[1], +m[2]-1, +m[3]);
+      var time = m[4] !== undefined ? pad(+m[4])+":"+m[5] : "";
+      return { date:d, time:time, raw:s };
+    }
+    var t = Date.parse(s);
+    if (!isNaN(t)){ var d2 = new Date(t); return { date:new Date(d2.getFullYear(), d2.getMonth(), d2.getDate()), time:"", raw:s }; }
+    return null;
+  }
+  // Normalize an actual in/out value (backend may return "14:30", an ISO datetime,
+  // or a full date-time string) down to "HH:MM" for <input type="time"> and display.
+  function timeHM(v){
+    if (v === null || v === undefined || v === "") return "";
+    if (v instanceof Date) return isNaN(v.getTime()) ? "" : pad(v.getHours())+":"+pad(v.getMinutes());
+    var s = String(v).trim();
+    var m = s.match(/T(\d{1,2}):(\d{2})/) || s.match(/(\d{1,2}):(\d{2})/);
+    if (m) return pad(+m[1])+":"+m[2];
+    return s.length <= 8 ? s : "";
+  }
+  function fmtRange(b){
+    // human readable stay / session text
+    var s = b.startInfo, e = b.endInfo;
+    function md(info){ if(!info) return ""; var d=info.date; return (d.getMonth()+1)+"/"+d.getDate(); }
+    if (b.type === "lodge"){
+      var txt = md(s) + " 入住 → " + md(e) + " 離開";
+      if (s && s.time) txt += "（" + s.time + " 入館）";
+      return txt;
+    }
+    var t = md(s);
+    if (s && s.time) t += " " + s.time;
+    if (e && e.time && e.time !== (s && s.time)) t += "–" + e.time;
+    return t;
+  }
+
+  /* ---------- normalize ---------- */
+  function branchKeyOf(name){
+    var s = String(name || "");
+    for (var i=0;i<BRANCHES.length;i++){
+      for (var j=0;j<BRANCHES[i].match.length;j++){
+        if (s.indexOf(BRANCHES[i].match[j]) >= 0) return BRANCHES[i].key;
+      }
+    }
+    return null;
+  }
+  function isLodging(service){
+    var s = String(service || "");
+    return s.indexOf("住宿") >= 0 || /lodg|stay|night/i.test(s);
+  }
+  function isExcluded(status){
+    var s = String(status || "").trim().toLowerCase();
+    if (!s) return false;
+    for (var i=0;i<EXCLUDED.length;i++){ if (s.indexOf(EXCLUDED[i].toLowerCase()) >= 0) return true; }
+    return false;
+  }
+  // First defined, non-null value among alias keys (same alias-tolerant style as petNo).
+  function pickVal(r, keys){
+    for (var i=0;i<keys.length;i++){
+      if (r[keys[i]] !== undefined && r[keys[i]] !== null) return r[keys[i]];
+    }
+    return "";
+  }
+  // Coerce a money value (number or "1,150 元"-style string) to a number, or null.
+  function toNum(v){
+    if (v === null || v === undefined || v === "") return null;
+    if (typeof v === "number") return isNaN(v) ? null : v;
+    var n = Number(String(v).replace(/[^0-9.\-]/g, ""));
+    return isNaN(n) ? null : n;
+  }
+  function fmtMoney(n){ return Math.round(n).toLocaleString("zh-TW"); }
+  function normalize(raw){
+    var list = [];
+    if (!raw) return list;
+    var arr = Array.isArray(raw) ? raw : (raw.bookings || raw.data || raw.rows || []);
+    if (!Array.isArray(arr)) return list;
+    arr.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var pet = r.pet || r.petName || r.name || r["毛孩"] || "";
+      var branchRaw = r.branch || r["分店"] || "";
+      var service = r.service || r["服務"] || "";
+      var startRaw = (r.start !== undefined ? r.start : r["開始"]);
+      var endRaw = (r.end !== undefined ? r.end : r["結束"]);
+      var status = r.status || r["狀態"] || "";
+      var caregiver = r.caregiver || r.caregiverName || r.caregiver_name || r["照顧者"] || "";
+      var petNo = r.petNo || r.petNumber || r.pet_no || r["毛孩編號"] || "";
+      var bookingId = pickVal(r, ["bookingId","booking_id","id","預約編號"]);
+      var actualIn = pickVal(r, ["actualIn","actualCheckIn","actualInTime","actual_in","實際到館時間","實際到館"]);
+      var actualOut = pickVal(r, ["actualOut","actualCheckOut","actualOutTime","actual_out","實際離館時間","實際離館"]);
+      var timeIn = pickVal(r, ["timeIn","inTime","bookedIn","預定入館時間","入館時間"]);
+      var timeOut = pickVal(r, ["timeOut","outTime","bookedOut","預定離館時間","離館時間"]);
+      var weight = toNum(pickVal(r, ["weight","petWeight","體重"]));
+      var notes = pickVal(r, ["notes","note","備註"]);
+      var noShowCount = toNum(pickVal(r, ["noShowCount","no_show_count","noshowCount","noShow","未到次數"]));
+      var total = toNum(pickVal(r, ["total","quotedTotal","quoteTotal","quote","originalTotal","原報價","報價","金額"]));
+      var finalTotal = toNum(pickVal(r, ["finalTotal","settledTotal","actualTotal","final_total","實際結算","實際結算金額","結算金額"]));
+      var waiveRaw = pickVal(r, ["waive","逾時安親"]);
+      var waive = waiveRaw === true || waiveRaw === 1 || /^(true|1|yes|y|是)$/i.test(String(waiveRaw).trim());
+      // 優惠價（實際收入）：後端回傳數字或空字串；空字串經 toNum 轉為 null＝未設定（0 視為有設定）
+      var dealPrice = toNum(pickVal(r, ["dealPrice","優惠價"]));
+      // 費用分攤明細（後端 getCalendar）：feeNights 為晚數日期陣列；null／缺漏＝舊資料，費用統計才沿用比例分攤
+      var feeNights = null;
+      if (Array.isArray(r.feeNights)){
+        feeNights = [];
+        r.feeNights.forEach(function(v){
+          var info = parseDateVal(v);
+          if (info) feeNights.push(dateKey(info.date));
+        });
+      }
+      var feePerNight = toNum(r.feePerNight);
+      var feeRem = toNum(r.feeRem);
+      var feeRemInfo = parseDateVal(r.feeRemDate);
+      var feeRemDate = feeRemInfo ? dateKey(feeRemInfo.date) : "";
+      var bk = branchKeyOf(branchRaw);
+      if (!bk || !pet) return;
+      if (isExcluded(status)) return;
+      var sInfo = parseDateVal(startRaw);
+      if (!sInfo) return;
+      var eInfo = parseDateVal(endRaw) || sInfo;
+      var type = isLodging(service) ? "lodge" : "day";
+      var bid = String(bookingId || "").trim();
+      list.push({
+        branch: bk, pet: String(pet), service: String(service),
+        status: String(status || "待確認"), type: type,
+        caregiver: String(caregiver || "").trim(),
+        petNo: String(petNo || "").trim(),
+        bookingId: bid,
+        key: bid ? "id:"+bid : "k:"+bk+"|"+String(pet)+"|"+dateKey(sInfo.date),
+        actualIn: actualIn, actualOut: actualOut,
+        timeIn: timeIn, timeOut: timeOut,
+        weight: weight, notes: String(notes || ""),
+        noShowCount: (noShowCount === null ? 0 : noShowCount),
+        total: total, finalTotal: finalTotal,
+        waive: waive, dealPrice: dealPrice,
+        feeNights: feeNights, feePerNight: feePerNight, feeRem: feeRem, feeRemDate: feeRemDate,
+        startInfo: sInfo, endInfo: eInfo
+      });
+    });
+    return list;
+  }
+
+  // 照顧者排班：對「日期＋分店」，不對單隻寵物。
+  // 端點回傳 roster: [{ date:'yyyy-MM-dd', branch:'新店店'|'永和店', caregiver:'名字',
+  //   startTime:'HH:MM', endTime:'HH:MM', hours:數字 }]（時間欄位可有可無，別名相容）
+  // 本頁內部存成 roster[branchKey][dateKey] = [{ name, start:'HH:MM', end:'HH:MM' }]
+  function normalizeRoster(raw){
+    var map = { xindian:{}, yonghe:{} };
+    if (!raw || !Array.isArray(raw.roster)) return map;
+    raw.roster.forEach(function(r){
+      if (!r || typeof r !== "object") return;
+      var bk = branchKeyOf(r.branch || r["分店"] || "");
+      var name = String(r.caregiver || r["照顧者"] || "").trim();
+      var dInfo = parseDateVal(r.date !== undefined ? r.date : r["日期"]);
+      if (!bk || !name || !dInfo) return;
+      var k = dateKey(dInfo.date);
+      var start = timeHM(pickVal(r, ["startTime","start_time","shiftStart","開始時間","上班時間"]));
+      var end = timeHM(pickVal(r, ["endTime","end_time","shiftEnd","結束時間","下班時間"]));
+      var hrs = toNum(pickVal(r, ["hours","hour","工時","時數"]));
+      if (!map[bk][k]) map[bk][k] = [];
+      var dup = false;
+      map[bk][k].forEach(function(e){ if (e.name === name) dup = true; });
+      if (!dup) map[bk][k].push({ name:name, start:start, end:end, hours:hrs });
+    });
+    return map;
+  }
+  function rosterEntries(branchKey, k){
+    return (roster[branchKey] && roster[branchKey][k]) || [];
+  }
+  function rosterNames(branchKey, k){
+    return rosterEntries(branchKey, k).map(function(e){ return e.name; });
+  }
+  // 班別時數：由起訖時間計算；結束早於開始視為跨夜（加 24 小時）。缺任一時間回傳 null。
+  function shiftHours(start, end){
+    if (!start || !end) return null;
+    var sp = String(start).split(":"), ep = String(end).split(":");
+    var s = (+sp[0])*60 + (+sp[1] || 0);
+    var e = (+ep[0])*60 + (+ep[1] || 0);
+    var diff = e - s;
+    if (diff < 0) diff += 24*60;
+    return diff/60;
+  }
+  function fmtHours(h){
+    var r = Math.round(h*10)/10;
+    return (r % 1 === 0) ? String(r) : r.toFixed(1);
+  }
+  // 單筆排班的時數：後端有給 hours 就優先用，否則由起訖時間計算（跨夜自動 +24）。
+  function entryHours(e){
+    if (e.hours !== null && e.hours !== undefined && !isNaN(e.hours)) return e.hours;
+    return shiftHours(e.start, e.end);
+  }
+
+  /* ---------- day index ---------- */
+  // map: branchKey -> dateKey -> [bookings]
+  function buildIndex(){
+    var idx = { xindian:{}, yonghe:{} };
+    bookings.forEach(function(b){
+      var start = new Date(b.startInfo.date.getFullYear(), b.startInfo.date.getMonth(), b.startInfo.date.getDate());
+      var end = (b.type === "lodge")
+        ? new Date(b.endInfo.date.getFullYear(), b.endInfo.date.getMonth(), b.endInfo.date.getDate())
+        : start;
+      if (end < start) end = start;
+      var cur = new Date(start);
+      var guard = 0;
+      while (cur <= end && guard < 370){
+        var k = dateKey(cur);
+        if (!idx[b.branch][k]) idx[b.branch][k] = [];
+        idx[b.branch][k].push(b);
+        cur.setDate(cur.getDate()+1);
+        guard++;
+      }
+    });
+    return idx;
+  }
+
+  /* ---------- render ---------- */
+  var monthNames = ["1月","2月","3月","4月","5月","6月","7月","8月","9月","10月","11月","12月"];
+  var weekdayNames = ["日","一","二","三","四","五","六"];
+
+  function esc(s){
+    return String(s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+
+  function renderCalendar(branch, idx){
+    var el = document.getElementById("cal-"+branch.key);
+    var first = new Date(viewYear, viewMonth, 1);
+    var startDay = first.getDay(); // Sunday first
+    var daysInMonth = new Date(viewYear, viewMonth+1, 0).getDate();
+    var daysInPrev = new Date(viewYear, viewMonth, 0).getDate();
+    var totalCells = Math.ceil((startDay + daysInMonth) / 7) * 7;
+
+    // month total (distinct bookings touching this month, this branch)
+    var seen = {}, monthCount = 0;
+    Object.keys(idx[branch.key]).forEach(function(k){
+      var d = new Date(k+"T00:00:00");
+      if (d.getFullYear()===viewYear && d.getMonth()===viewMonth){
+        idx[branch.key][k].forEach(function(b){ if(!seen[b.pet+"|"+dateKey(b.startInfo.date)]){ seen[b.pet+"|"+dateKey(b.startInfo.date)]=1; monthCount++; } });
+      }
+    });
+
+    var html = "";
+    html += '<div class="cal-head"><span class="branch-tag '+branch.tagClass+'">分店</span><h3>'+esc(branch.name)+'行事曆</h3>'
+          + '<span class="month-total">本月共 <b>'+monthCount+'</b> 筆預約</span></div>';
+    html += '<div class="weekday-row">';
+    weekdayNames.forEach(function(w,i){
+      html += '<div class="'+(i===0?"sun":i===6?"sat":"")+'">週'+w+'</div>';
+    });
+    html += '</div><div class="cal-grid">';
+
+    for (var i=0;i<totalCells;i++){
+      var dayNum, cellDate, other=false;
+      if (i < startDay){
+        dayNum = daysInPrev - startDay + 1 + i;
+        cellDate = new Date(viewYear, viewMonth-1, dayNum);
+        other = true;
+      } else if (i >= startDay + daysInMonth){
+        dayNum = i - startDay - daysInMonth + 1;
+        cellDate = new Date(viewYear, viewMonth+1, dayNum);
+        other = true;
+      } else {
+        dayNum = i - startDay + 1;
+        cellDate = new Date(viewYear, viewMonth, dayNum);
+      }
+      var k = dateKey(cellDate);
+      var list = idx[branch.key][k] || [];
+      var isToday = k === dateKey(today);
+      var isSel = k === selectedKey;
+      var isPicked = multiMode && !!multiDates[k];
+      html += '<button type="button" class="day-cell'+(other?" other-month":"")+(isToday?" today":"")+(isSel?" selected":"")+(isPicked?" multi-picked":"")
+            + '" data-date="'+k+'" aria-label="'+(cellDate.getMonth()+1)+'月'+dayNum+'日，共 '+list.length+' 隻">';
+      html += '<span class="day-top"><span class="day-num">'+dayNum+'</span><span class="day-top-right">'
+            + (isPicked ? '<span class="pick-badge">✓</span>' : '')
+            + (list.length ? '<span class="count-badge">'+list.length+' 隻</span>' : '')
+            + '</span></span>';
+      if (list.length){
+        html += '<span class="pet-names">';
+        var show = list.slice(0,3);
+        show.forEach(function(b){
+          html += '<span class="pet-chip '+(b.type==="lodge"?"lodge":"day")+'">'+esc(b.pet)+'</span>';
+        });
+        if (list.length > 3) html += '<span class="more-line">+'+(list.length-3)+' 隻，點開看全部</span>';
+        html += '</span>';
+      }
+      // 照顧者排班（日期＋分店）：有排班就顯示，就算那天沒有預約也一樣；沒排班就不顯示
+      var cgNames = rosterNames(branch.key, k);
+      if (cgNames.length){
+        var cgText = "照顧者：" + cgNames.join("、");
+        html += '<span class="caregiver-line" title="'+esc(cgText)+'">'+esc(cgText)+'</span>';
+      }
+      html += '</button>';
+    }
+    html += '</div>';
+    el.innerHTML = html;
+  }
+
+  function statusClass(s){
+    if (s.indexOf("已入住") >= 0 || s.indexOf("已退住") >= 0) return "st-ok";
+    if (s.indexOf("確認") >= 0 && s.indexOf("待") < 0) return "st-ok";
+    if (s.indexOf("待") >= 0) return "st-pending";
+    return "st-other";
+  }
+
+  function dayCaregiverHtml(branchKey){
+    var entries = rosterEntries(branchKey, selectedKey);
+    if (!entries.length) return "";
+    var parts = entries.map(function(e){
+      var t = esc(e.name);
+      if (e.start && e.end){
+        t += " " + esc(e.start) + "–" + esc(e.end);
+        var h = shiftHours(e.start, e.end);
+        if (h !== null) t += "（" + fmtHours(h) + " 小時）";
+      }
+      return t;
+    });
+    var h = '<p class="day-caregiver"><span>本日照顧者：'+parts.join("、")+'</span>'
+      + (staffUnlocked
+        ? '<span class="cg-actions">'
+          + '<button type="button" class="cg-btn" data-roster-edit="'+branchKey+'">編輯</button>'
+          + '<button type="button" class="cg-btn danger" data-roster-del="'+branchKey+'">刪除</button>'
+          + '</span>'
+        : '')
+      + '</p>';
+    if (staffUnlocked && rosterDelConfirm[branchKey]){
+      var d = new Date(selectedKey+"T00:00:00");
+      h += '<div class="roster-del-confirm"><p>確定刪除 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日 '+esc(branchNameOf(branchKey))+' 排班？無法復原。</p>'
+        + '<div class="del-btns">';
+      if (rosterDelPinPrompt[branchKey]){
+        h += '<span class="ci-pin"><input type="password" class="roster-del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
+           + '<button type="button" class="del-do" data-roster-del-go="'+branchKey+'">送出刪除</button></span>';
+      } else {
+        h += '<button type="button" class="del-do" data-roster-del-do="'+branchKey+'"'+(rosterDelBusy[branchKey] ? " disabled" : "")+'>確認刪除</button>';
+      }
+      h += '<button type="button" class="del-cancel" data-roster-del-cancel="'+branchKey+'">取消</button></div></div>';
+    }
+    var msg = rosterDelMsg[branchKey];
+    if (msg) h += '<span class="ci-msg roster-del-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+
+  /* ---------- actual in/out times per booking ---------- */
+  function timesEditorHtml(b){
+    var msg = timesMsg[b.key];
+    return '<div class="times-editor" data-editor="'+esc(b.key)+'">'
+      + '<div class="te-grid">'
+      + '<div class="field"><label>實際到館</label><input type="time" class="te-in" value="'+esc(timeHM(b.actualIn))+'" /></div>'
+      + '<div class="field"><label>實際離館</label><input type="time" class="te-out" value="'+esc(timeHM(b.actualOut))+'" /></div>'
+      + '<div class="field"><label>PIN</label><input type="password" class="te-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '<button type="button" class="save-btn te-save" data-save="'+esc(b.key)+'">儲存</button>'
+      + '</div>'
+      + '<label class="te-waive"><input type="checkbox" class="te-waive-input" data-waive="'+esc(b.key)+'"'+(((b.key in waiveChecked) ? waiveChecked[b.key] : b.waive) ? " checked" : "")+' />逾時照安親價</label>'
+      + '<div class="te-deal">'
+      + '<div class="field"><label>優惠價</label><input type="number" class="te-deal-input" min="0" step="1" inputmode="numeric" placeholder="輸入優惠價，清空儲存可清除" value="'+(b.dealPrice !== null && b.dealPrice !== undefined ? esc(b.dealPrice) : "")+'" /></div>'
+      + '<button type="button" class="save-btn te-deal-save" data-deal-save="'+esc(b.key)+'">存優惠價</button>'
+      + '</div>'
+      + '<p class="save-status te-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
+      + '</div>';
+  }
+  // 每筆預約的精簡條列：一行一項（編號／服務／日期／狀態／金額…），有資料才列。
+  function bookingInfoHtml(b){
+    var items = [];
+    if (b.petNo) items.push(["編號", b.petNo]);
+    if (b.bookingId) items.push(["預約編號", b.bookingId]);
+    items.push(["服務", b.service || (b.type === "lodge" ? "住宿" : "安親")]);
+    items.push(["日期", fmtRange(b)]);
+    items.push(["狀態", b.status]);
+    var amtParts = [];
+    if (b.total !== null && b.total !== undefined) amtParts.push("原報價 " + fmtMoney(b.total) + " 元");
+    if (b.finalTotal !== null && b.finalTotal !== undefined && b.finalTotal !== b.total)
+      amtParts.push("結算 " + fmtMoney(b.finalTotal) + " 元");
+    if (amtParts.length) items.push(["金額", amtParts.join("・")]);
+    if (b.dealPrice !== null && b.dealPrice !== undefined) items.push(["優惠價", fmtMoney(b.dealPrice) + " 元"]);
+    var actParts = [];
+    var ti = timeHM(b.actualIn), to = timeHM(b.actualOut);
+    if (ti) actParts.push("到 " + ti);
+    if (to) actParts.push("離 " + to);
+    if (actParts.length) items.push(["實際", actParts.join("・")]);
+    if (b.weight !== null && b.weight !== undefined) items.push(["體重", b.weight + " kg"]);
+    if (b.notes) items.push(["備註", b.notes]);
+    if (b.noShowCount && b.noShowCount > 0)
+      items.push(["曾未到", b.noShowCount + " 次" + (b.noShowCount >= 2 ? "・已達提醒門檻" : "")]);
+    return '<ul class="bk-list">' + items.map(function(it){
+      return '<li><span class="bk-k">'+esc(it[0])+'</span><span class="bk-v">'+esc(it[1])+'</span></li>';
+    }).join("") + '</ul>';
+  }
+  function bookingRowHtml(b){
+    bookingByKey[b.key] = b;
+    var open = !!expandedTimes[b.key];
+    var editOpen = !!expandedEdit[b.key];
+    var diaryOpen = !!expandedDiary[b.key];
+    return '<div class="booking-row" data-booking-key="'+esc(b.key)+'">'
+      + '<div class="bk-head"><span class="pet-name">'+esc(b.pet)+'</span>'+(b.waive ? '<span class="waive-tag">逾時安親</span>' : '')+'</div>'
+      + bookingInfoHtml(b)
+      + '<div class="bk-actions">'
+      + checkInOutBtnHtml(b)
+      + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'" aria-label="實際時間">時間</button>'
+      + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'" aria-label="編輯預約">編輯</button>'
+      + '<button type="button" class="diary-btn" data-diary-toggle="'+esc(b.key)+'" aria-expanded="'+(diaryOpen?"true":"false")+'" aria-label="寫照護日記">日記</button>'
+      + noShowBtnHtml(b)
+      + deleteHtml(b)
+      + '</div>'
+      + checkInOutPanelHtml(b)
+      + noShowPanelHtml(b)
+      + (open ? timesEditorHtml(b) : "")
+      + (editOpen ? editFormHtml(b) : "")
+      + (diaryOpen ? diaryFormHtml(b) : "")
+      + deleteConfirmHtml(b)
+      + '</div>';
+  }
+  function setTeStatus(editorEl, mode, text){
+    var el = editorEl.querySelector(".te-status");
+    if (!el) return;
+    el.className = "save-status te-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // POST {action:'setActualTimes'} so the backend writes the real in/out times back to the Sheet.
+  function saveActualTimes(b, editorEl, btn){
+    var inEl = editorEl.querySelector(".te-in");
+    var outEl = editorEl.querySelector(".te-out");
+    var pinEl = editorEl.querySelector(".te-pin");
+    var pin = pinEl.value.trim();
+    if (pin) sessionPin = pin;
+    if (!pin && !sessionPin){ setTeStatus(editorEl, "err", "請輸入 PIN才能儲存。"); return; }
+    if (!pin) pin = sessionPin;
+    if (!b.bookingId){ setTeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
+    var newIn = inEl.value || "";
+    var newOut = outEl.value || "";
+    var waiveEl = editorEl.querySelector(".te-waive-input");
+    var waive = !!(waiveEl && waiveEl.checked);
+    btn.disabled = true;
+    setTeStatus(editorEl, "", "正在儲存到試算表…");
+    var payload = { action:"setActualTimes", pin:pin, bookingId:b.bookingId, actualIn:newIn, actualOut:newOut, waive:waive };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        b.actualIn = newIn;
+        b.actualOut = newOut;
+        b.waive = waive;
+        waiveChecked[b.key] = waive;
+        var okText = "已儲存實際時間。";
+        var nt = toNum(parsed.newTotal);
+        if (nt !== null){
+          b.finalTotal = nt;
+          okText = "已儲存，結算 " + fmtMoney(nt) + " 元。";
+        }
+        timesMsg[b.key] = { mode:"ok", text: okText };
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        setTeStatus(editorEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setTeStatus(editorEl, "err", "儲存失敗：後端尚未啟用實際時間回寫功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setTeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
+  }
+  // POST {action:'setDealPrice'}：只寫優惠價欄，不觸發實際時間重算，
+  // 原報價與確認金額都不改動；dealPrice 傳空字串＝清除。PIN 沿用時間編輯區的欄位。
+  function saveDealPrice(b, editorEl, btn){
+    var pinEl = editorEl.querySelector(".te-pin");
+    var pin = pinEl ? pinEl.value.trim() : "";
+    if (pin) sessionPin = pin;
+    if (!pin && !sessionPin){ setTeStatus(editorEl, "err", "請輸入 PIN才能儲存優惠價。"); return; }
+    if (!pin) pin = sessionPin;
+    if (!b.bookingId){ setTeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
+    var inputEl = editorEl.querySelector(".te-deal-input");
+    var raw = inputEl ? inputEl.value.trim() : "";
+    var value = "";
+    if (raw !== ""){
+      value = Number(raw);
+      if (isNaN(value) || value < 0){ setTeStatus(editorEl, "err", "優惠價請輸入 0 以上的數字，清空儲存可清除。"); return; }
+    }
+    btn.disabled = true;
+    setTeStatus(editorEl, "", "正在儲存優惠價到試算表…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"setDealPrice", pin:pin, bookingId:b.bookingId, dealPrice:value })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        b.dealPrice = (value === "") ? null : value;
+        timesMsg[b.key] = { mode:"ok", text: (value === "") ? "已清除優惠價。" : "已儲存優惠價 " + fmtMoney(value) + " 元。" };
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        setTeStatus(editorEl, "err", "儲存優惠價失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setTeStatus(editorEl, "err", "儲存優惠價失敗：後端尚未啟用優惠價回寫功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setTeStatus(editorEl, "err", "儲存優惠價失敗：連不上後端，請稍後再試。");
+    });
+  }
+  /* ---------- check-in / check-out ---------- */
+  function isCheckedIn(b){ return b.status.indexOf("已入住") >= 0; }
+  function isCheckedOut(b){ return b.status.indexOf("已退住") >= 0; }
+  function checkInOutBtnHtml(b){
+    if (isCheckedOut(b)) return "";
+    if (isCheckedIn(b)) return '<button type="button" class="ci-btn" data-checkout="'+esc(b.key)+'" aria-label="確認退住">退住</button>';
+    return '<button type="button" class="ci-btn" data-checkin="'+esc(b.key)+'" aria-label="確認入住">入住</button>';
+  }
+  function checkInOutPanelHtml(b){
+    var h = "";
+    if (pinPrompt[b.key]){
+      h += '<span class="ci-pin"><input type="password" class="ci-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
+         + '<button type="button" class="ci-btn go" data-ci-go="'+esc(b.key)+'">送出</button></span>';
+    }
+    var msg = checkMsg[b.key];
+    if (msg) h += '<span class="ci-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+  // POST {action:'checkIn'|'checkOut'} so the backend flips the booking status in the Sheet.
+  function postCheckInOut(b, action, pin){
+    ciBusy[b.key] = 1;
+    checkMsg[b.key] = { mode:"info", text: action === "checkIn" ? "正在確認入住…" : "正在確認退住…" };
+    render();
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:action, pin:pin, bookingId:b.bookingId })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      delete ciBusy[b.key];
+      if (parsed && parsed.ok){
+        b.status = action === "checkIn" ? "已入住" : "已退住";
+        checkMsg[b.key] = { mode:"ok", text: action === "checkIn" ? "已確認入住。" : "已確認退住。" };
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        checkMsg[b.key] = { mode:"err", text:"操作失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "") };
+      } else {
+        checkMsg[b.key] = { mode:"err", text:"操作失敗：後端尚未啟用此功能，請稍後再試一次。" };
+      }
+      render();
+    })
+    .catch(function(){
+      delete ciBusy[b.key];
+      checkMsg[b.key] = { mode:"err", text:"操作失敗：連不上後端，請稍後再試。" };
+      render();
+    });
+  }
+  function startCheckInOut(b, action){
+    if (ciBusy[b.key]) return;
+    if (!b.bookingId){ checkMsg[b.key] = { mode:"err", text:"這筆預約沒有預約編號，無法回寫到試算表。" }; render(); return; }
+    if (!sessionPin){ pinPrompt[b.key] = action; checkMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出。" }; render(); return; }
+    postCheckInOut(b, action, sessionPin);
+  }
+  /* ---------- mark no-show ---------- */
+  // 未到次數標籤：後端 getCalendar 依飼主手機累計的未到次數（前端不接觸電話）。
+  // 0 次不顯示；1 次一般樣式；2 次以上改警示色並加註「已達提醒門檻」。
+  // 「標記未到」按鈕：樣式低調、與刪除預約區隔；已入住／已退住的預約不顯示。
+  function noShowBtnHtml(b){
+    if (isCheckedIn(b) || isCheckedOut(b)) return "";
+    return '<button type="button" class="noshow-btn" data-noshow="'+esc(b.key)+'" aria-label="標記未到">未到</button>';
+  }
+  function noShowPanelHtml(b){
+    var h = "";
+    if (nsPinPrompt[b.key]){
+      h += '<span class="ci-pin"><input type="password" class="ns-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
+         + '<button type="button" class="ci-btn go" data-ns-go="'+esc(b.key)+'">送出</button></span>';
+    }
+    var msg = nsMsg[b.key];
+    if (msg) h += '<span class="ci-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+  // POST {action:'markNoShow'} so the backend flips the booking status to 未到 in the Sheet.
+  // 成功後比照取消的顯示規則：從本頁資料移除，行事曆與明細即時更新。
+  function postMarkNoShow(b, pin){
+    nsBusy[b.key] = 1;
+    nsMsg[b.key] = { mode:"info", text:"正在標記未到…" };
+    render();
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"markNoShow", pin:pin, bookingId:b.bookingId })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      delete nsBusy[b.key];
+      if (parsed && parsed.ok){
+        bookings = bookings.filter(function(x){ return x.key !== b.key; });
+        delete nsPinPrompt[b.key]; delete nsMsg[b.key];
+        delete expandedTimes[b.key]; delete timesMsg[b.key];
+        delete checkMsg[b.key]; delete pinPrompt[b.key];
+        delete expandedEdit[b.key]; delete editMsg[b.key];
+        delete expandedDiary[b.key]; delete diaryMsg[b.key];
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0){
+          sessionPin = "";
+          nsPinPrompt[b.key] = 1;
+        }
+        nsMsg[b.key] = { mode:"err", text:"標記失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "") };
+        render();
+      } else {
+        nsMsg[b.key] = { mode:"err", text:"標記失敗：後端尚未啟用未到標記功能，請稍後再試一次。" };
+        render();
+      }
+    })
+    .catch(function(){
+      delete nsBusy[b.key];
+      nsMsg[b.key] = { mode:"err", text:"標記失敗：連不上後端，請稍後再試。" };
+      render();
+    });
+  }
+  function startMarkNoShow(b){
+    if (nsBusy[b.key]) return;
+    if (!b.bookingId){ nsMsg[b.key] = { mode:"err", text:"這筆預約沒有預約編號，無法回寫到試算表。" }; render(); return; }
+    if (!sessionPin){ nsPinPrompt[b.key] = 1; nsMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出。" }; render(); return; }
+    postMarkNoShow(b, sessionPin);
+  }
+  /* ---------- edit booking ---------- */
+  var EDIT_STATUSES = ["待管理者確認","確認","已入住","已退住","取消","未到"];
+  function editFormHtml(b){
+    var msg = editMsg[b.key];
+    var branchOpts = BRANCHES.map(function(br){
+      return '<option value="'+esc(br.name)+'"'+(br.key===b.branch ? " selected" : "")+'>'+esc(br.name)+'</option>';
+    }).join("");
+    var svcOpts = ['<option value="住宿"'+(b.type==="lodge" ? " selected" : "")+'>住宿</option>',
+                   '<option value="安親"'+(b.type==="day" ? " selected" : "")+'>安親</option>'].join("");
+    var statusList = EDIT_STATUSES.slice();
+    if (statusList.indexOf(b.status) < 0) statusList.unshift(b.status);
+    var statusOpts = statusList.map(function(s){
+      return '<option value="'+esc(s)+'"'+(s===b.status ? " selected" : "")+'>'+esc(s)+'</option>';
+    }).join("");
+    var inVal = timeHM(b.timeIn) || (b.startInfo && b.startInfo.time) || "";
+    var outVal = timeHM(b.timeOut) || (b.endInfo && b.endInfo.time) || "";
+    return '<div class="booking-editor" data-bed="'+esc(b.key)+'">'
+      + '<div class="be-grid">'
+      + '<div class="field"><label>分店</label><select class="be-branch">'+branchOpts+'</select></div>'
+      + '<div class="field"><label>服務</label><select class="be-service">'+svcOpts+'</select></div>'
+      + '<div class="field"><label>狗狗名字</label><input type="text" class="be-pet" value="'+esc(b.pet)+'" /></div>'
+      + '<div class="field"><label>毛孩編號</label><input type="text" class="be-petno" value="'+esc(b.petNo || "")+'" /></div>'
+      + '<div class="field"><label>開始日期</label><input type="date" class="be-start" value="'+esc(dateKey(b.startInfo.date))+'" /></div>'
+      + '<div class="field"><label>結束日期</label><input type="date" class="be-end" value="'+esc(dateKey(b.endInfo.date))+'" /></div>'
+      + '<div class="field"><label>預定入館</label><input type="time" class="be-timein" value="'+esc(inVal)+'" /></div>'
+      + '<div class="field"><label>預定離館</label><input type="time" class="be-timeout" value="'+esc(outVal)+'" /></div>'
+      + '<div class="field"><label>體重（kg）</label><input type="number" class="be-weight" step="0.1" min="0" value="'+(b.weight===null||b.weight===undefined ? "" : esc(String(b.weight)))+'" /></div>'
+      + '<div class="field"><label>狀態</label><select class="be-status">'+statusOpts+'</select></div>'
+      + '<div class="field"><label>備註</label><input type="text" class="be-notes" value="'+esc(b.notes || "")+'" /></div>'
+      + '<div class="field"><label>PIN</label><input type="password" class="be-pin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+      + '</div>'
+      + '<div class="be-actions"><button type="button" class="save-btn be-save" data-be-save="'+esc(b.key)+'">儲存</button></div>'
+      + '<p class="save-status be-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
+      + '</div>';
+  }
+  function setBeStatus(editorEl, mode, text){
+    var el = editorEl.querySelector(".be-status");
+    if (!el) return;
+    el.className = "save-status be-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // POST {action:'updateBooking'} so the backend writes the edited fields back to the Sheet.
+  function saveBookingEdit(b, editorEl, btn){
+    function val(sel){ var el = editorEl.querySelector(sel); return el ? el.value : ""; }
+    var pin = val(".be-pin").trim();
+    if (pin) sessionPin = pin;
+    if (!pin && !sessionPin){ setBeStatus(editorEl, "err", "請輸入 PIN才能儲存。"); return; }
+    if (!pin) pin = sessionPin;
+    if (!b.bookingId){ setBeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
+    var branchName = val(".be-branch");
+    var service = val(".be-service");
+    var start = val(".be-start");
+    var end = val(".be-end") || start;
+    var timeIn = val(".be-timein");
+    var timeOut = val(".be-timeout");
+    var petName = val(".be-pet").trim();
+    var petNo = val(".be-petno").trim();
+    var weightRaw = val(".be-weight");
+    var weight = weightRaw === "" ? "" : Number(weightRaw);
+    var status = val(".be-status");
+    var notes = val(".be-notes");
+    if (!petName){ setBeStatus(editorEl, "err", "請填寫狗狗名字。"); return; }
+    if (!start){ setBeStatus(editorEl, "err", "請選開始日期。"); return; }
+    btn.disabled = true;
+    setBeStatus(editorEl, "", "正在儲存到試算表…");
+    var payload = { action:"updateBooking", pin:pin, bookingId:b.bookingId,
+      branch:branchName, service:service, start:start, end:end,
+      timeIn:timeIn, timeOut:timeOut, petName:petName, petNo:petNo, weight:weight,
+      status:status, notes:notes };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        var nbk = branchKeyOf(branchName);
+        if (nbk) b.branch = nbk;
+        b.service = service;
+        b.type = isLodging(service) ? "lodge" : "day";
+        b.pet = petName;
+        b.petNo = petNo;
+        var ns = parseDateVal(start); if (ns){ ns.time = timeIn; b.startInfo = ns; }
+        var ne = parseDateVal(end); if (ne){ ne.time = timeOut; b.endInfo = ne; } else if (ns){ b.endInfo = b.startInfo; }
+        b.timeIn = timeIn; b.timeOut = timeOut;
+        b.weight = (weight === "" ? null : weight);
+        b.status = status;
+        b.notes = notes;
+        var okText = "已儲存修改。";
+        var nt = toNum(parsed.newTotal);
+        if (nt !== null) okText = "已儲存，新報價 " + fmtMoney(nt) + " 元。";
+        if (isExcluded(status)){
+          bookings = bookings.filter(function(x){ return x.key !== b.key; });
+          delete expandedEdit[b.key]; delete editMsg[b.key];
+        } else {
+          editMsg[b.key] = { mode:"ok", text: okText };
+        }
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) sessionPin = "";
+        setBeStatus(editorEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setBeStatus(editorEl, "err", "儲存失敗：後端尚未啟用編輯功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setBeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
+  }
+  /* ---------- care diary ---------- */
+  // 照護日記表單：欄位照試算表「照護日記」分頁設計——吃飯、如廁、散步、用藥、活動情緒
+  // （皆為文字欄，至少填一項才能送出）與照顧者（預填當日該分店排班的照顧者，可修改）。
+  function diaryFormHtml(b){
+    var msg = diaryMsg[b.key];
+    var cgDefault = rosterNames(b.branch, selectedKey).join("、");
+    return '<div class="diary-form" data-diary="'+esc(b.key)+'">'
+      + '<div class="diary-grid">'
+      + '<div class="field"><label>吃飯</label><textarea class="diary-food" rows="2"></textarea></div>'
+      + '<div class="field"><label>如廁</label><textarea class="diary-toilet" rows="2"></textarea></div>'
+      + '<div class="field"><label>散步</label><textarea class="diary-walk" rows="2"></textarea></div>'
+      + '<div class="field"><label>用藥</label><textarea class="diary-medicine" rows="2"></textarea></div>'
+      + '<div class="field"><label>活動情緒</label><textarea class="diary-mood" rows="2"></textarea></div>'
+      + '<div class="field"><label>照顧者</label><input type="text" class="diary-caregiver" value="'+esc(cgDefault)+'" autocomplete="off" /></div>'
+      + '<div class="field"><label>照護日記 PIN</label><input type="password" class="diary-pin" inputmode="numeric" autocomplete="off" placeholder="輸入照護日記 PIN" value="'+esc(diaryPin)+'" /></div>'
+      + '</div>'
+      + '<div class="diary-actions"><button type="button" class="save-btn diary-save" data-diary-save="'+esc(b.key)+'">儲存</button></div>'
+      + '<p class="save-status diary-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
+      + '</div>';
+  }
+  function setDiaryStatus(formEl, mode, text){
+    var el = formEl.querySelector(".diary-status");
+    if (!el) return;
+    el.className = "save-status diary-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // POST {action:'addDiary'} so the backend appends a row to the 「照護日記」Sheet
+  // （日期時間由後端自動帶現在時間）。
+  function saveDiary(b, formEl, btn){
+    function val(sel){ var el = formEl.querySelector(sel); return el ? el.value.trim() : ""; }
+    var pin = val(".diary-pin");
+    if (pin) diaryPin = pin;
+    if (!pin && !diaryPin){ setDiaryStatus(formEl, "err", "請輸入 PIN才能儲存。"); return; }
+    if (!pin) pin = diaryPin;
+    if (!b.bookingId){ setDiaryStatus(formEl, "err", "這筆預約沒有預約編號，無法寫入照護日記。"); return; }
+    var food = val(".diary-food");
+    var toilet = val(".diary-toilet");
+    var walk = val(".diary-walk");
+    var medicine = val(".diary-medicine");
+    var mood = val(".diary-mood");
+    var caregiver = val(".diary-caregiver");
+    if (!food && !toilet && !walk && !medicine && !mood){
+      setDiaryStatus(formEl, "err", "請至少填寫一項：吃飯、如廁、散步、用藥、活動情緒，填好再儲存。");
+      return;
+    }
+    btn.disabled = true;
+    setDiaryStatus(formEl, "", "正在儲存到試算表…");
+    var payload = { action:"addDiary", pin:pin, bookingId:b.bookingId, petName:b.pet,
+      branch:branchNameOf(b.branch), food:food, toilet:toilet, walk:walk,
+      medicine:medicine, mood:mood, caregiver:caregiver };
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        // 成功後清空表單（重新渲染時表單回到空白，照顧者與 PIN 會自動預填），方便接著寫下一篇
+        diaryMsg[b.key] = { mode:"ok", text:"已儲存照護日記。" };
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0) diaryPin = "";
+        setDiaryStatus(formEl, "err", "儲存失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setDiaryStatus(formEl, "err", "儲存失敗：後端尚未啟用照護日記功能，請稍後再試一次。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setDiaryStatus(formEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
+  }
+  /* ---------- delete booking ---------- */
+  function deleteHtml(b){
+    return '<button type="button" class="del-btn" data-del="'+esc(b.key)+'" aria-label="刪除預約">刪除</button>';
+  }
+  function deleteConfirmHtml(b){
+    var h = "";
+    if (delConfirm[b.key]){
+      h += '<div class="del-confirm"><p>確定刪除這筆預約？無法復原。</p>'
+         + '<div class="del-btns">';
+      if (delPinPrompt[b.key]){
+        h += '<span class="ci-pin"><input type="password" class="del-pin-input" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" aria-label="PIN" />'
+           + '<button type="button" class="del-do" data-del-go="'+esc(b.key)+'">送出刪除</button></span>';
+      } else {
+        h += '<button type="button" class="del-do" data-del-do="'+esc(b.key)+'"'+(delBusy[b.key] ? " disabled" : "")+'>確認刪除</button>';
+      }
+      h += '<button type="button" class="del-cancel" data-del-cancel="'+esc(b.key)+'">取消</button></div></div>';
+    }
+    var msg = delMsg[b.key];
+    if (msg) h += '<span class="ci-msg '+msg.mode+'" role="status">'+esc(msg.text)+'</span>';
+    return h;
+  }
+  // POST {action:'deleteBooking'} so the backend removes the booking's whole row from the Sheet.
+  function postDeleteBooking(b, pin){
+    delBusy[b.key] = 1;
+    delMsg[b.key] = { mode:"info", text:"正在刪除…" };
+    render();
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"deleteBooking", pin:pin, bookingId:b.bookingId })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      delete delBusy[b.key];
+      if (parsed && parsed.ok){
+        bookings = bookings.filter(function(x){ return x.key !== b.key; });
+        delete delConfirm[b.key]; delete delPinPrompt[b.key]; delete delMsg[b.key];
+        delete expandedTimes[b.key]; delete timesMsg[b.key];
+        delete checkMsg[b.key]; delete pinPrompt[b.key]; delete ciBusy[b.key];
+        delete expandedDiary[b.key]; delete diaryMsg[b.key];
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        var errText = String(parsed.error || parsed.message);
+        if (errText.indexOf("PIN") >= 0){
+          sessionPin = "";
+          delPinPrompt[b.key] = 1;
+          delMsg[b.key] = { mode:"err", text:"刪除失敗：" + errText + "（請確認輸入的 PIN 是否正確）" };
+        } else {
+          delMsg[b.key] = { mode:"err", text:"刪除失敗：" + errText };
+        }
+        render();
+      } else {
+        delMsg[b.key] = { mode:"err", text:"刪除失敗：後端尚未啟用刪除功能，請稍後再試一次。" };
+        render();
+      }
+    })
+    .catch(function(){
+      delete delBusy[b.key];
+      delMsg[b.key] = { mode:"err", text:"刪除失敗：連不上後端，請稍後再試。" };
+      render();
+    });
+  }
+  function startDelete(b){
+    if (delBusy[b.key]) return;
+    if (!b.bookingId){ delMsg[b.key] = { mode:"err", text:"這筆預約沒有預約編號，無法從試算表刪除。" }; render(); return; }
+    if (!sessionPin){ delPinPrompt[b.key] = 1; delMsg[b.key] = { mode:"info", text:"請輸入店家 PIN 後按送出刪除。" }; render(); return; }
+    postDeleteBooking(b, sessionPin);
+  }
+  /* ---------- roster entry edit / delete (from the day detail) ---------- */
+  // 編輯：把該日該分店的排班帶入下方排班設定表單（關閉多選排班，確保儲存走單日覆寫流程）。
+  function editRosterEntry(bk){
+    multiMode = false;
+    setSaveStatus("", "");
+    document.getElementById("editBranch").value = bk;
+    render(); // syncEditor 會依 selectedKey＋分店預填日期、照顧者與起訖時間
+    var editor = document.getElementById("rosterEditor");
+    if (editor) editor.scrollIntoView({ behavior:"smooth", block:"center" });
+    var cg = document.getElementById("editCaregiver");
+    if (cg){ cg.focus(); cg.select(); }
+  }
+  // 刪除：以 setRoster 送 caregiver:''（後端既有行為：照顧者留空即刪除該日該分店的整列）。
+  function postDeleteRoster(bk, pin){
+    var date = selectedKey;
+    rosterDelBusy[bk] = 1;
+    rosterDelMsg[bk] = { mode:"info", text:"正在刪除排班…" };
+    render();
+    postRoster(date, bk, "", pin, "", "").then(function(res){
+      delete rosterDelBusy[bk];
+      if (res && res.ok){
+        applyRosterLocal(bk, date, "");
+        delete rosterDelConfirm[bk]; delete rosterDelPinPrompt[bk]; delete rosterDelMsg[bk];
+        render();
+        setSaveStatus("ok", "已刪除：" + date + " " + branchNameOf(bk) + " 的排班，試算表與行事曆已同步。");
+      } else {
+        var errText = (res && res.error) ? String(res.error) : "後端沒有回應（可能尚未部署排班回寫功能）";
+        if (errText.indexOf("PIN") >= 0){
+          sessionPin = "";
+          rosterDelPinPrompt[bk] = 1;
+        }
+        rosterDelMsg[bk] = { mode:"err", text:"刪除失敗：" + errText + (errText.indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : "") };
+        render();
+      }
+    });
+  }
+  function startDeleteRoster(bk){
+    if (rosterDelBusy[bk]) return;
+    if (!sessionPin){ rosterDelPinPrompt[bk] = 1; rosterDelMsg[bk] = { mode:"info", text:"請輸入店家 PIN 後按送出刪除。" }; render(); return; }
+    postDeleteRoster(bk, sessionPin);
+  }
+  function bindDetailEvents(){
+    var jumps = document.querySelectorAll("[data-jump]");
+    for (var ji=0;ji<jumps.length;ji++){
+      jumps[ji].addEventListener("click", function(){
+        var k = this.getAttribute("data-jump");
+        var rows = document.querySelectorAll(".booking-row");
+        var target = null;
+        for (var ri=0;ri<rows.length;ri++){
+          if (rows[ri].getAttribute("data-booking-key") === k){ target = rows[ri]; break; }
+        }
+        if (!target) return;
+        var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block:"center" });
+        target.classList.add("highlight");
+        setTimeout(function(){ target.classList.remove("highlight"); }, 1800);
+      });
+    }
+    var toggles = document.querySelectorAll(".edit-times-btn[data-toggle]");
+    for (var i=0;i<toggles.length;i++){
+      toggles[i].addEventListener("click", function(){
+        var k = this.getAttribute("data-toggle");
+        if (expandedTimes[k]) delete expandedTimes[k];
+        else expandedTimes[k] = 1;
+        render();
+      });
+    }
+    var saves = document.querySelectorAll(".te-save[data-save]");
+    for (var j=0;j<saves.length;j++){
+      saves[j].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-save")];
+        var editorEl = this.closest ? this.closest(".times-editor") : null;
+        if (b && editorEl) saveActualTimes(b, editorEl, this);
+      });
+    }
+    var dealSaves = document.querySelectorAll(".te-deal-save[data-deal-save]");
+    for (var ds=0;ds<dealSaves.length;ds++){
+      dealSaves[ds].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-deal-save")];
+        var editorEl = this.closest ? this.closest(".times-editor") : null;
+        if (b && editorEl) saveDealPrice(b, editorEl, this);
+      });
+    }
+    var pins = document.querySelectorAll(".te-pin");
+    for (var p=0;p<pins.length;p++){
+      pins[p].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var waives = document.querySelectorAll(".te-waive-input[data-waive]");
+    for (var w=0;w<waives.length;w++){
+      waives[w].addEventListener("change", function(){
+        var k = this.getAttribute("data-waive");
+        waiveChecked[k] = !!this.checked;
+      });
+    }
+    var ciIns = document.querySelectorAll("[data-checkin]");
+    for (var c=0;c<ciIns.length;c++){
+      ciIns[c].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-checkin")];
+        if (b) startCheckInOut(b, "checkIn");
+      });
+    }
+    var ciOuts = document.querySelectorAll("[data-checkout]");
+    for (var o=0;o<ciOuts.length;o++){
+      ciOuts[o].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-checkout")];
+        if (b) startCheckInOut(b, "checkOut");
+      });
+    }
+    var ciGos = document.querySelectorAll("[data-ci-go]");
+    for (var g=0;g<ciGos.length;g++){
+      ciGos[g].addEventListener("click", function(){
+        var k = this.getAttribute("data-ci-go");
+        var b = bookingByKey[k];
+        var row = this.closest ? this.closest(".booking-row") : null;
+        var input = row ? row.querySelector(".ci-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!b) return;
+        if (!pin){ checkMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
+        sessionPin = pin;
+        var action = pinPrompt[k] || "checkIn";
+        delete pinPrompt[k];
+        postCheckInOut(b, action, pin);
+      });
+    }
+    var ciPins = document.querySelectorAll(".ci-pin-input");
+    for (var q=0;q<ciPins.length;q++){
+      ciPins[q].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var row = this.closest ? this.closest(".booking-row") : null;
+          var go = row ? row.querySelector("[data-ci-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(pinPrompt).length){
+      var focusPin = document.querySelector(".ci-pin-input");
+      if (focusPin) focusPin.focus();
+    }
+    var editToggles = document.querySelectorAll("[data-edit-toggle]");
+    for (var t=0;t<editToggles.length;t++){
+      editToggles[t].addEventListener("click", function(){
+        var k = this.getAttribute("data-edit-toggle");
+        if (expandedEdit[k]) delete expandedEdit[k];
+        else expandedEdit[k] = 1;
+        render();
+      });
+    }
+    var beSaves = document.querySelectorAll(".be-save[data-be-save]");
+    for (var s=0;s<beSaves.length;s++){
+      beSaves[s].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-be-save")];
+        var editorEl = this.closest ? this.closest(".booking-editor") : null;
+        if (b && editorEl) saveBookingEdit(b, editorEl, this);
+      });
+    }
+    var bePins = document.querySelectorAll(".be-pin");
+    for (var bp=0;bp<bePins.length;bp++){
+      bePins[bp].addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    }
+    var diaryToggles = document.querySelectorAll("[data-diary-toggle]");
+    for (var dt=0;dt<diaryToggles.length;dt++){
+      diaryToggles[dt].addEventListener("click", function(){
+        var k = this.getAttribute("data-diary-toggle");
+        if (expandedDiary[k]) delete expandedDiary[k];
+        else expandedDiary[k] = 1;
+        render();
+      });
+    }
+    var diarySaves = document.querySelectorAll(".diary-save[data-diary-save]");
+    for (var ds=0;ds<diarySaves.length;ds++){
+      diarySaves[ds].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-diary-save")];
+        var formEl = this.closest ? this.closest(".diary-form") : null;
+        if (b && formEl) saveDiary(b, formEl, this);
+      });
+    }
+    var diaryPins = document.querySelectorAll(".diary-pin");
+    for (var dp=0;dp<diaryPins.length;dp++){
+      diaryPins[dp].addEventListener("input", function(){ diaryPin = this.value.trim(); });
+    }
+    var delBtns = document.querySelectorAll("[data-del]");
+    for (var d1=0;d1<delBtns.length;d1++){
+      delBtns[d1].addEventListener("click", function(){
+        var k = this.getAttribute("data-del");
+        delConfirm[k] = 1;
+        delete delMsg[k];
+        render();
+      });
+    }
+    var delCancels = document.querySelectorAll("[data-del-cancel]");
+    for (var d2=0;d2<delCancels.length;d2++){
+      delCancels[d2].addEventListener("click", function(){
+        var k = this.getAttribute("data-del-cancel");
+        delete delConfirm[k]; delete delPinPrompt[k];
+        render();
+      });
+    }
+    var delDos = document.querySelectorAll("[data-del-do]");
+    for (var d3=0;d3<delDos.length;d3++){
+      delDos[d3].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-del-do")];
+        if (b) startDelete(b);
+      });
+    }
+    var delGos = document.querySelectorAll("[data-del-go]");
+    for (var d4=0;d4<delGos.length;d4++){
+      delGos[d4].addEventListener("click", function(){
+        var k = this.getAttribute("data-del-go");
+        var b = bookingByKey[k];
+        var row = this.closest ? this.closest(".booking-row") : null;
+        var input = row ? row.querySelector(".del-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!b) return;
+        if (!pin){ delMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
+        sessionPin = pin;
+        delete delPinPrompt[k];
+        postDeleteBooking(b, pin);
+      });
+    }
+    var delPins = document.querySelectorAll(".del-pin-input");
+    for (var d5=0;d5<delPins.length;d5++){
+      delPins[d5].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var row = this.closest ? this.closest(".booking-row") : null;
+          var go = row ? row.querySelector("[data-del-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(delPinPrompt).length){
+      var focusDelPin = document.querySelector(".del-pin-input");
+      if (focusDelPin) focusDelPin.focus();
+    }
+    var nsBtns = document.querySelectorAll("[data-noshow]");
+    for (var n1=0;n1<nsBtns.length;n1++){
+      nsBtns[n1].addEventListener("click", function(){
+        var b = bookingByKey[this.getAttribute("data-noshow")];
+        if (b) startMarkNoShow(b);
+      });
+    }
+    var nsGos = document.querySelectorAll("[data-ns-go]");
+    for (var n2=0;n2<nsGos.length;n2++){
+      nsGos[n2].addEventListener("click", function(){
+        var k = this.getAttribute("data-ns-go");
+        var b = bookingByKey[k];
+        var row = this.closest ? this.closest(".booking-row") : null;
+        var input = row ? row.querySelector(".ns-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!b) return;
+        if (!pin){ nsMsg[k] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
+        sessionPin = pin;
+        delete nsPinPrompt[k];
+        postMarkNoShow(b, pin);
+      });
+    }
+    var nsPins = document.querySelectorAll(".ns-pin-input");
+    for (var n3=0;n3<nsPins.length;n3++){
+      nsPins[n3].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var row = this.closest ? this.closest(".booking-row") : null;
+          var go = row ? row.querySelector("[data-ns-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(nsPinPrompt).length){
+      var focusNsPin = document.querySelector(".ns-pin-input");
+      if (focusNsPin) focusNsPin.focus();
+    }
+    var rEdits = document.querySelectorAll("[data-roster-edit]");
+    for (var re1=0;re1<rEdits.length;re1++){
+      rEdits[re1].addEventListener("click", function(){
+        editRosterEntry(this.getAttribute("data-roster-edit"));
+      });
+    }
+    var rDels = document.querySelectorAll("[data-roster-del]");
+    for (var rd1=0;rd1<rDels.length;rd1++){
+      rDels[rd1].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del");
+        rosterDelConfirm[bk] = 1;
+        delete rosterDelMsg[bk];
+        render();
+      });
+    }
+    var rDelCancels = document.querySelectorAll("[data-roster-del-cancel]");
+    for (var rd2=0;rd2<rDelCancels.length;rd2++){
+      rDelCancels[rd2].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del-cancel");
+        delete rosterDelConfirm[bk]; delete rosterDelPinPrompt[bk];
+        render();
+      });
+    }
+    var rDelDos = document.querySelectorAll("[data-roster-del-do]");
+    for (var rd3=0;rd3<rDelDos.length;rd3++){
+      rDelDos[rd3].addEventListener("click", function(){
+        startDeleteRoster(this.getAttribute("data-roster-del-do"));
+      });
+    }
+    var rDelGos = document.querySelectorAll("[data-roster-del-go]");
+    for (var rd4=0;rd4<rDelGos.length;rd4++){
+      rDelGos[rd4].addEventListener("click", function(){
+        var bk = this.getAttribute("data-roster-del-go");
+        var box = this.closest ? this.closest(".detail-branch") : null;
+        var input = box ? box.querySelector(".roster-del-pin-input") : null;
+        var pin = input ? input.value.trim() : "";
+        if (!pin){ rosterDelMsg[bk] = { mode:"err", text:"請先輸入 PIN。" }; render(); return; }
+        sessionPin = pin;
+        delete rosterDelPinPrompt[bk];
+        postDeleteRoster(bk, pin);
+      });
+    }
+    var rDelPins = document.querySelectorAll(".roster-del-pin-input");
+    for (var rd5=0;rd5<rDelPins.length;rd5++){
+      rDelPins[rd5].addEventListener("keydown", function(ev){
+        if (ev.key === "Enter"){
+          var box = this.closest ? this.closest(".detail-branch") : null;
+          var go = box ? box.querySelector("[data-roster-del-go]") : null;
+          if (go) go.click();
+        }
+      });
+    }
+    if (Object.keys(rosterDelPinPrompt).length){
+      var focusRosterPin = document.querySelector(".roster-del-pin-input");
+      if (focusRosterPin) focusRosterPin.focus();
+    }
+  }
+
+  function renderDetail(idx){
+    var d = new Date(selectedKey+"T00:00:00");
+    document.getElementById("detailTitle").textContent =
+      d.getFullYear()+" 年 "+(d.getMonth()+1)+" 月 "+d.getDate()+" 日（週"+weekdayNames[d.getDay()]+")明細";
+    var cols = document.getElementById("detailCols");
+    bookingByKey = {};
+    var html = "";
+    BRANCHES.forEach(function(branch){
+      var list = (idx[branch.key][selectedKey] || []).slice();
+      var lodge = list.filter(function(b){ return b.type==="lodge"; });
+      var day = list.filter(function(b){ return b.type==="day"; });
+      html += '<div class="detail-branch"><h4><span class="branch-tag '+branch.tagClass+'">分店</span>'+esc(branch.name)
+            + '<span class="n">共 '+list.length+' 隻</span></h4>'
+            + dayCaregiverHtml(branch.key);
+      if (!list.length){
+        html += '<p class="empty-note">這天沒有預約。</p>';
+      } else {
+        if (lodge.length){
+          html += '<div class="group-title"><i class="swatch lodge"></i>住宿（'+lodge.length+' 隻）</div>';
+          lodge.forEach(function(b){ html += bookingRowHtml(b); });
+        }
+        if (day.length){
+          html += '<div class="group-title"><i class="swatch day"></i>安親（'+day.length+' 隻）</div>';
+          day.forEach(function(b){ html += bookingRowHtml(b); });
+        }
+      }
+      html += '</div>';
+    });
+    cols.innerHTML = html;
+    renderTodayOverview();
+    bindDetailEvents();
+  }
+
+  /* ---------- 今日總覽（併入日明細頂部，僅所選日期為今天時顯示） ---------- */
+  // 分組與排除規則同原今日專區：normalize 已排除取消／拒絕／未到；
+  // 今日入住＝開始日為今天、今日退住＝結束日為今天、目前在館＝住宿且開始日<今天≤結束日。
+  // 每隻狗的名字可點，捲到下方明細該筆預約卡片並短暫高亮。
+  function renderTodayOverview(){
+    var box = document.getElementById("todayOverview");
+    if (!box) return;
+    var tk = dateKey(today);
+    if (selectedKey !== tk){ box.innerHTML = ""; return; }
+    function svcLabel(b){ return b.service || (b.type === "lodge" ? "住宿" : "安親"); }
+    function groupHtml(title, list, metaFn){
+      var h = '<div class="today-group"><div class="today-group-title">'+title+'（'+list.length+' 隻）</div>';
+      if (!list.length) return h + '<p class="today-empty">無</p></div>';
+      h += '<ul class="today-list">';
+      list.forEach(function(b){
+        h += '<li><button type="button" class="today-name" data-jump="'+esc(b.key)+'">'+esc(b.pet)+'</button>'
+           + '<span class="today-meta">'+esc(metaFn(b))+'</span></li>';
+      });
+      return h + '</ul></div>';
+    }
+    var html = '<section class="today-overview"><h4>今日總覽 <span class="today-date">'
+      + today.getFullYear()+" 年 "+(today.getMonth()+1)+" 月 "+today.getDate()+" 日（週"+weekdayNames[today.getDay()]+")"
+      + '</span></h4><div class="today-cols">';
+    BRANCHES.forEach(function(branch){
+      var list = bookings.filter(function(b){ return b.branch === branch.key; });
+      var ins = list.filter(function(b){ return dateKey(b.startInfo.date) === tk; });
+      var outs = list.filter(function(b){ return dateKey(b.endInfo.date) === tk; });
+      var inHouse = list.filter(function(b){
+        return b.type === "lodge" && dateKey(b.startInfo.date) < tk && dateKey(b.endInfo.date) >= tk;
+      });
+      html += '<div class="today-branch"><h5><span class="branch-tag '+branch.tagClass+'">分店</span>'+esc(branch.name)+'</h5>';
+      html += groupHtml("今日入住", ins, function(b){
+        var t = timeHM(b.timeIn) || (b.startInfo && b.startInfo.time) || "";
+        return svcLabel(b) + (t ? "・" + t + " 入館" : "");
+      });
+      html += groupHtml("今日退住", outs, function(b){
+        var t = timeHM(b.timeOut) || (b.endInfo && b.endInfo.time) || "";
+        return svcLabel(b) + (t ? "・" + t + " 離館" : "");
+      });
+      html += groupHtml("目前在館", inHouse, function(b){
+        var e = b.endInfo.date;
+        return svcLabel(b) + "・" + (e.getMonth()+1) + "/" + e.getDate() + " 離開";
+      });
+      html += '</div>';
+    });
+    box.innerHTML = html + '</div></section>';
+  }
+
+  /* ---------- 排班設定鎖定列／表單（PIN 解鎖；統計已搬到 stats.html） ---------- */
+  // 未解鎖時只渲染「🔒 排班設定」一列，表單欄位完全不在頁面上；
+  // 點開後輸入 PIN 向後端 checkPin 驗證，通過才渲染表單（見 tryUnlockStaff）。
+  function setRosterUnlockMsg(mode, text){
+    var el = document.getElementById("rosterUnlockMsg");
+    if (!el) return;
+    el.className = "unlock-msg" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function unlockRoster(){
+    var input = document.getElementById("rosterPin");
+    var pin = input ? input.value.trim() : "";
+    if (!pin){ setRosterUnlockMsg("err", "請先輸入店家 PIN。"); return; }
+    tryUnlockStaff(pin, false, "roster");
+  }
+  function renderRosterArea(){
+    var area = document.getElementById("rosterArea");
+    if (!area) return;
+    var state = staffUnlocked ? "unlocked" : (rosterUnlockOpen ? "locked-open" : "locked");
+    if (state === rosterAreaState && area.firstChild) return; // 狀態沒變不重建，保留輸入中的內容
+    rosterAreaState = state;
+    if (state === "locked"){
+      area.innerHTML = '<div class="roster-lock"><button type="button" class="roster-lock-btn" id="rosterLockBtn">'
+        + '🔒 排班設定<span>輸入 PIN 解鎖</span></button></div>';
+    } else if (state === "locked-open"){
+      area.innerHTML = '<div class="roster-lock"><div class="roster-lock-head">🔒 排班設定</div>'
+        + '<div class="unlock-row"><div class="field"><label for="rosterPin">PIN</label>'
+        + '<input type="password" id="rosterPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" /></div>'
+        + '<button type="button" class="save-btn" id="rosterUnlockBtn">解鎖</button></div>'
+        + '<p class="unlock-msg" id="rosterUnlockMsg" role="status"></p></div>';
+    } else {
+      area.innerHTML = '<div class="roster-editor" id="rosterEditor">'
+        + '<h4>排班設定</h4>'
+        + '<p class="desc">照顧者留空儲存＝清除當日排班。</p>'
+        + '<div class="multi-panel" id="multiPanel">'
+        + '<div class="multi-panel-head"><span class="mp-title" id="multiCount">已選 0 天</span>'
+        + '<button type="button" class="clear-all-btn" id="clearMultiBtn">清除全部</button></div>'
+        + '<div class="date-chips" id="dateChips"></div></div>'
+        + '<div class="editor-grid">'
+        + '<div class="field" id="dateField"><label for="editDate">日期</label><input type="date" id="editDate" /></div>'
+        + '<div class="field"><label for="editBranch">分店</label><select id="editBranch">'
+        + '<option value="xindian">新店店</option><option value="yonghe">永和店</option></select></div>'
+        + '<div class="field"><label for="editCaregiver">照顧者</label>'
+        + '<input type="text" id="editCaregiver" list="caregiverOptions" placeholder="點選或輸入名字，留空＝清除" autocomplete="off" />'
+        + '<datalist id="caregiverOptions"></datalist></div>'
+        + '<div class="field"><label for="editStartTime">開始時間</label><input type="time" id="editStartTime" /></div>'
+        + '<div class="field"><label for="editEndTime">結束時間</label><input type="time" id="editEndTime" /></div>'
+        + '<div class="field"><label for="editPin">PIN</label>'
+        + '<input type="password" id="editPin" inputmode="numeric" autocomplete="off" placeholder="輸入店家 PIN" value="'+esc(sessionPin)+'" /></div>'
+        + '<button class="save-btn" id="saveRosterBtn" type="button">儲存排班</button>'
+        + '</div>'
+        + '<div class="quick-names" id="quickNames"></div>'
+        + '<p class="save-status" id="saveStatus" role="status"></p>'
+        + '</div>';
+    }
+    bindRosterEvents();
+  }
+  function bindRosterEvents(){
+    var lockBtn = document.getElementById("rosterLockBtn");
+    if (lockBtn) lockBtn.addEventListener("click", function(){
+      rosterUnlockOpen = true;
+      renderRosterArea();
+      var pin = document.getElementById("rosterPin");
+      if (pin) pin.focus();
+    });
+    var unlockBtn = document.getElementById("rosterUnlockBtn");
+    if (unlockBtn) unlockBtn.addEventListener("click", unlockRoster);
+    var rosterPin = document.getElementById("rosterPin");
+    if (rosterPin) rosterPin.addEventListener("keydown", function(ev){
+      if (ev.key === "Enter") unlockRoster();
+    });
+    var clearBtn = document.getElementById("clearMultiBtn");
+    if (clearBtn) clearBtn.addEventListener("click", function(){
+      multiDates = {};
+      render();
+    });
+    var saveBtn = document.getElementById("saveRosterBtn");
+    if (saveBtn) saveBtn.addEventListener("click", saveRoster);
+    var editPin = document.getElementById("editPin");
+    if (editPin) editPin.addEventListener("input", function(){ sessionPin = this.value.trim(); });
+    var editCg = document.getElementById("editCaregiver");
+    if (editCg) editCg.addEventListener("input", refreshCaregiverOptions);
+    var editBranch = document.getElementById("editBranch");
+    if (editBranch) editBranch.addEventListener("change", function(){
+      var date = document.getElementById("editDate").value || selectedKey;
+      var names = rosterNames(this.value, date);
+      document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+      prefillShiftTimes(this.value, date);
+      refreshCaregiverOptions();
+    });
+    var editDate = document.getElementById("editDate");
+    if (editDate) editDate.addEventListener("change", function(){
+      if (!this.value) return;
+      var bk = document.getElementById("editBranch").value;
+      var names = rosterNames(bk, this.value);
+      document.getElementById("editCaregiver").value = names.length ? names.join("、") : "";
+      prefillShiftTimes(bk, this.value);
+      refreshCaregiverOptions();
+    });
+  }
+
+  /* ---------- roster editor ---------- */
+  function branchNameOf(key){
+    for (var i=0;i<BRANCHES.length;i++){ if (BRANCHES[i].key === key) return BRANCHES[i].name; }
+    return "";
+  }
+  function allCaregiverNames(){
+    var seen = {}, names = [];
+    Object.keys(roster).forEach(function(bk){
+      Object.keys(roster[bk]).forEach(function(k){
+        roster[bk][k].forEach(function(e){ var n = e && e.name; if (n && !seen[n]){ seen[n]=1; names.push(n); } });
+      });
+    });
+    bookings.forEach(function(b){ if (b.caregiver && !seen[b.caregiver]){ seen[b.caregiver]=1; names.push(b.caregiver); } });
+    names.sort();
+    return names;
+  }
+  function refreshCaregiverOptions(){
+    if (!document.getElementById("editCaregiver")) return;
+    var names = allCaregiverNames();
+    var dl = document.getElementById("caregiverOptions");
+    dl.innerHTML = names.map(function(n){ return '<option value="'+esc(n)+'"></option>'; }).join("");
+    var qn = document.getElementById("quickNames");
+    var cur = document.getElementById("editCaregiver").value.trim();
+    var html = '<span class="qn-label">快速選：</span>';
+    names.forEach(function(n){
+      html += '<button type="button" class="qn-chip'+(n===cur?" active":"")+'" data-name="'+esc(n)+'">'+esc(n)+'</button>';
+    });
+    html += '<button type="button" class="qn-chip" data-name="">清除排班</button>';
+    qn.innerHTML = html;
+    var chips = qn.querySelectorAll(".qn-chip");
+    for (var i=0;i<chips.length;i++){
+      chips[i].addEventListener("click", function(){
+        document.getElementById("editCaregiver").value = this.getAttribute("data-name") || "";
+        refreshCaregiverOptions();
+      });
+    }
+  }
+  // Prefill the shift start/end inputs from an existing roster entry (if any).
+  function prefillShiftTimes(bk, key){
+    var entries = rosterEntries(bk, key);
+    var first = entries.length ? entries[0] : null;
+    var sEl = document.getElementById("editStartTime");
+    var eEl = document.getElementById("editEndTime");
+    if (!sEl || !eEl) return;
+    if (document.activeElement !== sEl) sEl.value = first ? (first.start || "") : "";
+    if (document.activeElement !== eEl) eEl.value = first ? (first.end || "") : "";
+  }
+  // Bring the editor fields in line with the currently selected day.
+  function syncEditor(){
+    if (!document.getElementById("editDate")) return;
+    var dateEl = document.getElementById("editDate");
+    if (document.activeElement !== dateEl) dateEl.value = selectedKey;
+    var bk = document.getElementById("editBranch").value;
+    var key = dateEl.value || selectedKey;
+    var cgEl = document.getElementById("editCaregiver");
+    if (document.activeElement !== cgEl){
+      var names = rosterNames(bk, key);
+      cgEl.value = names.length ? names.join("、") : "";
+    }
+    prefillShiftTimes(bk, key);
+    refreshCaregiverOptions();
+  }
+  function setSaveStatus(mode, text){
+    var el = document.getElementById("saveStatus");
+    if (!el) return;
+    el.className = "save-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  // One setRoster call for one date; resolves to the parsed JSON (or an {ok:false} object).
+  function postRoster(date, bk, caregiver, pin, startTime, endTime){
+    var payload = { action:"setRoster", pin:pin, date:date, branch:branchNameOf(bk), caregiver:caregiver, startTime:startTime || "", endTime:endTime || "" };
+    return fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      try { return JSON.parse(text); } catch(e){ return null; }
+    })
+    .catch(function(){ return { ok:false, error:"連不上後端" }; });
+  }
+  function applyRosterLocal(bk, date, caregiver, startTime, endTime){
+    if (!roster[bk]) roster[bk] = {};
+    if (caregiver) roster[bk][date] = [{ name:caregiver, start:startTime || "", end:endTime || "" }];
+    else delete roster[bk][date];
+  }
+  function saveRoster(){
+    if (multiMode){ saveRosterMulti(); return; }
+    var date = document.getElementById("editDate").value;
+    var bk = document.getElementById("editBranch").value;
+    var caregiver = document.getElementById("editCaregiver").value.trim();
+    var startTime = document.getElementById("editStartTime").value || "";
+    var endTime = document.getElementById("editEndTime").value || "";
+    var pin = document.getElementById("editPin").value.trim();
+    if (pin) sessionPin = pin;
+    if (!date){ setSaveStatus("err", "請先選日期。"); return; }
+    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN才能儲存排班。"); return; }
+    if (!pin) pin = sessionPin;
+    var btn = document.getElementById("saveRosterBtn");
+    btn.disabled = true;
+    setSaveStatus("", "正在儲存到試算表…");
+    postRoster(date, bk, caregiver, pin, startTime, endTime).then(function(parsed){
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        var rs = timeHM(pickVal(parsed, ["startTime","start_time","開始時間"])) || startTime;
+        var re = timeHM(pickVal(parsed, ["endTime","end_time","結束時間"])) || endTime;
+        applyRosterLocal(bk, date, caregiver, rs, re);
+        selectedKey = date;
+        var d = new Date(date+"T00:00:00");
+        viewYear = d.getFullYear(); viewMonth = d.getMonth();
+        render();
+        var shiftNote = "";
+        if (caregiver && rs && re){
+          var sh = shiftHours(rs, re);
+          shiftNote = "，班別時間 " + rs + "–" + re + (sh !== null ? "（" + fmtHours(sh) + " 小時）" : "");
+        }
+        setSaveStatus("ok", caregiver
+          ? "已儲存：" + date + " " + branchNameOf(bk) + " 照顧者「" + caregiver + "」" + shiftNote + "，試算表與行事曆已同步。"
+          : "已清除：" + date + " " + branchNameOf(bk) + " 的排班，試算表與行事曆已同步。");
+      } else if (parsed && parsed.error){
+        setSaveStatus("err", "儲存失敗：" + parsed.error + (String(parsed.error).indexOf("PIN") >= 0 ? "（請確認輸入的 PIN 是否正確）" : ""));
+      } else {
+        setSaveStatus("err", "儲存失敗：後端尚未啟用排班回寫功能，請稍後再試一次。");
+      }
+    });
+  }
+
+  /* ---------- multi-select ---------- */
+  function multiList(){
+    return Object.keys(multiDates).sort();
+  }
+  function fmtShortDate(k){
+    var d = new Date(k+"T00:00:00");
+    return (d.getMonth()+1)+"/"+d.getDate()+"（週"+weekdayNames[d.getDay()]+")";
+  }
+  function renderMultiPanel(){
+    if (!document.getElementById("multiPanel")) return;
+    var dates = multiList();
+    document.getElementById("multiPanel").className = "multi-panel" + (multiMode ? " show" : "");
+    document.getElementById("rosterEditor").className = "roster-editor" + (multiMode ? " multi-on" : "");
+    var toggle = document.getElementById("multiToggle");
+    toggle.className = "nav-btn" + (multiMode ? " active" : "");
+    toggle.textContent = multiMode ? "多選排班：開" : "多選排班";
+    document.getElementById("legendHint").textContent = multiMode ? "多選排班：點日期選取／再點一次取消" : "點日期看當日明細";
+    document.getElementById("multiCount").textContent = "已選 " + dates.length + " 天";
+    var chips = document.getElementById("dateChips");
+    if (dates.length){
+      chips.innerHTML = dates.map(function(k){
+        return '<span class="date-chip">'+esc(fmtShortDate(k))+'<button type="button" data-remove="'+k+'" aria-label="移除 '+k+'">×</button></span>';
+      }).join("");
+      var btns = chips.querySelectorAll("button[data-remove]");
+      for (var i=0;i<btns.length;i++){
+        btns[i].addEventListener("click", function(){
+          delete multiDates[this.getAttribute("data-remove")];
+          render();
+        });
+      }
+    } else {
+      chips.innerHTML = '<span class="multi-empty">點上方日期選取（可跨月、不連續），再點一次取消。</span>';
+    }
+    document.getElementById("saveRosterBtn").textContent = multiMode ? ("一次套用到已選 " + dates.length + " 天") : "儲存排班";
+  }
+  // Apply the same caregiver to every picked date, one setRoster call per day.
+  function saveRosterMulti(){
+    var bk = document.getElementById("editBranch").value;
+    var caregiver = document.getElementById("editCaregiver").value.trim();
+    var startTime = document.getElementById("editStartTime").value || "";
+    var endTime = document.getElementById("editEndTime").value || "";
+    var pin = document.getElementById("editPin").value.trim();
+    if (pin) sessionPin = pin;
+    var dates = multiList();
+    if (!dates.length){ setSaveStatus("err", "還沒有選任何日期：先在上方行事曆點選要套用的日期。"); return; }
+    if (!pin && !sessionPin){ setSaveStatus("err", "請輸入 PIN才能儲存排班。"); return; }
+    if (!pin) pin = sessionPin;
+    var btn = document.getElementById("saveRosterBtn");
+    btn.disabled = true;
+    var total = dates.length;
+    var failures = [];
+    var pinFailed = false;
+    function finish(){
+      btn.disabled = false;
+      render();
+      var okCount = total - failures.length;
+      if (!failures.length){
+        var shiftNote = "";
+        if (caregiver && startTime && endTime){
+          var sh = shiftHours(startTime, endTime);
+          shiftNote = "，班別時間 " + startTime + "–" + endTime + (sh !== null ? "（" + fmtHours(sh) + " 小時）" : "");
+        }
+        setSaveStatus("ok", caregiver
+          ? "已完成：照顧者「" + caregiver + "」" + shiftNote + "已套用到 " + total + " 天（" + branchNameOf(bk) + "），試算表與行事曆已同步。"
+          : "已完成：已清除 " + total + " 天（" + branchNameOf(bk) + "）的排班，試算表與行事曆已同步。");
+      } else {
+        var list = failures.map(function(f){ return fmtShortDate(f.date); }).join("、");
+        var msg = "完成 " + okCount + "/" + total + " 天；以下 " + failures.length + " 天儲存失敗（仍保留在已選清單，修正後再按一次儲存即可重試）：" + list;
+        if (pinFailed) msg += "。失敗原因：PIN 不正確，請確認輸入的 PIN 是否正確後再試。";
+        else if (failures[0].error) msg += "。失敗原因：" + failures[0].error;
+        setSaveStatus("err", msg);
+      }
+    }
+    function step(i){
+      if (i >= dates.length){ finish(); return; }
+      var date = dates[i];
+      setSaveStatus("", "正在儲存 " + (i+1) + "/" + total + "：" + date + " " + branchNameOf(bk) + "…");
+      postRoster(date, bk, caregiver, pin, startTime, endTime).then(function(res){
+        if (res && res.ok){
+          var rs = timeHM(pickVal(res, ["startTime","start_time","開始時間"])) || startTime;
+          var re = timeHM(pickVal(res, ["endTime","end_time","結束時間"])) || endTime;
+          applyRosterLocal(bk, date, caregiver, rs, re);
+          delete multiDates[date];
+          render();
+          step(i+1);
+        } else {
+          var errText = (res && res.error) ? String(res.error) : "後端沒有回應（可能尚未部署回寫功能）";
+          failures.push({ date:date, error:errText });
+          if (errText.indexOf("PIN") >= 0){
+            pinFailed = true;
+            for (var j=i+1;j<dates.length;j++) failures.push({ date:dates[j], error:errText });
+            finish();
+            return;
+          }
+          step(i+1);
+        }
+      });
+    }
+    step(0);
+  }
+
+  /* ---------- 排班設定 PIN 閘門（統計已搬到 stats.html 管理者頁） ---------- */
+  function showStaffPanels(){
+    staffUnlocked = true;
+    render();
+  }
+  function tryUnlockStaff(pin, isAuto, source){
+    if (staffUnlocked || staffUnlockBusy || !pin) return;
+    staffUnlockBusy = true;
+    var btn = document.getElementById("rosterUnlockBtn");
+    if (btn && !isAuto) btn.disabled = true;
+    if (!isAuto) setRosterUnlockMsg("info", "正在驗證 PIN…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"checkPin", pin:pin })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      staffUnlockBusy = false;
+      if (btn) btn.disabled = false;
+      if (parsed && parsed.ok){
+        sessionPin = pin;
+        showStaffPanels();
+      } else if (!isAuto){
+        var errText = (parsed && (parsed.error || parsed.message)) ? String(parsed.error || parsed.message) : "";
+        setRosterUnlockMsg("err", errText ? ("解鎖失敗：" + errText) : "PIN 不正確，請再試一次。");
+      }
+    })
+    .catch(function(){
+      staffUnlockBusy = false;
+      if (btn) btn.disabled = false;
+      if (!isAuto) setRosterUnlockMsg("err", "解鎖失敗：連不上後端，請稍後再試。");
+    });
+  }
+  function render(){
+    document.getElementById("monthTitle").textContent = viewYear+" 年 "+monthNames[viewMonth];
+    var idx = buildIndex();
+    BRANCHES.forEach(function(b){ renderCalendar(b, idx); });
+    renderDetail(idx);
+    renderRosterArea();
+    document.getElementById("multiToggle").style.display = staffUnlocked ? "" : "none";
+    syncEditor();
+    renderMultiPanel();
+    // bind day clicks
+    var cells = document.querySelectorAll(".day-cell");
+    for (var i=0;i<cells.length;i++){
+      cells[i].addEventListener("click", function(){
+        var k = this.getAttribute("data-date");
+        if (multiMode){
+          // multi-select mode: toggle this date in/out of the picked set
+          if (multiDates[k]) delete multiDates[k];
+          else multiDates[k] = 1;
+          render();
+          return;
+        }
+        selectedKey = k;
+        rosterDelConfirm = {}; rosterDelPinPrompt = {}; rosterDelMsg = {};
+        var d = new Date(selectedKey+"T00:00:00");
+        // if clicked an other-month day, follow it to that month
+        if (d.getFullYear()!==viewYear || d.getMonth()!==viewMonth){
+          viewYear = d.getFullYear(); viewMonth = d.getMonth();
+        }
+        render();
+        document.getElementById("detailPanel").scrollIntoView({ behavior:"smooth", block:"nearest" });
+      });
+    }
+  }
+
+  /* ---------- status ---------- */
+  function setStatus(mode, text){
+    var badge = document.getElementById("statusBadge");
+    badge.className = "status-badge" + (mode ? " "+mode : "");
+    document.getElementById("statusText").textContent = text;
+    document.getElementById("errorBanner").className = "error-banner" + (mode==="error" ? " show" : "");
+  }
+
+  /* ---------- load ---------- */
+  function loadData(){
+    setStatus("", "正在讀取預約資料…");
+    var done = false;
+    var timer = setTimeout(function(){
+      if (!done){ done = true; showError(); }
+    }, 9000);
+    var url = ENDPOINT + (ENDPOINT.indexOf("?")>=0 ? "&" : "?") + "action=calendar&pin=" + encodeURIComponent(sessionPin);
+    fetch(url, { method:"GET" })
+      .then(function(res){ return res.text(); })
+      .then(function(text){
+        if (done) return;
+        var parsed = null;
+        try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+        var list = normalize(parsed);
+        done = true; clearTimeout(timer);
+        var structured = parsed && (Array.isArray(parsed) || Array.isArray(parsed.bookings) || Array.isArray(parsed.data) || Array.isArray(parsed.rows));
+        if (structured){
+          // endpoint responded with structured data -> real mode (even if 0 bookings)
+          bookings = list;
+          waiveChecked = {};
+          roster = normalizeRoster(parsed);
+          setStatus("live", "已連線：顯示試算表真實預約");
+          render();
+        } else {
+          showError();
+        }
+      })
+      .catch(function(){
+        if (done) return;
+        done = true; clearTimeout(timer);
+        showError();
+      });
+  }
+  function showError(){
+    bookings = [];
+    roster = {};
+    setStatus("error", "目前無法載入行事曆，請稍後再試");
+    render();
+  }
+
+  /* ---------- nav ---------- */
+  document.getElementById("prevMonth").addEventListener("click", function(){
+    viewMonth--; if (viewMonth < 0){ viewMonth = 11; viewYear--; } render();
+  });
+  document.getElementById("nextMonth").addEventListener("click", function(){
+    viewMonth++; if (viewMonth > 11){ viewMonth = 0; viewYear++; } render();
+  });
+  document.getElementById("todayBtn").addEventListener("click", function(){
+    viewYear = today.getFullYear(); viewMonth = today.getMonth(); selectedKey = dateKey(today); render();
+  });
+  document.getElementById("reloadBtn").addEventListener("click", loadData);
+  document.getElementById("multiToggle").addEventListener("click", function(){
+    multiMode = !multiMode;
+    setSaveStatus("", "");
+    render();
+  });
+
+  /* ---------- 管理者新增預約（輸毛孩編號帶入資料） ---------- */
+  var acDetail = {};
+  function acSetMsg(mode, text){
+    var el = document.getElementById("acMsg");
+    el.className = "save-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function acVal(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+  function acSet(id, v){ var el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; }
+  document.getElementById("adminCreateToggle").addEventListener("click", function(){
+    var panel = document.getElementById("adminCreatePanel");
+    var show = panel.style.display === "none";
+    panel.style.display = show ? "" : "none";
+    if (show){
+      if (!acVal("acStart")) acSet("acStart", dateKey(today));
+      if (!acVal("acEnd")) acSet("acEnd", dateKey(today));
+      document.getElementById("acPetNo").focus();
+    }
+  });
+  document.getElementById("acLoadBtn").addEventListener("click", function(){
+    var no = acVal("acPetNo");
+    if (!no){ acSetMsg("err", "請先輸入毛孩編號。"); return; }
+    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
+    acSetMsg("", "正在帶入資料…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"petByNo", pin:acVal("acManagerPin"), petNo:no })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        acSet("acOwner", parsed.owner); acSet("acPhone", parsed.phone);
+        acSet("acPet", parsed.petName); acSet("acSpecies", parsed.species);
+        acSet("acBreed", parsed.breed); acSet("acWeight", parsed.weight);
+        acDetail = {};
+        ["sex","age","neutered","vaccineDate","dewormDate","dewormProduct","boardingExp","crateTrained",
+         "personality","diseaseHistory","toiletHabit","allergy","walkNeed","walkTimes","walkRain","sleepHabit"]
+         .forEach(function(k){ acDetail[k] = parsed[k] || ""; });
+        acSetMsg("ok", "已帶入 " + (parsed.petName || "") + " 的資料，選好分店、服務和期間就可以建立預約。");
+      } else {
+        acDetail = {};
+        acSetMsg("err", "帶入失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ acDetail = {}; acSetMsg("err", "連不上後端，請稍後再試。"); });
+  });
+  // 帶入後若手改編號或狗狗名字，舊詳情（疫苗、個性等）不再保證是這隻狗的，清掉避免串到別人
+  ["acPetNo", "acPet"].forEach(function(id){
+    document.getElementById(id).addEventListener("input", function(){ acDetail = {}; });
+  });
+  document.getElementById("acSubmit").addEventListener("click", function(){
+    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
+    var btn = this;
+    var payload = {
+      action:"adminCreateBooking", pin:acVal("acManagerPin"),
+      petNo:acVal("acPetNo"), owner:acVal("acOwner"), phone:acVal("acPhone"),
+      petName:acVal("acPet"), species:acVal("acSpecies"), breed:acVal("acBreed"),
+      weight:acVal("acWeight"), branch:acVal("acBranch"), service:acVal("acService"),
+      start:acVal("acStart"), end:acVal("acEnd") || acVal("acStart"),
+      timeIn:acVal("acIn"), timeOut:acVal("acOut"), notes:acVal("acNotes"),
+      addons:{ walk:acVal("acWalk"), cooked:acVal("acCooked"), brush:acVal("acBrush"),
+        medQty:acVal("acMedQty"), medPrice:acVal("acMedPrice"),
+        chS:acVal("acChS"), chL:acVal("acChL"), bfS:acVal("acBfS"), bfL:acVal("acBfL") },
+      detail:acDetail
+    };
+    btn.disabled = true;
+    acSetMsg("", "正在建立預約…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        acSetMsg("ok", "預約已建立，總價 " + fmtMoney(parsed.total) + " 元（編號 " + parsed.bookingId + "）。");
+        // 清空客人資料與加購，避免誤按第二次建立重複預約、或下一筆串到這隻狗的詳情
+        acDetail = {};
+        ["acPetNo","acOwner","acPhone","acPet","acSpecies","acBreed","acWeight","acNotes"]
+          .forEach(function(id){ acSet(id, ""); });
+        ["acWalk","acCooked","acBrush","acMedQty","acChS","acChL","acBfS","acBfL"]
+          .forEach(function(id){ acSet(id, "0"); });
+        loadData();
+      } else {
+        acSetMsg("err", "建立失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ btn.disabled = false; acSetMsg("err", "連不上後端，請稍後再試。"); });
+  });
+  render();
+  // 整頁 PIN 鎖：驗證通過前不載入任何預約資料；解鎖用的 PIN 沿用到排班／統計等店家功能
+  function unlockPage(){
+    var input = document.getElementById("pagePin");
+    var pin = input ? input.value.trim() : "";
+    var errEl = document.getElementById("pagePinErr");
+    if (!pin){ errEl.textContent = "請輸入 PIN"; return; }
+    errEl.textContent = "驗證中…";
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"checkPin", pin:pin })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        sessionPin = pin;
+        document.getElementById("pageLock").style.display = "none";
+        loadData();
+        render(); // 觸發店家功能自動解鎖（沿用 sessionPin）
+      } else {
+        errEl.textContent = "PIN 不正確，請再試一次";
+      }
+    })
+    .catch(function(){ errEl.textContent = "連不上後端，請稍後再試"; });
+  }
+  document.getElementById("pageUnlockBtn").addEventListener("click", unlockPage);
+  document.getElementById("pagePin").addEventListener("keydown", function(ev){
+    if (ev.key === "Enter") unlockPage();
+  });
+  document.getElementById("pagePin").focus();
+})();
+</script>
+</body>
+</html>
