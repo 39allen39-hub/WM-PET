@@ -557,6 +557,7 @@
     <button class="nav-btn" id="nextMonth" type="button">下個月 ›</button>
     <button class="nav-btn primary" id="todayBtn" type="button">回到本月</button>
     <button class="nav-btn" id="reloadBtn" type="button">重新讀取</button>
+    <button class="nav-btn primary" id="adminCreateToggle" type="button">＋ 新增預約</button>
     <button class="nav-btn" id="multiToggle" type="button" style="display:none">多選排班</button>
     <div class="legend">
       <span><i class="swatch lodge"></i>住宿</span>
@@ -564,6 +565,39 @@
       <span id="legendHint">點日期看當日明細</span>
     </div>
   </div>
+
+  <section class="detail" id="adminCreatePanel" style="display:none">
+    <h3>新增預約（管理者）</h3>
+    <p style="color:#8a7a6a;font-size:14px;margin:4px 0 12px">輸入毛孩編號按「帶入資料」，飼主與狗狗資料會自動填好，只要選分店、服務和期間。沒有編號也可以直接填。</p>
+    <div class="be-grid">
+      <div class="field"><label>毛孩編號</label><input type="text" id="acPetNo" placeholder="例：001" /></div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="save-btn" id="acLoadBtn">帶入資料</button></div>
+      <div class="field"><label>飼主</label><input type="text" id="acOwner" /></div>
+      <div class="field"><label>手機</label><input type="tel" id="acPhone" /></div>
+      <div class="field"><label>狗狗名字</label><input type="text" id="acPet" /></div>
+      <div class="field"><label>物種</label><input type="text" id="acSpecies" placeholder="狗／貓" /></div>
+      <div class="field"><label>品種</label><input type="text" id="acBreed" /></div>
+      <div class="field"><label>體重（kg）</label><input type="number" id="acWeight" step="0.1" min="0" /></div>
+      <div class="field"><label>分店</label><select id="acBranch"><option value="新店店">新店店</option><option value="永和店">永和店</option></select></div>
+      <div class="field"><label>服務</label><select id="acService"><option value="住宿">住宿</option><option value="安親">安親</option></select></div>
+      <div class="field"><label>開始日期</label><input type="date" id="acStart" /></div>
+      <div class="field"><label>結束日期</label><input type="date" id="acEnd" /></div>
+      <div class="field"><label>預定入館</label><input type="time" id="acIn" value="10:00" /></div>
+      <div class="field"><label>預定離館</label><input type="time" id="acOut" value="18:00" /></div>
+      <div class="field"><label>額外散步（次）</label><input type="number" id="acWalk" min="0" value="0" /></div>
+      <div class="field"><label>熟食調理（天）</label><input type="number" id="acCooked" min="0" value="0" /></div>
+      <div class="field"><label>刷牙（次）</label><input type="number" id="acBrush" min="0" value="0" /></div>
+      <div class="field"><label>餵／擦／點藥（次）</label><input type="number" id="acMedQty" min="0" value="0" /></div>
+      <div class="field"><label>餵藥單價</label><select id="acMedPrice"><option value="50">50</option><option value="75" selected>75</option><option value="100">100</option></select></div>
+      <div class="field"><label>雞肉鮮食小份</label><input type="number" id="acChS" min="0" value="0" /></div>
+      <div class="field"><label>雞肉鮮食大份</label><input type="number" id="acChL" min="0" value="0" /></div>
+      <div class="field"><label>牛肉鮮食小份</label><input type="number" id="acBfS" min="0" value="0" /></div>
+      <div class="field"><label>牛肉鮮食大份</label><input type="number" id="acBfL" min="0" value="0" /></div>
+      <div class="field"><label>備註</label><input type="text" id="acNotes" /></div>
+    </div>
+    <div class="be-actions"><button type="button" class="save-btn" id="acSubmit">建立預約</button></div>
+    <p class="save-status" id="acMsg" role="status"></p>
+  </section>
 
   <section class="calendars">
     <div class="cal-card" id="cal-xindian"></div>
@@ -1291,6 +1325,7 @@
       + '<div class="field"><label>分店</label><select class="be-branch">'+branchOpts+'</select></div>'
       + '<div class="field"><label>服務</label><select class="be-service">'+svcOpts+'</select></div>'
       + '<div class="field"><label>狗狗名字</label><input type="text" class="be-pet" value="'+esc(b.pet)+'" /></div>'
+      + '<div class="field"><label>毛孩編號</label><input type="text" class="be-petno" value="'+esc(b.petNo || "")+'" /></div>'
       + '<div class="field"><label>開始日期</label><input type="date" class="be-start" value="'+esc(dateKey(b.startInfo.date))+'" /></div>'
       + '<div class="field"><label>結束日期</label><input type="date" class="be-end" value="'+esc(dateKey(b.endInfo.date))+'" /></div>'
       + '<div class="field"><label>預定入館</label><input type="time" class="be-timein" value="'+esc(inVal)+'" /></div>'
@@ -1325,6 +1360,7 @@
     var timeIn = val(".be-timein");
     var timeOut = val(".be-timeout");
     var petName = val(".be-pet").trim();
+    var petNo = val(".be-petno").trim();
     var weightRaw = val(".be-weight");
     var weight = weightRaw === "" ? "" : Number(weightRaw);
     var status = val(".be-status");
@@ -1335,7 +1371,7 @@
     setBeStatus(editorEl, "", "正在儲存到試算表…");
     var payload = { action:"updateBooking", pin:pin, bookingId:b.bookingId,
       branch:branchName, service:service, start:start, end:end,
-      timeIn:timeIn, timeOut:timeOut, petName:petName, weight:weight,
+      timeIn:timeIn, timeOut:timeOut, petName:petName, petNo:petNo, weight:weight,
       status:status, notes:notes };
     fetch(ENDPOINT, {
       method:"POST",
@@ -1353,6 +1389,7 @@
         b.service = service;
         b.type = isLodging(service) ? "lodge" : "day";
         b.pet = petName;
+        b.petNo = petNo;
         var ns = parseDateVal(start); if (ns){ ns.time = timeIn; b.startInfo = ns; }
         var ne = parseDateVal(end); if (ne){ ne.time = timeOut; b.endInfo = ne; } else if (ns){ b.endInfo = b.startInfo; }
         b.timeIn = timeIn; b.timeOut = timeOut;
@@ -2401,6 +2438,91 @@
     multiMode = !multiMode;
     setSaveStatus("", "");
     render();
+  });
+
+  /* ---------- 管理者新增預約（輸毛孩編號帶入資料） ---------- */
+  var acDetail = {};
+  function acSetMsg(mode, text){
+    var el = document.getElementById("acMsg");
+    el.className = "save-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function acVal(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; }
+  function acSet(id, v){ var el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; }
+  document.getElementById("adminCreateToggle").addEventListener("click", function(){
+    var panel = document.getElementById("adminCreatePanel");
+    var show = panel.style.display === "none";
+    panel.style.display = show ? "" : "none";
+    if (show){
+      if (!acVal("acStart")) acSet("acStart", dateKey(today));
+      if (!acVal("acEnd")) acSet("acEnd", dateKey(today));
+      document.getElementById("acPetNo").focus();
+    }
+  });
+  document.getElementById("acLoadBtn").addEventListener("click", function(){
+    var no = acVal("acPetNo");
+    if (!no){ acSetMsg("err", "請先輸入毛孩編號。"); return; }
+    if (!sessionPin){ acSetMsg("err", "請先解鎖行事曆。"); return; }
+    acSetMsg("", "正在帶入資料…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"petByNo", pin:sessionPin, petNo:no })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        acSet("acOwner", parsed.owner); acSet("acPhone", parsed.phone);
+        acSet("acPet", parsed.petName); acSet("acSpecies", parsed.species);
+        acSet("acBreed", parsed.breed); acSet("acWeight", parsed.weight);
+        acDetail = {};
+        ["sex","age","neutered","vaccineDate","dewormDate","dewormProduct","boardingExp","crateTrained",
+         "personality","diseaseHistory","toiletHabit","allergy","walkNeed","walkTimes","walkRain","sleepHabit"]
+         .forEach(function(k){ acDetail[k] = parsed[k] || ""; });
+        acSetMsg("ok", "已帶入 " + (parsed.petName || "") + " 的資料，選好分店、服務和期間就可以建立預約。");
+      } else {
+        acSetMsg("err", "帶入失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ acSetMsg("err", "連不上後端，請稍後再試。"); });
+  });
+  document.getElementById("acSubmit").addEventListener("click", function(){
+    if (!sessionPin){ acSetMsg("err", "請先解鎖行事曆。"); return; }
+    var btn = this;
+    var payload = {
+      action:"adminCreateBooking", pin:sessionPin,
+      petNo:acVal("acPetNo"), owner:acVal("acOwner"), phone:acVal("acPhone"),
+      petName:acVal("acPet"), species:acVal("acSpecies"), breed:acVal("acBreed"),
+      weight:acVal("acWeight"), branch:acVal("acBranch"), service:acVal("acService"),
+      start:acVal("acStart"), end:acVal("acEnd") || acVal("acStart"),
+      timeIn:acVal("acIn"), timeOut:acVal("acOut"), notes:acVal("acNotes"),
+      addons:{ walk:acVal("acWalk"), cooked:acVal("acCooked"), brush:acVal("acBrush"),
+        medQty:acVal("acMedQty"), medPrice:acVal("acMedPrice"),
+        chS:acVal("acChS"), chL:acVal("acChL"), bfS:acVal("acBfS"), bfL:acVal("acBfL") },
+      detail:acDetail
+    };
+    btn.disabled = true;
+    acSetMsg("", "正在建立預約…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        acSetMsg("ok", "預約已建立，總價 " + fmtMoney(parsed.total) + " 元（編號 " + parsed.bookingId + "）。");
+        loadData();
+      } else {
+        acSetMsg("err", "建立失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ btn.disabled = false; acSetMsg("err", "連不上後端，請稍後再試。"); });
   });
   render();
   // 整頁 PIN 鎖：驗證通過前不載入任何預約資料；解鎖用的 PIN 沿用到排班／統計等店家功能
