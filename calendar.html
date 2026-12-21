@@ -2454,6 +2454,7 @@
     var panel = document.getElementById("adminCreatePanel");
     var show = panel.style.display === "none";
     panel.style.display = show ? "" : "none";
+    if (!show) acSet("acManagerPin", ""); // 關閉面板就清掉管理者 PIN，不留在頁面上
     if (show){
       if (!acVal("acStart")) acSet("acStart", dateKey(today));
       if (!acVal("acEnd")) acSet("acEnd", dateKey(today));
@@ -2475,7 +2476,7 @@
       var parsed = null;
       try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
       if (parsed && parsed.ok){
-        acSet("acOwner", parsed.owner); acSet("acPhone", parsed.phone);
+        acSet("acOwner", parsed.owner); acSet("acPhone", /^9\d{8}$/.test(String(parsed.phone||"").trim()) ? "0"+String(parsed.phone).trim() : parsed.phone); // 手機少開頭 0 時補回（後端舊路徑也適用）
         acSet("acPet", parsed.petName); acSet("acSpecies", parsed.species);
         acSet("acBreed", parsed.breed); acSet("acWeight", parsed.weight);
         acDetail = {};
@@ -2529,6 +2530,8 @@
           .forEach(function(id){ acSet(id, ""); });
         ["acWalk","acCooked","acBrush","acMedQty","acChS","acChL","acBfS","acBfL"]
           .forEach(function(id){ acSet(id, "0"); });
+        acSet("acMedPrice", "75"); // 餵藥單價回到預設，避免上一隻的 0 元串到下一筆
+        acSet("acManagerPin", ""); // 建立成功後清掉管理者 PIN，下一筆重新輸入
         loadData();
       } else {
         acSetMsg("err", "建立失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
