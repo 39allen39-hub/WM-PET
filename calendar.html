@@ -580,7 +580,7 @@
       <div class="field"><label>品種</label><input type="text" id="acBreed" /></div>
       <div class="field"><label>體重（kg）</label><input type="number" id="acWeight" step="0.1" min="0" /></div>
       <div class="field"><label>分店</label><select id="acBranch"><option value="新店店">新店店</option><option value="永和店">永和店</option></select></div>
-      <div class="field"><label>服務</label><select id="acService"><option value="住宿">住宿</option><option value="安親">安親</option></select></div>
+      <div class="field"><label>服務</label><select id="acService"><option value="住宿">住宿</option><option value="安親">安親</option><option value="貓到府">貓到府</option></select></div>
       <div class="field"><label>開始日期</label><input type="date" id="acStart" /></div>
       <div class="field"><label>結束日期</label><input type="date" id="acEnd" /></div>
       <div class="field"><label>預定入館</label><input type="time" id="acIn" value="10:00" /></div>
@@ -595,6 +595,11 @@
       <div class="field"><label>牛肉鮮食小份</label><input type="number" id="acBfS" min="0" value="0" /></div>
       <div class="field"><label>牛肉鮮食大份</label><input type="number" id="acBfL" min="0" value="0" /></div>
       <div class="field"><label>備註</label><input type="text" id="acNotes" /></div>
+      <div class="field ac-cat" style="display:none"><label>到府日期</label><input type="date" id="acCatDate" /></div>
+      <div class="field ac-cat" style="display:none"><label>到府時間</label><input type="time" id="acCatTime" /></div>
+      <div class="field ac-cat" style="display:none"><label>地址</label><input type="text" id="acAddress" /></div>
+      <div class="field ac-cat" style="display:none"><label>鑰匙給付方式</label><input type="text" id="acKey" placeholder="例：管理室領取／密碼鎖" /></div>
+      <div class="field ac-cat" style="display:none"><label>費用（元）</label><input type="number" id="acFee" min="0" step="1" /></div>
     </div>
     <div class="be-actions"><button type="button" class="save-btn" id="acSubmit">建立預約</button></div>
     <p class="save-status" id="acMsg" role="status"></p>
@@ -610,6 +615,18 @@
     <div id="todayOverview"></div>
     <div class="detail-cols" id="detailCols"></div>
     <div id="rosterArea"></div>
+  </section>
+
+  <section class="detail" id="catVisitPanel">
+    <h3>貓到府清單（管理者）</h3>
+    <p style="color:#8a7a6a;font-size:14px;margin:4px 0 12px">只有管理者 PIN 能看，員工解鎖行事曆也看不到。新增到府在上方「＋ 新增預約」選服務「貓到府」。</p>
+    <div class="be-grid">
+      <div class="field"><label>管理者 PIN</label><input type="password" id="cvPin" inputmode="numeric" autocomplete="off" placeholder="輸入管理者 PIN" /></div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="save-btn" id="cvLoadBtn">查看清單</button></div>
+      <div class="field"><label>&nbsp;</label><button type="button" class="save-btn" id="cvLockBtn" style="display:none">鎖定</button></div>
+    </div>
+    <p class="save-status" id="cvMsg" role="status"></p>
+    <div id="cvList"></div>
   </section>
 
 
@@ -2479,6 +2496,7 @@
         acSet("acOwner", parsed.owner); acSet("acPhone", /^9\d{8}$/.test(String(parsed.phone||"").trim()) ? "0"+String(parsed.phone).trim() : parsed.phone); // 手機少開頭 0 時補回（後端舊路徑也適用）
         acSet("acPet", parsed.petName); acSet("acSpecies", parsed.species);
         acSet("acBreed", parsed.breed); acSet("acWeight", parsed.weight);
+        acSet("acAddress", parsed.address); acSet("acKey", parsed.keyMethod);
         acDetail = {};
         ["sex","age","neutered","vaccineDate","dewormDate","dewormProduct","boardingExp","crateTrained",
          "personality","diseaseHistory","toiletHabit","allergy","walkNeed","walkTimes","walkRain","sleepHabit"]
@@ -2496,8 +2514,9 @@
     document.getElementById(id).addEventListener("input", function(){ acDetail = {}; });
   });
   document.getElementById("acSubmit").addEventListener("click", function(){
-    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
+    if (!acVal("acManagerPin") && !cvPinValue){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
     var btn = this;
+    if (acVal("acService") === "貓到府"){ submitCatVisit(btn); return; }
     var payload = {
       action:"adminCreateBooking", pin:acVal("acManagerPin"),
       petNo:acVal("acPetNo"), owner:acVal("acOwner"), phone:acVal("acPhone"),
@@ -2538,6 +2557,162 @@
       }
     })
     .catch(function(){ btn.disabled = false; acSetMsg("err", "連不上後端，請稍後再試。"); });
+  });
+
+  /* ---------- 貓到府（管理者專用） ---------- */
+  var cvPinValue = "";
+  var cvEditingId = "";
+  var cvVisits = [];
+  var AC_DOG_IDS = ["acPet","acSpecies","acBreed","acWeight","acBranch","acStart","acEnd","acIn","acOut",
+    "acWalk","acCooked","acBrush","acMedQty","acMedPrice","acChS","acChL","acBfS","acBfL"];
+  function acToggleService(){
+    var isCat = acVal("acService") === "貓到府";
+    AC_DOG_IDS.forEach(function(id){
+      var el = document.getElementById(id);
+      if (el && el.parentNode) el.parentNode.style.display = isCat ? "none" : "";
+    });
+    document.querySelectorAll(".ac-cat").forEach(function(el){ el.style.display = isCat ? "" : "none"; });
+    if (isCat && !acVal("acCatDate")) acSet("acCatDate", dateKey(today));
+    document.getElementById("acSubmit").textContent = cvEditingId ? "儲存修改" : "建立預約";
+  }
+  document.getElementById("acService").addEventListener("change", function(){
+    if (acVal("acService") !== "貓到府") cvEditingId = "";
+    acToggleService();
+  });
+  function submitCatVisit(btn){
+    var pin = acVal("acManagerPin") || cvPinValue;
+    var payload = {
+      action: cvEditingId ? "catVisitUpdate" : "catVisitCreate", pin: pin,
+      visitId: cvEditingId,
+      date: acVal("acCatDate"), time: acVal("acCatTime"),
+      name: acVal("acOwner"), address: acVal("acAddress"), phone: acVal("acPhone"),
+      keyMethod: acVal("acKey"), fee: acVal("acFee"),
+      petNo: acVal("acPetNo"), notes: acVal("acNotes")
+    };
+    btn.disabled = true;
+    acSetMsg("", cvEditingId ? "正在儲存修改…" : "正在建立到府預約…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        acSetMsg("ok", cvEditingId ? "到府紀錄已更新。" : "貓到府預約已建立。");
+        cvEditingId = "";
+        ["acPetNo","acOwner","acPhone","acAddress","acKey","acFee","acNotes","acCatTime"]
+          .forEach(function(id){ acSet(id, ""); });
+        acSet("acManagerPin", "");
+        acToggleService();
+        if (cvPinValue) loadCatVisits();
+      } else {
+        acSetMsg("err", "失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ btn.disabled = false; acSetMsg("err", "連不上後端，請稍後再試。"); });
+  }
+  function cvSetMsg(mode, text){
+    var el = document.getElementById("cvMsg");
+    el.className = "save-status" + (text ? " show " + mode : "");
+    el.textContent = text || "";
+  }
+  function renderCatVisits(){
+    var box = document.getElementById("cvList");
+    var todayKey = dateKey(today);
+    var upcoming = cvVisits.filter(function(v){ return v.date >= todayKey; });
+    var past = cvVisits.filter(function(v){ return v.date < todayKey; }).slice(-10).reverse();
+    function rowHtml(v, isPast){
+      return '<div class="booking-card" style="margin:8px 0;padding:10px 12px;border:1px solid #e5d9c8;border-radius:10px' + (isPast ? ';opacity:.55' : '') + '">'
+        + '<div><b>' + esc(v.date) + ' ' + esc(v.time) + '</b>　' + esc(v.name)
+        + (v.petNo ? '（編號 ' + esc(v.petNo) + '）' : '')
+        + '　費用 <b>' + fmtMoney(v.fee) + '</b> 元</div>'
+        + '<div style="font-size:14px;color:#6b5d4f">地址：' + esc(v.address) + '<br>電話：' + esc(v.phone)
+        + (v.keyMethod ? '<br>鑰匙：' + esc(v.keyMethod) : '')
+        + (v.notes ? '<br>備註：' + esc(v.notes) : '') + '</div>'
+        + '<div style="margin-top:6px"><button type="button" class="nav-btn cv-edit" data-id="' + esc(v.visitId) + '">編輯</button> '
+        + '<button type="button" class="nav-btn cv-del" data-id="' + esc(v.visitId) + '">刪除</button></div></div>';
+    }
+    var html = "";
+    html += upcoming.length ? upcoming.map(function(v){ return rowHtml(v, false); }).join("")
+      : '<p style="color:#8a7a6a">目前沒有即將到來的貓到府預約。</p>';
+    if (past.length) html += '<h4 style="margin:14px 0 4px;color:#8a7a6a">過去紀錄（最近 10 筆）</h4>' + past.map(function(v){ return rowHtml(v, true); }).join("");
+    box.innerHTML = html;
+    box.querySelectorAll(".cv-edit").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = cvVisits.filter(function(x){ return x.visitId === b.getAttribute("data-id"); })[0];
+        if (!v) return;
+        cvEditingId = v.visitId;
+        acSet("acService", "貓到府");
+        acSet("acPetNo", v.petNo); acSet("acOwner", v.name); acSet("acPhone", v.phone);
+        acSet("acAddress", v.address); acSet("acKey", v.keyMethod); acSet("acFee", v.fee);
+        acSet("acCatDate", v.date); acSet("acCatTime", v.time); acSet("acNotes", v.notes);
+        var panel = document.getElementById("adminCreatePanel");
+        panel.style.display = "";
+        acToggleService();
+        acSetMsg("", "正在編輯 " + v.date + " " + v.time + " 的到府紀錄，改好按「儲存修改」。");
+        panel.scrollIntoView({ behavior:"smooth", block:"nearest" });
+      });
+    });
+    box.querySelectorAll(".cv-del").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = cvVisits.filter(function(x){ return x.visitId === b.getAttribute("data-id"); })[0];
+        if (!v) return;
+        if (!confirm("確定刪除 " + v.date + " " + v.time + " " + v.name + " 的貓到府紀錄？")) return;
+        fetch(ENDPOINT, {
+          method:"POST",
+          headers:{ "Content-Type":"text/plain;charset=utf-8" },
+          body: JSON.stringify({ action:"catVisitDelete", pin:cvPinValue, visitId:v.visitId })
+        })
+        .then(function(res){ return res.text(); })
+        .then(function(text){
+          var parsed = null;
+          try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+          if (parsed && parsed.ok){ cvSetMsg("ok", "已刪除。"); loadCatVisits(); }
+          else cvSetMsg("err", "刪除失敗：" + ((parsed && parsed.message) || "請稍後再試。"));
+        })
+        .catch(function(){ cvSetMsg("err", "連不上後端，請稍後再試。"); });
+      });
+    });
+  }
+  function loadCatVisits(){
+    cvSetMsg("", "正在讀取貓到府清單…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"catVisitList", pin:cvPinValue })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        cvVisits = parsed.visits || [];
+        cvSetMsg("", "");
+        document.getElementById("cvLockBtn").style.display = "";
+        renderCatVisits();
+      } else {
+        cvPinValue = "";
+        cvSetMsg("err", "讀取失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ cvSetMsg("err", "連不上後端，請稍後再試。"); });
+  }
+  document.getElementById("cvLoadBtn").addEventListener("click", function(){
+    var pin = document.getElementById("cvPin").value.trim();
+    if (!pin){ cvSetMsg("err", "請先輸入管理者 PIN。"); return; }
+    cvPinValue = pin;
+    document.getElementById("cvPin").value = "";
+    loadCatVisits();
+  });
+  document.getElementById("cvLockBtn").addEventListener("click", function(){
+    cvPinValue = ""; cvVisits = []; cvEditingId = "";
+    document.getElementById("cvList").innerHTML = "";
+    document.getElementById("cvLockBtn").style.display = "none";
+    cvSetMsg("", "已鎖定。");
   });
   render();
   // 整頁 PIN 鎖：驗證通過前不載入任何預約資料；解鎖用的 PIN 沿用到排班／統計等店家功能

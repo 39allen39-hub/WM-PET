@@ -581,7 +581,7 @@
 
   <section class="stats-panel" id="feePanel">
     <h3>費用統計</h3>
-    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿與安親的費用合計；不會寫入試算表。</p>
+    <p class="hint">選一段日期區間與分店，按「計算」就會用目前已載入的預約資料算出住宿、安親與貓到府的費用合計（貓到府不分店，選全部分店時計入）；不會寫入試算表。</p>
     <div class="fee-grid">
       <div class="field">
         <label for="feeStart">開始日期</label>
@@ -619,6 +619,7 @@
 
   var today = new Date(); today.setHours(0,0,0,0);
   var bookings = [];
+  var catVisits = []; // 貓到府（後端只給管理者 PIN）
   var roster = {};
   var managerPin = "";
   var whCsvData = null;
@@ -864,11 +865,11 @@
   function downloadFeeCsv(){
     if (!feeCsvData) return;
     var hasOther = feeCsvData.hasOther;
-    var header = ["分店", "住宿筆數", "住宿金額", "安親筆數", "安親金額"];
+    var header = ["分店", "住宿筆數", "住宿金額", "安親筆數", "安親金額", "貓到府筆數", "貓到府金額"];
     if (hasOther){ header.push("其他筆數", "其他金額"); }
     header.push("總計");
     function feeRow(name, r){
-      var arr = [name, r.lodgeCount, Math.round(r.lodgeAmt), r.dayCount, Math.round(r.dayAmt)];
+      var arr = [name, r.lodgeCount, Math.round(r.lodgeAmt), r.dayCount, Math.round(r.dayAmt), r.catCount || 0, Math.round(r.catAmt || 0)];
       if (hasOther){ arr.push(r.otherCount, Math.round(r.otherAmt)); }
       arr.push(Math.round(r.amount));
       return arr;
@@ -1000,6 +1001,7 @@
     var cats = {
       lodge:{ label:"住宿", count:0, amount:0 },
       day:{ label:"安親", count:0, amount:0 },
+      cat:{ label:"貓到府", count:0, amount:0 },
       other:{ label:"其他", count:0, amount:0, hasAmount:false }
     };
     var perBranch = {}; // bk -> { count, amount }
@@ -1074,6 +1076,17 @@
         pb[catKey + "Amt"] += addAmt;
       }
     });
+    // 貓到府：日期落在區間內整筆計入；不分店，選了單一分店時不計入
+    if (!branchFilter){
+      catVisits.forEach(function(v){
+        if (v.date >= start && v.date <= end){
+          cats.cat.count++;
+          cats.cat.amount += (v.fee || 0);
+          totalCount++;
+          totalAmount += (v.fee || 0);
+        }
+      });
+    }
     if (!totalCount){
       out.innerHTML = '<p class="stats-empty">這個區間內沒有符合條件的預約。</p>';
       return;
@@ -1084,12 +1097,12 @@
       if (pb2) feeBranchRows.push({ branch:br.name, lodgeCount:pb2.lodgeCount, lodgeAmt:pb2.lodgeAmt, dayCount:pb2.dayCount, dayAmt:pb2.dayAmt, otherCount:pb2.otherCount, otherAmt:pb2.otherAmt, amount:pb2.amount });
     });
     feeCsvData = { start:start, end:end, rows:feeBranchRows,
-      totals:{ lodgeCount:cats.lodge.count, lodgeAmt:cats.lodge.amount, dayCount:cats.day.count, dayAmt:cats.day.amount, otherCount:cats.other.count, otherAmt:cats.other.amount, amount:totalAmount },
+      totals:{ lodgeCount:cats.lodge.count, lodgeAmt:cats.lodge.amount, dayCount:cats.day.count, dayAmt:cats.day.amount, catCount:cats.cat.count, catAmt:cats.cat.amount, otherCount:cats.other.count, otherAmt:cats.other.amount, amount:totalAmount },
       hasOther: cats.other.hasAmount };
     setCsvBtn("feeCsvBtn", true);
     var html = '<div class="stats-total"><span class="big">'+fmtMoney(totalAmount)+'</span><span class="unit">元總計</span>'
       + '<span class="meta">'+esc(fmtDateFull(start))+' ～ '+esc(fmtDateFull(end))+'，共 '+totalCount+' 筆</span></div>';
-    ["lodge","day"].forEach(function(key){
+    ["lodge","day","cat"].forEach(function(key){
       var c = cats[key];
       html += '<div class="stats-row"><span class="cg-name">'+c.label+'</span>'
         + '<span class="cg-figures">'+c.count+' 筆　共 <b>'+fmtMoney(c.amount)+'</b> 元</span></div>';
@@ -1135,6 +1148,7 @@
         try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
         if (parsed && (Array.isArray(parsed.bookings) || Array.isArray(parsed))){
           bookings = normalize(parsed);
+          catVisits = Array.isArray(parsed.catVisits) ? parsed.catVisits : [];
           roster = normalizeRoster(parsed);
           setStatus("live", "已連線：顯示試算表真實預約");
           refreshStatsCaregivers();
