@@ -174,20 +174,24 @@
       }
       .plan {
         display: grid;
-        grid-template-columns: 1fr 1fr 1.2fr 1fr;
+        grid-template-columns: 1fr 1fr 1fr;
         gap: 22px;
       }
       .plan.plan-single { grid-template-columns: 1fr; }
-      @media (max-width: 640px) { .plan { grid-template-columns: 1fr 1fr; } }
+      @media (max-width: 640px) {
+        .plan { grid-template-columns: 1fr 1fr; }
+        .mixed-zone { grid-column: 1 / -1; }
+        .mixed-zone .rooms.rooms-senior { display: grid; grid-template-columns: 1fr 1fr; }
+      }
       @media (max-width: 560px) { .plan { gap: 12px; } .plan-card { padding: 12px; } }
-      .stack h2, .large-zone h2 {
+      .stack h2, .mixed-zone h2 {
         font-size: .85rem; font-weight: 700; color: var(--muted);
         margin: 0 0 10px; text-align: center; letter-spacing: .12em;
       }
-      .stack .rooms { display: flex; flex-direction: column; gap: 8px; }
+      .mixed-zone h2.zone-gap { margin-top: 18px; }
+      .stack .rooms, .mixed-zone .rooms { display: flex; flex-direction: column; gap: 8px; }
       .stack .rooms.rooms-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
       @media (max-width: 560px) { .stack .rooms.rooms-grid { grid-template-columns: 1fr; } }
-      .large-zone .rooms { display: flex; flex-direction: column; gap: 8px; height: calc(100% - 30px); }
       .room {
         border-radius: 12px; padding: 10px 12px; text-align: left; width: 100%;
         border: 1.5px solid var(--line); background: var(--surface-2); color: var(--ink);
@@ -352,13 +356,11 @@
                 <h2>1F 小房</h2>
                 <div class="rooms" id="stack1F"></div>
               </div>
-              <div class="large-zone">
-                <h2>大房</h2>
-                <div class="rooms" id="stackBig"></div>
-              </div>
-              <div class="stack">
+              <div class="mixed-zone">
                 <h2>老犬房</h2>
-                <div class="rooms" id="stackSenior"></div>
+                <div class="rooms rooms-senior" id="stackSenior"></div>
+                <h2 class="zone-gap">大房</h2>
+                <div class="rooms" id="stackBig"></div>
               </div>
             </div>
           </div>
@@ -633,8 +635,8 @@
           body.innerHTML =
             '<div class="plan"><div class="stack"><h2>2F 小房</h2><div class="rooms" id="stack2F"></div></div>' +
             '<div class="stack"><h2>1F 小房</h2><div class="rooms" id="stack1F"></div></div>' +
-            '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div>' +
-            '<div class="stack"><h2>老犬房</h2><div class="rooms" id="stackSenior"></div></div></div>';
+            '<div class="mixed-zone"><h2>老犬房</h2><div class="rooms rooms-senior" id="stackSenior"></div>' +
+            '<h2 class="zone-gap">大房</h2><div class="rooms" id="stackBig"></div></div></div>';
           var zones = { "2F": "", "1F": "", "BIG": "", "SENIOR": "" };
           rooms.forEach(function (r) { zones[r.zone] += roomHTML(r); });
           document.getElementById("stack2F").innerHTML = zones["2F"];
