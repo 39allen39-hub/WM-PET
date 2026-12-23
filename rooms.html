@@ -392,7 +392,7 @@
       <section class="notes">
         <h2>使用說明</h2>
         <ul>
-          <li>配置：新店店只有 1F，小房 10 間（1F-1～1F-10），沒有 2F 也沒有大房；永和店小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B）＋老犬房 2 間（老犬房 A、B），共 14 間。切換分店時房間圖與空房數會依該分店的房間清單顯示。</li>
+          <li>配置：新店店只有 1F，小房 10 間（1F-1～1F-10），沒有 2F 也沒有大房；永和店小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B）＋老犬房 2 間（老犬房上、老犬房下），共 14 間。切換分店時房間圖與空房數會依該分店的房間清單顯示。</li>
           <li>一房一狗：分配時會檢查整段住宿期間，只要與既有分配的日期重疊就擋下，並告知撞到哪隻狗；後端也會再檢查一次。狗狗退房後房間自動空出。</li>
           <li>排房時機：預約一成立就可由管理員排定，不必等入住當天；也可以隨時換房或取消分配。</li>
         </ul>
@@ -419,12 +419,12 @@
           { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
           { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
           { id: "大房A", label: "大房 A", zone: "BIG" }, { id: "大房B", label: "大房 B", zone: "BIG" },
-          { id: "老犬房A", label: "老犬房 A", zone: "SENIOR" }, { id: "老犬房B", label: "老犬房 B", zone: "SENIOR" }
+          { id: "老犬房上", label: "老犬房上", zone: "SENIOR" }, { id: "老犬房下", label: "老犬房下", zone: "SENIOR" }
         ]
       };
       function currentRooms() { return ROOMS_BY_BRANCH[state.branch] || []; }
-      /* Backend room ids have no space (大房A / 老犬房A); display with a space for readability */
-      function roomLabel(id) { return String(id || "").replace(/^(大房|老犬房)([AB])$/, "$1 $2"); }
+      /* Backend room ids have no space (大房A); display with a space for readability. 老犬房上/老犬房下 display as-is. */
+      function roomLabel(id) { return String(id || "").replace(/^(大房)([AB])$/, "$1 $2"); }
 
       function fmtToday() {
         var d = new Date();
