@@ -174,10 +174,11 @@
       }
       .plan {
         display: grid;
-        grid-template-columns: 1fr 1fr 1.25fr;
+        grid-template-columns: 1fr 1fr 1.2fr 1.2fr;
         gap: 22px;
       }
       .plan.plan-single { grid-template-columns: 1fr; }
+      @media (max-width: 640px) { .plan { grid-template-columns: 1fr 1fr; } }
       @media (max-width: 560px) { .plan { gap: 12px; } .plan-card { padding: 12px; } }
       .stack h2, .large-zone h2 {
         font-size: .85rem; font-weight: 700; color: var(--muted);
@@ -193,7 +194,7 @@
         min-height: 76px; position: relative;
         transition: border-color .15s ease, background .15s ease;
       }
-      .room .r-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+      .room .r-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
       .room .r-no { font-weight: 900; font-size: .95rem; letter-spacing: .03em; }
       .room .r-tag { font-size: .68rem; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
       .room .r-dog { font-size: 1.12rem; font-weight: 900; margin-top: 4px; display: flex; align-items: center; gap: 6px; }
@@ -292,6 +293,7 @@
     </style>
   </head>
   <body>
+<div style="padding:10px 16px 0"><a href="calendar.html" style="color:#c85a17;font-size:14px;text-decoration:none">← 雙館行事曆</a></div>
     <!-- ===== Lock screen ===== -->
     <div class="lock-wrap" id="lockScreen">
       <div class="lock-card" id="lockCard">
@@ -329,7 +331,6 @@
         </div>
         <button class="lock-btn" id="refreshBtn">↻ 重新整理</button>
         <button class="lock-btn" id="relockBtn">🔒 鎖定</button>
-        <a class="lock-btn" href="calendar.html" style="text-decoration:none">← 雙館行事曆</a>
       </div>
 
       <div class="stats" id="stats"></div>
@@ -355,6 +356,10 @@
                 <h2>大房</h2>
                 <div class="rooms" id="stackBig"></div>
               </div>
+              <div class="large-zone">
+                <h2>老犬房</h2>
+                <div class="rooms" id="stackSenior"></div>
+              </div>
             </div>
           </div>
           <div class="legend">
@@ -379,7 +384,7 @@
       <section class="notes">
         <h2>使用說明</h2>
         <ul>
-          <li>配置：新店店只有 1F，小房 10 間（1F-1～1F-10），沒有 2F 也沒有大房；永和店小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B）。切換分店時房間圖與空房數會依該分店的房間清單顯示。</li>
+          <li>配置：新店店只有 1F，小房 10 間（1F-1～1F-10），沒有 2F 也沒有大房；永和店小房 10 間（1F-1～1F-5、2F-1～2F-5）＋大房 2 間（大房 A、B）＋老犬房 2 間（老犬房 A、B），共 14 間。切換分店時房間圖與空房數會依該分店的房間清單顯示。</li>
           <li>一房一狗：分配時會檢查整段住宿期間，只要與既有分配的日期重疊就擋下，並告知撞到哪隻狗；後端也會再檢查一次。狗狗退房後房間自動空出。</li>
           <li>排房時機：預約一成立就可由管理員排定，不必等入住當天；也可以隨時換房或取消分配。</li>
         </ul>
@@ -405,12 +410,13 @@
           { id: "2F-4", zone: "2F" }, { id: "2F-5", zone: "2F" },
           { id: "1F-1", zone: "1F" }, { id: "1F-2", zone: "1F" }, { id: "1F-3", zone: "1F" },
           { id: "1F-4", zone: "1F" }, { id: "1F-5", zone: "1F" },
-          { id: "大房A", label: "大房 A", zone: "BIG" }, { id: "大房B", label: "大房 B", zone: "BIG" }
+          { id: "大房A", label: "大房 A", zone: "BIG" }, { id: "大房B", label: "大房 B", zone: "BIG" },
+          { id: "老犬房A", label: "老犬房 A", zone: "SENIOR" }, { id: "老犬房B", label: "老犬房 B", zone: "SENIOR" }
         ]
       };
       function currentRooms() { return ROOMS_BY_BRANCH[state.branch] || []; }
-      /* Backend room ids have no space (大房A); display with a space for readability */
-      function roomLabel(id) { return String(id || "").replace(/^大房([AB])$/, "大房 $1"); }
+      /* Backend room ids have no space (大房A / 老犬房A); display with a space for readability */
+      function roomLabel(id) { return String(id || "").replace(/^(大房|老犬房)([AB])$/, "$1 $2"); }
 
       function fmtToday() {
         var d = new Date();
@@ -572,7 +578,7 @@
         var activeId = state.picked || state.moving;
         var active = activeId ? findBooking(activeId) : null;
         var cls = ["room"];
-        if (room.zone === "BIG") cls.push("large");
+        if (room.zone === "BIG" || room.zone === "SENIOR") cls.push("large");
         var inner = "";
         if (b) {
           var isOut = b.outD === d;
@@ -599,14 +605,14 @@
             inner =
               '<div class="r-head"><span class="r-no">' + (room.label || room.id) + '</span><span class="r-tag">空房</span></div>' +
               '<div class="r-dog">點此分配</div>' +
-              (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
+              (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : room.zone === "SENIOR" ? '<div class="r-meta">老犬房</div>' : "");
           }
         } else {
           cls.push("empty");
           inner =
             '<div class="r-head"><span class="r-no">' + (room.label || room.id) + '</span><span class="r-tag">空房</span></div>' +
             '<div class="r-dog">空房</div>' +
-            (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : "");
+            (room.zone === "BIG" ? '<div class="r-meta">大房 ・ 空間較大</div>' : room.zone === "SENIOR" ? '<div class="r-meta">老犬房</div>' : "");
         }
         if (state.selectedRoom === room.id) cls.push("selected");
         return '<button type="button" class="' + cls.join(" ") + '" data-room="' + esc(room.id) + '">' + inner + "</button>";
@@ -627,12 +633,14 @@
           body.innerHTML =
             '<div class="plan"><div class="stack"><h2>2F 小房</h2><div class="rooms" id="stack2F"></div></div>' +
             '<div class="stack"><h2>1F 小房</h2><div class="rooms" id="stack1F"></div></div>' +
-            '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div></div>';
-          var zones = { "2F": "", "1F": "", "BIG": "" };
+            '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div>' +
+            '<div class="large-zone"><h2>老犬房</h2><div class="rooms" id="stackSenior"></div></div></div>';
+          var zones = { "2F": "", "1F": "", "BIG": "", "SENIOR": "" };
           rooms.forEach(function (r) { zones[r.zone] += roomHTML(r); });
           document.getElementById("stack2F").innerHTML = zones["2F"];
           document.getElementById("stack1F").innerHTML = zones["1F"];
           document.getElementById("stackBig").innerHTML = zones["BIG"];
+          document.getElementById("stackSenior").innerHTML = zones["SENIOR"];
         }
         var btns = document.querySelectorAll("[data-room]");
         for (var i = 0; i < btns.length; i++) btns[i].addEventListener("click", onRoomClick);
