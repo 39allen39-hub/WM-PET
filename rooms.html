@@ -174,7 +174,7 @@
       }
       .plan {
         display: grid;
-        grid-template-columns: 1fr 1fr 1.2fr 1.2fr;
+        grid-template-columns: 1fr 1fr 1.2fr 1fr;
         gap: 22px;
       }
       .plan.plan-single { grid-template-columns: 1fr; }
@@ -356,7 +356,7 @@
                 <h2>大房</h2>
                 <div class="rooms" id="stackBig"></div>
               </div>
-              <div class="large-zone">
+              <div class="stack">
                 <h2>老犬房</h2>
                 <div class="rooms" id="stackSenior"></div>
               </div>
@@ -578,7 +578,7 @@
         var activeId = state.picked || state.moving;
         var active = activeId ? findBooking(activeId) : null;
         var cls = ["room"];
-        if (room.zone === "BIG" || room.zone === "SENIOR") cls.push("large");
+        if (room.zone === "BIG") cls.push("large");
         var inner = "";
         if (b) {
           var isOut = b.outD === d;
@@ -634,7 +634,7 @@
             '<div class="plan"><div class="stack"><h2>2F 小房</h2><div class="rooms" id="stack2F"></div></div>' +
             '<div class="stack"><h2>1F 小房</h2><div class="rooms" id="stack1F"></div></div>' +
             '<div class="large-zone"><h2>大房</h2><div class="rooms" id="stackBig"></div></div>' +
-            '<div class="large-zone"><h2>老犬房</h2><div class="rooms" id="stackSenior"></div></div></div>';
+            '<div class="stack"><h2>老犬房</h2><div class="rooms" id="stackSenior"></div></div></div>';
           var zones = { "2F": "", "1F": "", "BIG": "", "SENIOR": "" };
           rooms.forEach(function (r) { zones[r.zone] += roomHTML(r); });
           document.getElementById("stack2F").innerHTML = zones["2F"];
