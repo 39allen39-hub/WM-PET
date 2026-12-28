@@ -814,6 +814,12 @@
       var waive = waiveRaw === true || waiveRaw === 1 || /^(true|1|yes|y|是)$/i.test(String(waiveRaw).trim());
       // 優惠價（實際收入）：後端回傳數字或空字串；空字串經 toNum 轉為 null＝未設定（0 視為有設定）
       var dealPrice = toNum(pickVal(r, ["dealPrice","優惠價"]));
+      var earlyLateHours = toNum(pickVal(r, ["earlyLateHours","提早逾時時數"])) || 0;
+      var earlyLateFee = toNum(pickVal(r, ["earlyLateFee","提早逾時費"])) || 0;
+      var earlyMin = toNum(pickVal(r, ["earlyMin"])) || 0;
+      var lateMin = toNum(pickVal(r, ["lateMin"])) || 0;
+      var earlyOn = r.earlyOn !== false;
+      var lateOn = r.lateOn !== false;
       // 費用分攤明細（後端 getCalendar）：feeNights 為晚數日期陣列；null／缺漏＝舊資料，費用統計才沿用比例分攤
       var feeNights = null;
       if (Array.isArray(r.feeNights)){
@@ -847,7 +853,7 @@
         weight: weight, notes: String(notes || ""),
         noShowCount: (noShowCount === null ? 0 : noShowCount),
         total: total, finalTotal: finalTotal,
-        waive: waive, dealPrice: dealPrice,
+        waive: waive, dealPrice: dealPrice, earlyLateHours: earlyLateHours, earlyLateFee: earlyLateFee, earlyMin: earlyMin, lateMin: lateMin, earlyOn: earlyOn, lateOn: lateOn,
         feeNights: feeNights, feePerNight: feePerNight, feeRem: feeRem, feeRemDate: feeRemDate,
         startInfo: sInfo, endInfo: eInfo
       });
@@ -1069,6 +1075,11 @@
       + '<div class="field"><label>優惠價</label><input type="number" class="te-deal-input" min="0" step="1" inputmode="numeric" placeholder="輸入優惠價，清空儲存可清除" value="'+(b.dealPrice !== null && b.dealPrice !== undefined ? esc(b.dealPrice) : "")+'" /></div>'
       + '<button type="button" class="save-btn te-deal-save" data-deal-save="'+esc(b.key)+'">存優惠價</button>'
       + '</div>'
+      + '<div class="te-deal" style="align-items:center;">'
+      + '<label class="te-waive"><input type="checkbox" class="te-el-early"'+(b.earlyMin > 0 && b.earlyOn ? " checked" : "")+(b.earlyMin > 0 ? "" : " disabled")+' />提早入館（08:30 前）'+(b.earlyMin > 0 ? " " + (Math.round(b.earlyMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.round(b.earlyMin / 60 * 200)) + " 元" : "（無）")+'</label>'
+      + '<label class="te-waive"><input type="checkbox" class="te-el-late"'+(b.lateMin > 0 && b.lateOn ? " checked" : "")+(b.lateMin > 0 ? "" : " disabled")+' />逾時離館（20:00 後）'+(b.lateMin > 0 ? " " + (Math.round(b.lateMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.round(b.lateMin / 60 * 200)) + " 元" : "（無）")+'</label>'
+      + '<button type="button" class="save-btn te-deal-save" data-el-save="'+esc(b.key)+'">存提早/逾時</button>'
+      + '</div>'
       + '<p class="save-status te-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
       + '</div>';
   }
@@ -1086,6 +1097,7 @@
       amtParts.push("結算 " + fmtMoney(b.finalTotal) + " 元");
     if (amtParts.length) items.push(["金額", amtParts.join("・")]);
     if (b.dealPrice !== null && b.dealPrice !== undefined) items.push(["優惠價", fmtMoney(b.dealPrice) + " 元"]);
+    if (b.earlyLateFee) items.push(["提早/逾時", (b.earlyLateHours || 0) + " 小時・" + fmtMoney(b.earlyLateFee) + " 元"]);
     var actParts = [];
     var ti = timeHM(b.actualIn), to = timeHM(b.actualOut);
     if (ti) actParts.push("到 " + ti);
@@ -3039,6 +3051,55 @@
       if (ev.target.matches && (ev.target.matches("[data-it-qty]") || ev.target.matches(".items-note")))
         itemsAutoSave(bookingByKey[pkey]);
     }
+  });
+
+  /* ---------- 提早/逾時費（每小時 200 元） ---------- */
+  document.addEventListener("click", function(ev){
+    var btn = ev.target.closest ? ev.target.closest("[data-el-save]") : null;
+    if (!btn) return;
+    var b = bookingByKey[btn.getAttribute("data-el-save")];
+    var editorEl = btn.closest(".times-editor") || btn.parentElement.parentElement;
+    if (!b || !editorEl) return;
+    var pinEl = editorEl.querySelector(".te-pin");
+    var pin = pinEl ? pinEl.value.trim() : "";
+    if (pin) sessionPin = pin;
+    if (!pin) pin = sessionPin;
+    if (!pin){ setTeStatus(editorEl, "err", "請輸入 PIN 才能儲存提早/逾時。"); return; }
+    if (!b.bookingId){ setTeStatus(editorEl, "err", "這筆預約沒有預約編號，無法回寫到試算表。"); return; }
+    var earlyEl = editorEl.querySelector(".te-el-early");
+    var lateEl = editorEl.querySelector(".te-el-late");
+    var earlyOn = earlyEl ? earlyEl.checked : true;
+    var lateOn = lateEl ? lateEl.checked : true;
+    btn.disabled = true;
+    setTeStatus(editorEl, "", "正在儲存提早/逾時到試算表…");
+    fetch(ENDPOINT, { method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"setEarlyLate", pin:pin, bookingId:b.bookingId, earlyOn:earlyOn, lateOn:lateOn }) })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      btn.disabled = false;
+      if (parsed && parsed.ok){
+        b.earlyLateHours = parsed.hours || 0;
+        b.earlyLateFee = parsed.fee || 0;
+        b.earlyMin = parsed.earlyMin || 0; b.lateMin = parsed.lateMin || 0;
+        b.earlyOn = parsed.earlyOn !== false; b.lateOn = parsed.lateOn !== false;
+        if (parsed.newTotal !== null && parsed.newTotal !== undefined) b.finalTotal = parsed.newTotal;
+        timesMsg[b.key] = { mode:"ok", text: parsed.fee
+          ? "已儲存提早/逾時加價 " + fmtMoney(parsed.fee) + " 元，結算 " + fmtMoney(parsed.newTotal) + " 元。"
+          : "提早/逾時未加價，結算 " + fmtMoney(parsed.newTotal) + " 元。" };
+        render();
+      } else if (parsed && (parsed.error || parsed.message)){
+        setTeStatus(editorEl, "err", "儲存失敗：" + String(parsed.error || parsed.message));
+      } else {
+        setTeStatus(editorEl, "err", "儲存失敗：後端尚未啟用提早/逾時功能，請確認後端已部署新版。");
+      }
+    })
+    .catch(function(){
+      btn.disabled = false;
+      setTeStatus(editorEl, "err", "儲存失敗：連不上後端，請稍後再試。");
+    });
   });
 })();
 </script>
