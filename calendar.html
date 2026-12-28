@@ -2655,7 +2655,7 @@
       if (rem > 8) over = DC8[t];
       else if (rem > 4) over = Math.min(DC8[t], DC4[t] + (rem - 4) * (DC4[t] / 4));
       else if (rem > 0) over = DC4[t];
-      over = Math.round(over);
+      over = Math.ceil(over / 10) * 10; // 零頭費進位到十位數
       var cnyN = 0, sp = sd.split('-');
       for (var k = 0; k < nights; k++){
         var d = new Date(+sp[0], +sp[1] - 1, +sp[2] + k);
