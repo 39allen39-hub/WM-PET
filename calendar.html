@@ -2884,18 +2884,35 @@
     var note = panel.querySelector(".items-note");
     if (note) st.note = note.value;
   }
-  function itemsSave(b){
-    var st = itemsState[b.key]; if (!st) return;
+  function itemsSetMsg(key, msg, mode){
+    var st = itemsState[key]; if (st){ st.msg = msg; st.msgMode = mode || ""; }
+    var panel = document.querySelector('[data-items-panel="'+key+'"]');
+    var el = panel ? panel.querySelector(".items-msg:last-of-type") : null;
+    if (el){ el.textContent = msg; el.className = "items-msg " + (mode || ""); }
+  }
+  function itemsSave(b, silent){
+    var st = itemsState[b.key]; if (!st || !st.loaded) return;
+    if (st.saving){ st.savePending = true; return; }
     itemsSyncFromDom(b.key);
-    st.msg = "儲存中…"; st.msgMode = ""; itemsRefreshPanel(b.key);
+    st.saving = true;
+    if (!silent){ st.msg = "儲存中…"; st.msgMode = ""; itemsRefreshPanel(b.key); }
     itemsPost({ action:"itemsSave", pin:sessionPin, bookingId:b.bookingId, petName:b.pet,
       branch:branchNameOf(b.branch), items:st.items, note:st.note }).then(function(r){
-      if (r && r.ok){ st.msg = "已儲存。退宿時打開這頁逐項核對打勾即可。"; st.msgMode = "ok"; }
-      else { st.msg = "儲存失敗：" + ((r && r.message) || "後端尚未啟用攜帶物品功能"); st.msgMode = "err"; }
-      itemsRefreshPanel(b.key);
+      st.saving = false;
+      if (r && r.ok){ itemsSetMsg(b.key, "已自動儲存。退宿時打開這頁逐項核對打勾即可。", "ok"); }
+      else { itemsSetMsg(b.key, "儲存失敗：" + ((r && r.message) || "後端尚未啟用攜帶物品功能") + "，請按「儲存清單」重試。", "err"); }
+      if (st.savePending){ st.savePending = false; itemsSave(b, true); }
     }).catch(function(){
-      st.msg = "儲存失敗：連不上後端，請稍後再試。"; st.msgMode = "err"; itemsRefreshPanel(b.key);
+      st.saving = false;
+      itemsSetMsg(b.key, "儲存失敗：連不上後端，請按「儲存清單」重試。", "err");
+      if (st.savePending){ st.savePending = false; itemsSave(b, true); }
     });
+  }
+  var itemsAutoTimers = {};
+  function itemsAutoSave(b){
+    if (!b) return;
+    clearTimeout(itemsAutoTimers[b.key]);
+    itemsAutoTimers[b.key] = setTimeout(function(){ itemsSave(b, true); }, 700);
   }
   function itemsCompress(file){
     return new Promise(function(resolve, reject){
@@ -2957,7 +2974,7 @@
     var chip = t.closest("[data-items-chip]");
     if (chip){ itemsSyncFromDom(key);
       st.items.push({ name: chip.getAttribute("data-items-chip"), qty:"", returned:false });
-      itemsRefreshPanel(key); return; }
+      itemsRefreshPanel(key); itemsAutoSave(b); return; }
     if (t.closest("[data-items-add]")){
       itemsSyncFromDom(key);
       var nameEl = panel.querySelector(".it-newname"), qtyEl = panel.querySelector(".it-newqty");
@@ -2968,7 +2985,7 @@
     }
     var del = t.closest("[data-it-del]");
     if (del){ itemsSyncFromDom(key);
-      st.items.splice(+del.getAttribute("data-it-del"), 1); itemsRefreshPanel(key); return; }
+      st.items.splice(+del.getAttribute("data-it-del"), 1); itemsRefreshPanel(key); itemsAutoSave(b); return; }
     if (t.closest("[data-items-save]")){ itemsSave(b); return; }
     if (t.closest("[data-items-retry]")){ itemsLoad(b); return; }
     var phDel = t.closest("[data-ph-del]");
@@ -2976,7 +2993,8 @@
       if (!confirm("確定刪除這張照片？")) return;
       var fid = phDel.getAttribute("data-ph-del");
       itemsSyncFromDom(key);
-      itemsPost({ action:"itemPhotoDelete", pin:sessionPin, bookingId:b.bookingId, fileId:fid })
+      itemsPost({ action:"itemPhotoDelete", pin:sessionPin, bookingId:b.bookingId,
+        petName:b.pet, branch:branchNameOf(b.branch), fileId:fid })
         .then(function(r){
           if (r && r.ok){ st.photos = r.photos || []; delete st.cache[fid];
             st.msg = "照片已刪除。"; st.msgMode = "ok"; }
@@ -3007,11 +3025,20 @@
       return;
     }
     var panel = t.closest ? t.closest("[data-items-panel]") : null;
-    if (panel) itemsSyncFromDom(panel.getAttribute("data-items-panel"));
+    if (panel){
+      var pkey = panel.getAttribute("data-items-panel");
+      itemsSyncFromDom(pkey);
+      if (t.matches && t.matches("[data-it-ret]")) itemsAutoSave(bookingByKey[pkey]);
+    }
   });
   document.addEventListener("input", function(ev){
     var panel = ev.target.closest ? ev.target.closest("[data-items-panel]") : null;
-    if (panel) itemsSyncFromDom(panel.getAttribute("data-items-panel"));
+    if (panel){
+      var pkey = panel.getAttribute("data-items-panel");
+      itemsSyncFromDom(pkey);
+      if (ev.target.matches && (ev.target.matches("[data-it-qty]") || ev.target.matches(".items-note")))
+        itemsAutoSave(bookingByKey[pkey]);
+    }
   });
 })();
 </script>
