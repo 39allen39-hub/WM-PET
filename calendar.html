@@ -312,6 +312,9 @@
   .items-note{width:100%;box-sizing:border-box;padding:8px;border:1px solid #e5d9c3;border-radius:8px;font-size:15px;margin:6px 0;}
   .items-msg{font-size:14px;margin-top:8px;min-height:18px;}
   .items-msg.err{color:#b0433a;} .items-msg.ok{color:#3d7a3d;}
+  .items-photo img{cursor:zoom-in;}
+  .items-lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:9999;display:flex;align-items:center;justify-content:center;cursor:zoom-out;}
+  .items-lightbox img{max-width:96vw;max-height:92vh;border-radius:10px;}
   .diary-form{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
   .diary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
   @media (max-width:900px){.diary-grid{grid-template-columns:1fr 1fr;}}
@@ -2983,6 +2986,16 @@
           st.msg = "刪除失敗：連不上後端。"; st.msgMode = "err"; itemsRefreshPanel(key);
         });
       return;
+    }
+  });
+  document.addEventListener("click", function(ev){
+    var img = ev.target.closest ? ev.target.closest("[data-ph-img]") : null;
+    if (img && img.src){
+      var box = document.createElement("div");
+      box.className = "items-lightbox";
+      box.innerHTML = '<img alt="攜帶物品大圖" src="' + img.src + '" />';
+      box.addEventListener("click", function(){ box.remove(); });
+      document.body.appendChild(box);
     }
   });
   document.addEventListener("change", function(ev){
