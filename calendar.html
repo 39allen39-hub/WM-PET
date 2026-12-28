@@ -2647,7 +2647,7 @@
     var pastClose = tout > "20:00";
     if (service === "住宿" || ed > sd){
       var nights = Math.floor(hours / 24);
-      var rem = Math.ceil(hours - nights * 24);
+      var rem = Math.max(0, Math.ceil(hours - nights * 24 - 0.25)); // 15 分鐘寬限
       var remStart = new Date(inTs + nights * 86400000);
       var remCross = remStart.toDateString() !== new Date(outTs).toDateString();
       if (rem > 0 && (pastClose || remCross)){ nights += 1; rem = 0; }
