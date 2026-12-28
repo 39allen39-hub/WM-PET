@@ -290,6 +290,28 @@
     border-radius:999px;padding:3px 14px;font-size:.82rem;font-weight:800;min-height:2rem;
   }
   .diary-btn:hover{border-color:var(--green);color:var(--green-deep);}
+  .items-btn{border:1px solid #d8c9a8;background:#fff8ec;color:#8a6a3b;border-radius:8px;padding:6px 12px;font-size:14px;cursor:pointer;}
+  .items-panel{margin-top:10px;border:1px solid #e5d9c3;border-radius:12px;padding:12px;background:#fffdf7;}
+  .items-panel h4{margin:0 0 8px;font-size:15px;color:#6b4f2a;}
+  .items-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;}
+  .items-chip{border:1px dashed #cbb27f;background:#fff;border-radius:999px;padding:4px 10px;font-size:13px;cursor:pointer;color:#8a6a3b;}
+  .items-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid #f0e6d2;font-size:15px;}
+  .items-row .it-name{flex:1;}
+  .items-row .it-qty{width:64px;padding:5px;border:1px solid #e5d9c3;border-radius:8px;font-size:14px;}
+  .items-row .it-ret{font-size:13px;color:#8a6a3b;white-space:nowrap;}
+  .items-row.done .it-name{text-decoration:line-through;color:#a08b6d;}
+  .items-del{border:none;background:none;color:#b0433a;font-size:16px;cursor:pointer;padding:2px 6px;}
+  .items-add{display:flex;gap:6px;margin:10px 0;flex-wrap:wrap;}
+  .items-add input[type=text]{flex:1;min-width:140px;padding:8px;border:1px solid #e5d9c3;border-radius:8px;font-size:15px;}
+  .items-add .it-newqty{flex:0 0 76px;min-width:76px;}
+  .items-photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;}
+  .items-photo{position:relative;width:104px;}
+  .items-photo img{width:104px;height:104px;object-fit:cover;border-radius:10px;border:1px solid #e5d9c3;background:#f5eedd;display:block;}
+  .items-photo .ph-del{position:absolute;top:4px;right:4px;border:none;background:rgba(0,0,0,.55);color:#fff;border-radius:50%;width:24px;height:24px;cursor:pointer;font-size:14px;line-height:1;}
+  .items-photo .ph-ts{font-size:11px;color:#a08b6d;text-align:center;margin-top:2px;}
+  .items-note{width:100%;box-sizing:border-box;padding:8px;border:1px solid #e5d9c3;border-radius:8px;font-size:15px;margin:6px 0;}
+  .items-msg{font-size:14px;margin-top:8px;min-height:18px;}
+  .items-msg.err{color:#b0433a;} .items-msg.ok{color:#3d7a3d;}
   .diary-form{flex-basis:100%;border-top:1px dashed var(--line);margin-top:6px;padding-top:10px;}
   .diary-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end;}
   @media (max-width:900px){.diary-grid{grid-template-columns:1fr 1fr;}}
@@ -669,7 +691,9 @@
   var delBusy = {};        // booking key -> true while a delete POST is in flight
   var expandedEdit = {};   // booking key -> true when its 編輯預約 form is open
   var editMsg = {};        // booking key -> {mode, text} last edit-save result
-  var expandedDiary = {};  // booking key -> true when its 寫照護日記 form is open
+  var expandedDiary = {};
+  var expandedItems = {};  // booking key -> true when its 攜帶物品 panel is open
+  var itemsState = {};     // booking key -> {loaded, items, photos, note, msg, cache}  // booking key -> true when its 寫照護日記 form is open
   var diaryMsg = {};       // booking key -> {mode, text} last diary-save result
   var bookingByKey = {};   // booking key -> booking object (rebuilt on each detail render)
   var rosterDelConfirm = {};   // branchKey -> true while the roster delete confirmation is shown
@@ -1085,6 +1109,7 @@
       + '<button type="button" class="edit-times-btn" data-toggle="'+esc(b.key)+'" aria-expanded="'+(open?"true":"false")+'" aria-label="實際時間">時間</button>'
       + '<button type="button" class="edit-booking-btn" data-edit-toggle="'+esc(b.key)+'" aria-expanded="'+(editOpen?"true":"false")+'" aria-label="編輯預約">編輯</button>'
       + '<button type="button" class="diary-btn" data-diary-toggle="'+esc(b.key)+'" aria-expanded="'+(diaryOpen?"true":"false")+'" aria-label="寫照護日記">日記</button>'
+      + '<button type="button" class="items-btn" data-items-toggle="'+esc(b.key)+'" aria-label="攜帶物品">物品</button>'
       + noShowBtnHtml(b)
       + deleteHtml(b)
       + '</div>'
@@ -1093,6 +1118,7 @@
       + (open ? timesEditorHtml(b) : "")
       + (editOpen ? editFormHtml(b) : "")
       + (diaryOpen ? diaryFormHtml(b) : "")
+      + (expandedItems[b.key] ? itemsPanelHtml(b) : "")
       + deleteConfirmHtml(b)
       + '</div>';
   }
@@ -2471,7 +2497,7 @@
     var panel = document.getElementById("adminCreatePanel");
     var show = panel.style.display === "none";
     panel.style.display = show ? "" : "none";
-    if (!show) acSet("acManagerPin", ""); // 關閉面板就清掉管理者 PIN，不留在頁面上
+    if (!show){ acSet("acManagerPin", ""); cvEditingId = ""; acToggleService(); } // 關閉面板就清掉管理者 PIN 與到府編輯狀態，避免重開時誤改舊紀錄
     if (show){
       if (!acVal("acStart")) acSet("acStart", dateKey(today));
       if (!acVal("acEnd")) acSet("acEnd", dateKey(today));
@@ -2514,9 +2540,13 @@
     document.getElementById(id).addEventListener("input", function(){ acDetail = {}; });
   });
   document.getElementById("acSubmit").addEventListener("click", function(){
-    if (!acVal("acManagerPin") && !cvPinValue){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
     var btn = this;
-    if (acVal("acService") === "貓到府"){ submitCatVisit(btn); return; }
+    if (acVal("acService") === "貓到府"){
+      if (!acVal("acManagerPin") && !cvPinValue){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
+      submitCatVisit(btn); return;
+    }
+    // 狗預約不沿用貓到府清單解鎖的 PIN，必須在面板重新輸入（建立後會自動清空）
+    if (!acVal("acManagerPin")){ acSetMsg("err", "請先輸入管理者 PIN。"); return; }
     var payload = {
       action:"adminCreateBooking", pin:acVal("acManagerPin"),
       petNo:acVal("acPetNo"), owner:acVal("acOwner"), phone:acVal("acPhone"),
@@ -2576,6 +2606,7 @@
     document.getElementById("acSubmit").textContent = cvEditingId ? "儲存修改" : "建立預約";
   }
   document.getElementById("acService").addEventListener("change", function(){
+    acDetail = {}; // 切換服務後，帶入的狗狗詳情不再保證對應目前這筆，清掉避免串資料
     if (acVal("acService") !== "貓到府") cvEditingId = "";
     acToggleService();
   });
@@ -2646,6 +2677,7 @@
         var v = cvVisits.filter(function(x){ return x.visitId === b.getAttribute("data-id"); })[0];
         if (!v) return;
         cvEditingId = v.visitId;
+        acDetail = {};
         acSet("acService", "貓到府");
         acSet("acPetNo", v.petNo); acSet("acOwner", v.name); acSet("acPhone", v.phone);
         acSet("acAddress", v.address); acSet("acKey", v.keyMethod); acSet("acFee", v.fee);
@@ -2710,6 +2742,13 @@
   });
   document.getElementById("cvLockBtn").addEventListener("click", function(){
     cvPinValue = ""; cvVisits = []; cvEditingId = "";
+    // 若正在編輯到府，鎖定時一併清掉面板上的地址／電話等資料並收起面板，不留在畫面上
+    if (acVal("acService") === "貓到府"){
+      ["acPetNo","acOwner","acPhone","acAddress","acKey","acFee","acNotes","acCatTime","acManagerPin"]
+        .forEach(function(id){ acSet(id, ""); });
+      document.getElementById("adminCreatePanel").style.display = "none";
+      acToggleService();
+    }
     document.getElementById("cvList").innerHTML = "";
     document.getElementById("cvLockBtn").style.display = "none";
     cvSetMsg("", "已鎖定。");
@@ -2747,6 +2786,220 @@
     if (ev.key === "Enter") unlockPage();
   });
   document.getElementById("pagePin").focus();
+  /* ---------- 攜帶物品（入住登記／退宿核對） ---------- */
+  var COMMON_ITEMS = ["飼料","零食","藥品","牽繩","胸背帶／項圈","玩具","睡墊／毯子","衣服","碗","尿布墊","外出籠／提袋","潔牙用品"];
+  function itemsPost(payload){
+    return fetch(ENDPOINT, { method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify(payload) })
+      .then(function(res){ return res.text(); })
+      .then(function(text){ try { return JSON.parse(text); } catch(e){ return null; } });
+  }
+  function itemsPanelHtml(b){
+    var st = itemsState[b.key];
+    var h = '<div class="items-panel" data-items-panel="'+esc(b.key)+'"><h4>攜帶物品（入住登記／退宿核對）</h4>';
+    if (!b.bookingId) return h + '<p class="items-msg err">這筆預約沒有預約編號，無法登記物品。</p></div>';
+    if (!st || st.loading) return h + '<p class="items-msg">載入中…</p></div>';
+    if (!st.loaded) return h + '<p class="items-msg err">'+esc(st.msg || "載入失敗")+'</p>'
+      + '<button type="button" class="save-btn" data-items-retry="'+esc(b.key)+'">重新載入</button></div>';
+    h += '<div class="items-chips">' + COMMON_ITEMS.map(function(n){
+      return '<button type="button" class="items-chip" data-items-chip="'+esc(n)+'">＋'+esc(n)+'</button>';
+    }).join("") + '</div>';
+    if (!st.items.length) h += '<p class="items-msg">尚未登記物品，點上面常用物品或在下面新增。</p>';
+    h += st.items.map(function(it, i){
+      return '<div class="items-row'+(it.returned ? " done" : "")+'" data-it-row="'+i+'">'
+        + '<span class="it-name">'+esc(it.name)+'</span>'
+        + '<input type="text" class="it-qty" data-it-qty="'+i+'" value="'+esc(it.qty || "")+'" placeholder="數量" />'
+        + '<label class="it-ret"><input type="checkbox" data-it-ret="'+i+'"'+(it.returned ? " checked" : "")+' /> 已歸還</label>'
+        + '<button type="button" class="items-del" data-it-del="'+i+'" aria-label="刪除物品">✕</button></div>';
+    }).join("");
+    h += '<div class="items-add"><input type="text" class="it-newname" placeholder="其他物品名稱" />'
+      + '<input type="text" class="it-newqty" placeholder="數量" />'
+      + '<button type="button" class="save-btn" data-items-add="'+esc(b.key)+'">新增物品</button></div>';
+    h += '<div class="items-photos">' + st.photos.map(function(ph){
+      var src = st.cache[ph.id] || "";
+      return '<div class="items-photo"><img alt="攜帶物品照片" data-ph-img="'+esc(ph.id)+'"'
+        + (src ? ' src="'+src+'"' : "") + ' />'
+        + '<button type="button" class="ph-del" data-ph-del="'+esc(ph.id)+'" aria-label="刪除照片">✕</button>'
+        + '<div class="ph-ts">'+esc(ph.ts || "")+'</div></div>';
+    }).join("") + '</div>';
+    h += '<label class="save-btn" style="display:inline-block;cursor:pointer;">📷 拍照／上傳照片'
+      + '<input type="file" accept="image/*" multiple data-items-file="'+esc(b.key)+'" style="display:none;" /></label>';
+    h += '<textarea class="items-note" rows="2" placeholder="備註（例：飼料一天兩餐、藥晚餐後吃）">'+esc(st.note || "")+'</textarea>';
+    h += '<button type="button" class="save-btn" data-items-save="'+esc(b.key)+'">儲存清單</button>';
+    h += '<p class="items-msg '+(st.msgMode || "")+'">'+esc(st.msg || "")+'</p></div>';
+    return h;
+  }
+  function itemsRefreshPanel(key){
+    var panel = document.querySelector('[data-items-panel="'+key+'"]');
+    var b = bookingByKey[key];
+    if (panel && b){
+      var tmp = document.createElement("div");
+      tmp.innerHTML = itemsPanelHtml(b);
+      panel.replaceWith(tmp.firstChild);
+    }
+  }
+  function itemsLoad(b){
+    var st = itemsState[b.key] = itemsState[b.key] || { items:[], photos:[], note:"", cache:{} };
+    st.loading = true; st.loaded = false; st.msg = "";
+    itemsRefreshPanel(b.key);
+    itemsPost({ action:"itemsGet", pin:sessionPin, bookingId:b.bookingId }).then(function(r){
+      st.loading = false;
+      if (r && r.ok){
+        st.loaded = true; st.items = r.items || []; st.photos = r.photos || []; st.note = r.note || "";
+        itemsRefreshPanel(b.key);
+        st.photos.forEach(function(ph){ itemsFetchPhoto(b, ph.id); });
+      } else {
+        st.msg = "載入失敗：" + ((r && r.message) || "後端尚未啟用攜帶物品功能，請確認後端已部署新版");
+        itemsRefreshPanel(b.key);
+      }
+    }).catch(function(){
+      st.loading = false; st.msg = "載入失敗：連不上後端，請稍後再試。";
+      itemsRefreshPanel(b.key);
+    });
+  }
+  function itemsFetchPhoto(b, fileId){
+    var st = itemsState[b.key];
+    if (!st || st.cache[fileId]) return;
+    itemsPost({ action:"itemPhotoGet", pin:sessionPin, fileId:fileId }).then(function(r){
+      if (r && r.ok && r.dataUrl){
+        st.cache[fileId] = r.dataUrl;
+        var img = document.querySelector('[data-ph-img="'+fileId+'"]');
+        if (img) img.src = r.dataUrl;
+      }
+    }).catch(function(){});
+  }
+  function itemsSyncFromDom(key){
+    var st = itemsState[key]; if (!st) return;
+    var panel = document.querySelector('[data-items-panel="'+key+'"]'); if (!panel) return;
+    panel.querySelectorAll("[data-it-qty]").forEach(function(el){
+      var i = +el.getAttribute("data-it-qty"); if (st.items[i]) st.items[i].qty = el.value.trim();
+    });
+    panel.querySelectorAll("[data-it-ret]").forEach(function(el){
+      var i = +el.getAttribute("data-it-ret"); if (st.items[i]) st.items[i].returned = el.checked;
+    });
+    var note = panel.querySelector(".items-note");
+    if (note) st.note = note.value;
+  }
+  function itemsSave(b){
+    var st = itemsState[b.key]; if (!st) return;
+    itemsSyncFromDom(b.key);
+    st.msg = "儲存中…"; st.msgMode = ""; itemsRefreshPanel(b.key);
+    itemsPost({ action:"itemsSave", pin:sessionPin, bookingId:b.bookingId, petName:b.pet,
+      branch:branchNameOf(b.branch), items:st.items, note:st.note }).then(function(r){
+      if (r && r.ok){ st.msg = "已儲存。退宿時打開這頁逐項核對打勾即可。"; st.msgMode = "ok"; }
+      else { st.msg = "儲存失敗：" + ((r && r.message) || "後端尚未啟用攜帶物品功能"); st.msgMode = "err"; }
+      itemsRefreshPanel(b.key);
+    }).catch(function(){
+      st.msg = "儲存失敗：連不上後端，請稍後再試。"; st.msgMode = "err"; itemsRefreshPanel(b.key);
+    });
+  }
+  function itemsCompress(file){
+    return new Promise(function(resolve, reject){
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function(){
+        var max = 1280, w = img.naturalWidth, h = img.naturalHeight;
+        if (w > max || h > max){ var r = Math.min(max / w, max / h); w = Math.round(w * r); h = Math.round(h * r); }
+        var cv = document.createElement("canvas"); cv.width = w; cv.height = h;
+        cv.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        resolve(cv.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = reject;
+      img.src = url;
+    });
+  }
+  function itemsUpload(b, files){
+    var st = itemsState[b.key]; if (!st || !files.length) return;
+    var list = Array.prototype.slice.call(files);
+    st.msg = "照片上傳中（共 " + list.length + " 張）…"; st.msgMode = ""; itemsRefreshPanel(b.key);
+    var chain = Promise.resolve(), okCount = 0;
+    list.forEach(function(file){
+      chain = chain.then(function(){ return itemsCompress(file); }).then(function(dataUrl){
+        return itemsPost({ action:"itemPhotoUpload", pin:sessionPin, bookingId:b.bookingId,
+          petName:b.pet, branch:branchNameOf(b.branch), dataUrl:dataUrl }).then(function(r){
+          if (r && r.ok && r.photo){ st.photos = r.photos || st.photos.concat([r.photo]);
+            st.cache[r.photo.id] = dataUrl; okCount++; }
+          else throw new Error((r && r.message) || "後端尚未啟用攜帶物品功能");
+        });
+      });
+    });
+    chain.then(function(){
+      st.msg = "已上傳 " + okCount + " 張照片。"; st.msgMode = "ok"; itemsRefreshPanel(b.key);
+    }).catch(function(e){
+      st.msg = "上傳失敗：" + (e && e.message ? e.message : "連不上後端") +
+        (okCount ? "（已成功 " + okCount + " 張）" : "");
+      st.msgMode = "err"; itemsRefreshPanel(b.key);
+    });
+  }
+  document.addEventListener("click", function(ev){
+    var t = ev.target;
+    var toggle = t.closest ? t.closest("[data-items-toggle]") : null;
+    if (toggle){
+      var k = toggle.getAttribute("data-items-toggle");
+      if (expandedItems[k]){ delete expandedItems[k]; render(); }
+      else {
+        expandedItems[k] = 1; render();
+        var b0 = bookingByKey[k];
+        if (b0 && b0.bookingId && !(itemsState[k] && itemsState[k].loaded)) itemsLoad(b0);
+      }
+      return;
+    }
+    var panel = t.closest ? t.closest("[data-items-panel]") : null;
+    if (!panel) return;
+    var key = panel.getAttribute("data-items-panel");
+    var b = bookingByKey[key]; var st = itemsState[key];
+    if (!b || !st) return;
+    var chip = t.closest("[data-items-chip]");
+    if (chip){ itemsSyncFromDom(key);
+      st.items.push({ name: chip.getAttribute("data-items-chip"), qty:"", returned:false });
+      itemsRefreshPanel(key); return; }
+    if (t.closest("[data-items-add]")){
+      itemsSyncFromDom(key);
+      var nameEl = panel.querySelector(".it-newname"), qtyEl = panel.querySelector(".it-newqty");
+      var name = nameEl ? nameEl.value.trim() : "";
+      if (!name){ st.msg = "請先輸入物品名稱。"; st.msgMode = "err"; itemsRefreshPanel(key); return; }
+      st.items.push({ name:name, qty: qtyEl ? qtyEl.value.trim() : "", returned:false });
+      st.msg = ""; itemsRefreshPanel(key); return;
+    }
+    var del = t.closest("[data-it-del]");
+    if (del){ itemsSyncFromDom(key);
+      st.items.splice(+del.getAttribute("data-it-del"), 1); itemsRefreshPanel(key); return; }
+    if (t.closest("[data-items-save]")){ itemsSave(b); return; }
+    if (t.closest("[data-items-retry]")){ itemsLoad(b); return; }
+    var phDel = t.closest("[data-ph-del]");
+    if (phDel){
+      if (!confirm("確定刪除這張照片？")) return;
+      var fid = phDel.getAttribute("data-ph-del");
+      itemsSyncFromDom(key);
+      itemsPost({ action:"itemPhotoDelete", pin:sessionPin, bookingId:b.bookingId, fileId:fid })
+        .then(function(r){
+          if (r && r.ok){ st.photos = r.photos || []; delete st.cache[fid];
+            st.msg = "照片已刪除。"; st.msgMode = "ok"; }
+          else { st.msg = "刪除失敗：" + ((r && r.message) || "後端未回應"); st.msgMode = "err"; }
+          itemsRefreshPanel(key);
+        }).catch(function(){
+          st.msg = "刪除失敗：連不上後端。"; st.msgMode = "err"; itemsRefreshPanel(key);
+        });
+      return;
+    }
+  });
+  document.addEventListener("change", function(ev){
+    var t = ev.target;
+    if (t.matches && t.matches("[data-items-file]")){
+      var b = bookingByKey[t.getAttribute("data-items-file")];
+      if (b) itemsUpload(b, t.files);
+      t.value = "";
+      return;
+    }
+    var panel = t.closest ? t.closest("[data-items-panel]") : null;
+    if (panel) itemsSyncFromDom(panel.getAttribute("data-items-panel"));
+  });
+  document.addEventListener("input", function(ev){
+    var panel = ev.target.closest ? ev.target.closest("[data-items-panel]") : null;
+    if (panel) itemsSyncFromDom(panel.getAttribute("data-items-panel"));
+  });
 })();
 </script>
 </body>
