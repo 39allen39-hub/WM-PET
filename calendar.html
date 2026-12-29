@@ -2675,8 +2675,8 @@
       base = BOARD[t] * (acIsCny(sd) ? 2 : 1);
       lines.push("安親逾時過夜以住宿 1 晚計 ＝ " + fmtMoney(base) + " 元");
     } else {
-      base = hours <= 4 ? DC4[t] : DC8[t];
-      lines.push("安親 " + (hours <= 4 ? "4" : "8") + " 小時 ＝ " + fmtMoney(base) + " 元");
+      base = hours <= 4.25 ? DC4[t] : DC8[t];
+      lines.push("安親 " + (hours <= 4.25 ? "4" : "8") + " 小時 ＝ " + fmtMoney(base) + " 元");
     }
     function qty(id){ var n = parseInt(acVal(id)); return isNaN(n) || n < 0 ? 0 : n; }
     var medP = parseFloat(acVal("acMedPrice")); if (isNaN(medP)) medP = 75;
