@@ -1077,8 +1077,8 @@
       + '<button type="button" class="save-btn te-deal-save" data-deal-save="'+esc(b.key)+'">存優惠價</button>'
       + '</div>'
       + '<div class="te-deal" style="align-items:center;">'
-      + '<label class="te-waive"><input type="checkbox" class="te-el-early"'+(b.earlyMin > 0 && b.earlyOn ? " checked" : "")+(b.earlyMin > 0 ? "" : " disabled")+' />提早入館（08:30 前）'+(b.earlyMin > 0 ? " " + (Math.round(b.earlyMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.round(b.earlyMin / 60 * 200)) + " 元" : "（無）")+'</label>'
-      + '<label class="te-waive"><input type="checkbox" class="te-el-late"'+(b.lateMin > 0 && b.lateOn ? " checked" : "")+(b.lateMin > 0 ? "" : " disabled")+' />逾時離館（20:00 後）'+(b.lateMin > 0 ? " " + (Math.round(b.lateMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.round(b.lateMin / 60 * 200)) + " 元" : "（無）")+'</label>'
+      + '<label class="te-waive"><input type="checkbox" class="te-el-early"'+(b.earlyMin > 0 && b.earlyOn ? " checked" : "")+(b.earlyMin > 0 ? "" : " disabled")+' />提早入館（08:30 前）'+(b.earlyMin > 0 ? " " + (Math.round(b.earlyMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.ceil(b.earlyMin / 60 * 200 / 10) * 10) + " 元" : "（無）")+'</label>'
+      + '<label class="te-waive"><input type="checkbox" class="te-el-late"'+(b.lateMin > 0 && b.lateOn ? " checked" : "")+(b.lateMin > 0 ? "" : " disabled")+' />逾時離館（20:00 後）'+(b.lateMin > 0 ? " " + (Math.round(b.lateMin / 60 * 100) / 100) + " 小時 +" + fmtMoney(Math.ceil(b.lateMin / 60 * 200 / 10) * 10) + " 元" : "（無）")+'</label>'
       + '<button type="button" class="save-btn te-deal-save" data-el-save="'+esc(b.key)+'">存提早/逾時</button>'
       + '</div>'
       + '<p class="save-status te-status'+(msg ? " show "+msg.mode : "")+'" role="status">'+(msg ? esc(msg.text) : "")+'</p>'
@@ -2692,8 +2692,9 @@
         lines.push(it[0] + " " + fmtMoney(it[1]) + " × " + it[2] + " ＝ " + fmtMoney(it[1] * it[2]) + " 元"); }
     });
     function mins(tm){ var q = tm.split(':'); return (+q[0] || 0) * 60 + (+q[1] || 0); }
-    var elMin = Math.max(0, 510 - mins(tin)) + Math.max(0, mins(tout) - 1200);
-    var elFee = Math.round(elMin / 60 * 200);
+    var elEarly = Math.max(0, 510 - mins(tin)), elLate = Math.max(0, mins(tout) - 1200);
+    var elMin = elEarly + elLate;
+    var elFee = Math.ceil(elEarly / 60 * 200 / 10) * 10 + Math.ceil(elLate / 60 * 200 / 10) * 10; // 提早/逾時各自進位到十位數
     if (elFee > 0) lines.push("提早/逾時費 " + (Math.round(elMin / 60 * 100) / 100) + " 小時 × 200 ＝ " + fmtMoney(elFee) + " 元");
     box.innerHTML = lines.join("<br>") +
       '<div style="border-top:1px dashed #d8c9a8;margin-top:6px;padding-top:6px">預估總額 <b style="font-size:19px;color:#c85a17">' +
