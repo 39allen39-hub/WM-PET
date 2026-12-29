@@ -605,6 +605,30 @@
     <div class="csv-row"><button type="button" class="csv-btn" id="feeCsvBtn" disabled>下載 CSV（先按「計算」產生結果）</button></div>
     <p class="fee-note">計算方式：住宿晚費逐晚計入該晚日期，零頭安親費與加購計入退房日，不需等退住；沒有分攤明細的舊資料照晚數比例分攤。安親以當日整筆計入。有設定優惠價的預約以優惠價（實際收入）計入；其餘金額優先採用確認金額（實際結算），沒有確認金額時採用原報價；狀態含「取消」「拒絕」「未到」的預約不計入。</p>
   </section>
+  <section class="stats-panel">
+    <h3>變更 PIN（管理者）</h3>
+    <p class="hint">變更後立即生效。員工 PIN 用在行事曆與房間配置，日記 PIN 用在照護日記，管理者 PIN 用在統計頁、新增預約與貓到府。</p>
+    <div class="stats-grid">
+      <div class="field">
+        <label for="pinTarget">要變更的 PIN</label>
+        <select id="pinTarget">
+          <option value="roster">員工 PIN（行事曆／房間配置）</option>
+          <option value="diary">日記 PIN（照護日記）</option>
+          <option value="manager">管理者 PIN</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="pinNew">新 PIN（4–8 位數字）</label>
+        <input id="pinNew" type="password" inputmode="numeric" autocomplete="off" />
+      </div>
+      <div class="field">
+        <label for="pinNew2">再輸入一次新 PIN</label>
+        <input id="pinNew2" type="password" inputmode="numeric" autocomplete="off" />
+      </div>
+    </div>
+    <button id="pinChangeBtn" type="button" style="background:#e8722a;color:#fff;border:0;border-radius:10px;padding:11px 28px;font-size:16px;cursor:pointer;margin-top:10px">變更 PIN</button>
+    <p class="unlock-msg" id="pinChangeMsg" role="status"></p>
+  </section>
   <footer>汪喵寵物旅館 ・ 店家統計（管理者專用）</footer>
 </div>
 <script>
@@ -1096,6 +1120,11 @@
       var pb2 = perBranch[br.key];
       if (pb2) feeBranchRows.push({ branch:br.name, lodgeCount:pb2.lodgeCount, lodgeAmt:pb2.lodgeAmt, dayCount:pb2.dayCount, dayAmt:pb2.dayAmt, otherCount:pb2.otherCount, otherAmt:pb2.otherAmt, amount:pb2.amount });
     });
+    // CSV：貓到府不分店，另列一列，分店列＋貓到府列才會等於總計列
+    if (!branchFilter && cats.cat.count > 0){
+      feeBranchRows.push({ branch:"貓到府（不分店）", lodgeCount:0, lodgeAmt:0, dayCount:0, dayAmt:0,
+        catCount:cats.cat.count, catAmt:cats.cat.amount, otherCount:0, otherAmt:0, amount:cats.cat.amount });
+    }
     feeCsvData = { start:start, end:end, rows:feeBranchRows,
       totals:{ lodgeCount:cats.lodge.count, lodgeAmt:cats.lodge.amount, dayCount:cats.day.count, dayAmt:cats.day.amount, catCount:cats.cat.count, catAmt:cats.cat.amount, otherCount:cats.other.count, otherAmt:cats.other.amount, amount:totalAmount },
       hasOther: cats.other.hasAmount };
@@ -1188,6 +1217,37 @@
   document.getElementById("pageUnlockBtn").addEventListener("click", unlockPage);
   document.getElementById("pagePin").addEventListener("keydown", function(ev){
     if (ev.key === "Enter") unlockPage();
+  });
+
+  document.getElementById("pinChangeBtn").addEventListener("click", function(){
+    var msg = document.getElementById("pinChangeMsg");
+    function show(mode, text){ msg.className = "unlock-msg show " + mode; msg.textContent = text; }
+    var target = document.getElementById("pinTarget").value;
+    var n1 = document.getElementById("pinNew").value.trim();
+    var n2 = document.getElementById("pinNew2").value.trim();
+    if (!managerPin){ show("err", "請先解鎖統計頁。"); return; }
+    if (!/^\d{4,8}$/.test(n1)){ show("err", "新 PIN 請輸入 4–8 位數字。"); return; }
+    if (n1 !== n2){ show("err", "兩次輸入的新 PIN 不一樣。"); return; }
+    show("info", "變更中…");
+    fetch(ENDPOINT, {
+      method:"POST",
+      headers:{ "Content-Type":"text/plain;charset=utf-8" },
+      body: JSON.stringify({ action:"changePin", pin:managerPin, target:target, newPin:n1 })
+    })
+    .then(function(res){ return res.text(); })
+    .then(function(text){
+      var parsed = null;
+      try { parsed = JSON.parse(text); } catch(e){ parsed = null; }
+      if (parsed && parsed.ok){
+        if (target === "manager") managerPin = n1;
+        document.getElementById("pinNew").value = "";
+        document.getElementById("pinNew2").value = "";
+        show("info", "PIN 已變更，立即生效。");
+      } else {
+        show("err", "變更失敗：" + ((parsed && parsed.message) || "後端尚未啟用此功能，請確認已部署新版後端。"));
+      }
+    })
+    .catch(function(){ show("err", "連不上後端，請稍後再試。"); });
   });
   document.getElementById("reloadBtn").addEventListener("click", loadData);
   document.getElementById("whStart").value = dateKey(new Date(today.getFullYear(), today.getMonth(), 1));
