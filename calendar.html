@@ -2676,9 +2676,9 @@
       lines.push("安親逾時過夜以住宿 1 晚計 ＝ " + fmtMoney(base) + " 元");
     } else {
       var dcRem = Math.max(0, Math.ceil(hours - 0.25));
-      base = dcRem > 8 ? DC8[t] : dcRem > 4 ? Math.min(DC8[t], DC4[t] + (dcRem - 4) * (DC4[t] / 4)) : DC4[t];
+      base = dcRem > 8 ? BOARD[t] * (acIsCny(sd) ? 2 : 1) : dcRem > 4 ? Math.min(DC8[t], DC4[t] + (dcRem - 4) * (DC4[t] / 4)) : DC4[t];
       base = Math.ceil(base / 10) * 10;
-      lines.push("安親 " + Math.max(4, Math.min(8, dcRem)) + " 小時 ＝ " + fmtMoney(base) + " 元");
+      lines.push(dcRem > 8 ? "安親超過 8 小時以住宿 1 晚計 ＝ " + fmtMoney(base) + " 元" : "安親 " + Math.max(4, Math.min(8, dcRem)) + " 小時 ＝ " + fmtMoney(base) + " 元");
     }
     function qty(id){ var n = parseInt(acVal(id)); return isNaN(n) || n < 0 ? 0 : n; }
     var medP = parseFloat(acVal("acMedPrice")); if (isNaN(medP)) medP = 75;
