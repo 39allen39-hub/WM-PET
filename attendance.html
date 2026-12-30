@@ -253,6 +253,17 @@
         <p class="small" style="margin:10px 0 0;">打卡需開啟定位，限店面 100 公尺內</p>
 
         <div class="msg" id="clockMsg" role="status"></div>
+
+        <details style="margin-top:14px;">
+          <summary style="cursor:pointer;font-size:.95rem;">變更我的 PIN</summary>
+          <label class="field-label" for="newPinInput">新 PIN（4–8 位數字，不要以 0 開頭）</label>
+          <input type="password" id="newPinInput" inputmode="numeric" autocomplete="off" placeholder="輸入新 PIN" />
+          <label class="field-label" for="newPinInput2">再輸入一次新 PIN</label>
+          <input type="password" id="newPinInput2" inputmode="numeric" autocomplete="off" placeholder="再輸入一次新 PIN" />
+          <button type="button" class="btn-primary" id="btnChangePin" style="margin-top:10px;">變更 PIN</button>
+          <p class="small" style="margin:8px 0 0;">先在上方選好人員、輸入目前的個人 PIN，再填新 PIN 按變更。</p>
+          <div class="msg" id="pinMsg" role="status"></div>
+        </details>
       </section>
 
       <!-- ============ 月結算區（管理者 PIN 解鎖） ============ -->
@@ -434,6 +445,32 @@
         $('btnIn').addEventListener('click', function () { doClock('clockIn'); });
         $('btnOut').addEventListener('click', function () { doClock('clockOut'); });
         $('pinInput').addEventListener('keydown', function (e) { if (e.key === 'Enter') doClock('clockIn'); });
+        $('btnChangePin').addEventListener('click', function () {
+          var msg = $('pinMsg');
+          var name = $('staffSelect').value;
+          var pin = $('pinInput').value.trim();
+          var n1 = $('newPinInput').value.trim();
+          var n2 = $('newPinInput2').value.trim();
+          if (!name) { showMsg(msg, '請先在上方選擇人員。', 'err'); return; }
+          if (!pin) { showMsg(msg, '請先在上方輸入目前的個人 PIN。', 'err'); $('pinInput').focus(); return; }
+          if (!/^\d{4,8}$/.test(n1) || n1.charAt(0) === '0') { showMsg(msg, '新 PIN 請輸入 4–8 位數字，不要以 0 開頭。', 'err'); return; }
+          if (n1 !== n2) { showMsg(msg, '兩次輸入的新 PIN 不一樣。', 'err'); return; }
+          fetch(endpoint, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain' },
+            body: JSON.stringify({ action: 'changeStaffPin', name: name, pin: pin, newPin: n1 })
+          })
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+              if (data && data.ok) {
+                showMsg(msg, data.message || 'PIN 已變更。', 'ok');
+                $('pinInput').value = ''; $('newPinInput').value = ''; $('newPinInput2').value = '';
+              } else {
+                showMsg(msg, (data && data.message) || '變更失敗，請再試一次。', 'err');
+              }
+            })
+            .catch(function () { showMsg(msg, '連線失敗，請檢查網路後再試一次。', 'err'); });
+        });
 
         /* ---------- 月結算 ---------- */
         var SUM_COLS = [
